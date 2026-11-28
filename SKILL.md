@@ -46,6 +46,7 @@ mp3s; snapshots also need `playwright` (see `requirements.txt` and `README.md`).
 | `lor_plan.py` | `targets` (what can be lit), `draft` (a plan from the analysis), `compile` (plan → .loredit) |
 | `lor_show.py` | `build` an HTML viewer (house photo, lights, song); `snapshots` for you to look at |
 | `lor_helper.py` | inspect, validate, and add single effects (pictures, presets, channel effects) |
+| `lor_pixelart.py` | ready-made pixel-art scenes for a mega tree or grid, timed to the song (`scenes`, `render`, `sheet`) |
 | `lor_layout.py` | read a layout; `draw` all lights over the house photo |
 
 ## Hard rules
@@ -76,6 +77,11 @@ python $S/lor_show.py build "Song.loredit" --audio "Song.mp3" --out "Song previe
 python $S/lor_show.py snapshots "Song preview.html" --every 6s --out frames   # then view frames/contact_sheet.png
 ```
 
+0. **Read `references/creative_direction.md` first** (what this user likes: purpose in
+   every movement, things moving together, the tree as the main screen, traditional
+   colours). Then write a **beat sheet** (one block per scene: time, music, story, and
+   what the tree, trim, snowflakes and other props do) and get the user's go-ahead
+   before building. Later passes change two or three things at a time.
 1. **Read the song back to the user.** After `analyze`, report the tempo and the
    section list (times, labels, energy). The analysis is an estimate, and the user can
    correct a section time or the tempo before you build on it. It was tested on a click
@@ -87,8 +93,9 @@ python $S/lor_show.py snapshots "Song preview.html" --every 6s --out frames   # 
    - Which families lead each section: the `targets` of each cue.
    - Energy: rhythm and intensity. Calm sections use `hold` and lower levels; peaks use
      `pulse` or `chase` on beats.
-   - Signature moments: a picture on the matrix, a chase left to right on a key
-     phrase, `accents` on the big hits.
+   - Signature moments: a **picture on the tree in nearly every scene**
+     (`lor_pixelart.py`, `references/pixel_art.md`), a chase on a key phrase, `accents`
+     on the big hits.
    - Respect requests like "keep the tree on the whole song" or "nothing blue" exactly.
    Full format and design tips: `references/plan_format.md`.
 3. **Compile, validate, look.** View `frames/contact_sheet.png` (each frame lists its
@@ -124,7 +131,18 @@ python $S/lor_helper.py add-effect show.loredit --prop "Garage Flood" --type fad
 - Use `--dry-run` first for anything big, and `--on-overlap replace` only when the user
   wants the old effect gone.
 
-## Workflow 3: pixel art or animation on a matrix
+## Workflow 3: pixel art or animation on a tree or matrix
+
+Read `references/pixel_art.md` first (canvas, the squeezed top, aspect, what lands).
+For a mega tree, start from a ready-made scene and time it to the song:
+
+```bash
+python $S/lor_pixelart.py scenes
+python $S/lor_pixelart.py render snowman --start 41.0 --end 51.5 --analysis song.analysis.json --size 16x75 --out art/snowman.gif
+python $S/lor_pixelart.py sheet art/snowman.gif --out look.png
+```
+
+Otherwise, draw your own:
 
 1. Find the size: `inspect --filter matrix` reports **width × height**. LOR names
    matrices rows × columns, so "RGB Matrix 20x40" is 40 wide and 20 tall.
@@ -165,23 +183,61 @@ Work through every open note. If a note conflicts with the written direction, as
 before changing anything. Rebuild the viewer with the next `--version` so new notes stay
 separate from old ones; the viewer's "All versions" filter shows the history.
 
-## Workflow 5: a message from the Papa Russ app
+## Workflow 5: messages from the Papa Russ app
 
 The viewer is also a standalone app (the hosted `docs/app/`, or `papa-russ.html` from a
-release; `scripts/build_app.py` makes it). People open any existing show in it, leave notes
-and press **Send to assistant**. You then get a message that starts "Use the
-lightorama-sequencer skill. I reviewed my show …", lists the notes as
-`[m:ss.cc] scene {tagged props}: note` and may add wishes "For the whole show". The
-`.loredit` (and maybe a `.lorprev`, a song, a notes JSON) is attached.
+release; `scripts/build_app.py` makes it). It never calls an AI itself: wherever one would
+help, it writes a message for the user to paste into a chat with you, lists the files to
+attach, and tells them what you will ask and hand back. Every message starts "Use the
+lightorama-sequencer skill". The app then waits for your files to be opened in it, so
+**always end a job with the files as downloads, named exactly as the message asks.**
+
+**"I reviewed my show …" (fix notes).** Lists the notes as
+`[m:ss.cc] scene {tagged props}: note`, may add wishes "For the whole show", and names the
+next version ("Build v2 as a new file, "Song v2.loredit""). The `.loredit` (and maybe a
+`.lorprev`, a song, `plan.json`) is attached.
 
 1. The show may not be one you built: there may be no `plan.json`. Don't rebuild it from
-   scratch. Copy the sequence to a new file (`Song v2.loredit`), inspect it, and fix each
+   scratch. Copy the sequence to the new file the message names, inspect it, and fix each
    note there with Workflow 2's commands; keep everything the notes don't mention.
-2. If you did build it and still have its `plan.json`, edit the plan and recompile instead.
+2. If `plan.json` is attached (or you built it), edit the plan and recompile instead.
 3. Wishes without notes ("more sparkle in the chorus"): propose two or three concrete
    changes with times and props, and make the ones the user agrees to.
 4. Validate, build the next preview with `--version` (Workflow 4), look at snapshots, and
-   hand back the new `.loredit` and preview. Say which notes are fixed and which aren't.
+   hand back the new `.loredit`, the preview and `plan.json`.
+5. When the message asks for it, also hand back **`notes-reply.json`**, one entry per note.
+   The app matches each entry to the note (by time and text) and shows your answer on it:
+   ```json
+   {"show": "Carol of the Bells", "from": "v1", "to": "v2",
+    "replies": [
+      {"t": 42.1, "note": "Snowflakes should spin like train wheels here.",
+       "status": "fixed", "reply": "The snowflakes now spin on every beat from 0:40 to 0:52."},
+      {"t": 151.5, "note": "Less purple in the chorus.",
+       "status": "not changed", "reply": "There's no purple there; the blue arches look purple over the photo. Say if you want white instead."}]}
+   ```
+   `t` is the note's time in seconds (`[2:31.50]` is 151.5); `note` is its text as sent;
+   `status` is `fixed`, `not changed` or `question`; `reply` is one plain sentence a
+   non-technical person understands. Copy `from` from the message ("(v1)"), and use the new
+   version for `to`.
+
+**"… build a new show."** Layout and song attached, with the feel, colours (and colours to
+never use), props to feature, big moments, must-haves and things to avoid. Run Workflow 1.
+The message asks you to report the tempo and sections and wait for an OK: do that, because the
+app has told the user to expect it. Name the files as asked (`Song.loredit`, v1).
+
+**"Start a new show from my old sequence …".** Workflow 1's "Starting from an existing
+sequence" (`lor_new.py from-sequence`), then the same tempo and section check.
+
+**"Make an animated picture for my matrix …".** Workflow 3. Show the preview image and wait
+for a yes before placing it. Write the result as the new file the message names.
+
+**"I played … in Light-O-Rama S6 and it looked different."** Explain in plain words which
+part of the preview is a lookalike (see below) and what S6 does. If something in the
+sequence is wrong, fix it in the next version as named.
+
+**Setup and updates.** "Install the attached lightorama-sequencer.zip as a skill …" or
+"Replace the lightorama-sequencer skill …": install it (keep the whole folder), run Step 0
+and answer in one line whether everything passed, because the app asks the user exactly that.
 
 ## What the viewer can and can't promise
 
