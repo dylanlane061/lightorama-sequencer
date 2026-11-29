@@ -1,5 +1,12 @@
 [
  {
+  "version": "v1.6.2",
+  "date": "2026-11-29",
+  "headline": "One menu for notes and asks, a Send tab, an Info tab, and a clearer Profile",
+  "summary": "Everything for a show now lives beside it: one menu for notes and asks, a Send tab, an Info tab, and a Profile that puts the important things first.",
+  "body": "### Notes and asks, all in one place\n- One button at the bottom of the notes pane, **Add a note or ask for something**, opens a menu with everything: a note at this moment, a note for the whole show, ideas from your assistant, and the four requests (Make it more like…, a picture on the tree, a singing character, It looked different in S6).\n- **A note for the whole show** and **Ideas from your assistant** are notes now, listed at the top of Notes. They replace the \"Anything for the whole show?\" box and the separate Ask for ideas window.\n\n### A Send tab\n- The send window is gone. **Send**, next to Notes, Props and Info, shows how many notes are waiting and what's going, with one button that copies the message and saves the zip, then I sent it.\n- A row at the top of Notes says how many are ready to send and takes you there.\n\n### An Info tab\n- **Show settings is now Info**, a tab on the notes pane: the show's name, version, song, length, layout and props, what you asked for, shows to go by, every version to watch, and Forget this show. The Show settings button is gone from the top bar.\n\n### Profile and pages\n- **Profile** starts with what matters for every show: your house and your assistant side by side, then what you like across the full width. Your shows and Backup and app follow.\n- Profile and New show keep the show's top bar and have their own title with a close button that takes you back to the show (or press Esc). The Back button is gone, and the logo is bigger.\n\n### For the assistant\n- A note can be an **ideas** ask (`job.json` \"asks\" \"ideas\"): suggest two or three ideas in the chat first, and make the ones the user agrees to. `jobs/fix-notes.md` explains it."
+ },
+ {
   "version": "v1.6.1",
   "date": "2026-11-29",
   "headline": "Asks as notes, a string-of-lights loading screen, and a cleaner Profile",
