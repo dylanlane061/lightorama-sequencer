@@ -771,6 +771,15 @@
   .ho-steps.one { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) !important; display: grid; }
   .ho-steps.one .ho-msg .ho-block { display: none; }
   .ho-steps.one [data-both] { white-space: normal; height: auto; min-height: 46px; padding: 10px 18px; text-align: left; }
+  /* a new version arrives: four bulbs chase once, then the message rests */
+  .landed { position: fixed; left: 50%; top: calc(var(--bar-h) + 14px); transform: translateX(-50%); z-index: 35; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px;
+    background: var(--card); border: 1px solid var(--pine-line); border-radius: 12px; box-shadow: var(--shadow-pop); max-width: calc(100vw - 32px); animation: landIn .35s ease-out; }
+  .landed b { color: var(--gold); }
+  .chase { display: flex; gap: 5px; } .chase i { width: 7px; height: 10px; border-radius: 50% 50% 45% 45%; background: #3A3630; animation: chase 1.4s ease-in-out 3; }
+  .chase i:nth-child(1) { --c: #E5534B; } .chase i:nth-child(2) { --c: #63C77E; animation-delay: .15s; } .chase i:nth-child(3) { --c: #F4B443; animation-delay: .3s; } .chase i:nth-child(4) { --c: #7FB0EE; animation-delay: .45s; }
+  @keyframes chase { 0%, 100% { background: #3A3630; box-shadow: none; } 30%, 60% { background: var(--c); box-shadow: 0 0 8px var(--c); } }
+  @keyframes landIn { from { opacity: 0; transform: translate(-50%, -8px); } }
+  @media (prefers-reduced-motion: reduce) { .landed, .chase i { animation: none; } .chase i { background: var(--c); } }
 </style>
 </head>
 <body>
@@ -1118,6 +1127,7 @@
     <button class="btn icon ghost" id="ssClose" aria-label="Close"><svg class="i" viewBox="0 0 14 14" aria-hidden="true"><path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></header>
   <div class="body" id="ssBody"></div></aside></div>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="landed" id="landed" role="status" hidden><span class="chase" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="landedTx"></span><button class="btn icon ghost sm" id="landedX" aria-label="Dismiss"><svg class="i" viewBox="0 0 14 14" aria-hidden="true"><path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
 <audio id="au" preload="auto" data-src="__AUDIO__"></audio>
 <script>
 "use strict";
@@ -1797,13 +1807,15 @@ function buildTimeline() {
     tctx.font = `600 ${12 * s}px Inter, system-ui, sans-serif`; tctx.fillStyle = "#B8B1A4";
     tctx.fillText(sc.name, x0 + 8 * s, 15 * s); tctx.restore(); });
   // activity: how much is happening every half second
-  const bins = new Float32Array(Math.ceil(TOTAL * 2) + 1);
-  const add = (a, b, wgt) => { for (let k = Math.floor(a / 50); k <= Math.min(bins.length - 1, Math.floor(b / 50)); k++) bins[k] += wgt; };
-  SHOW.channels.forEach(c => c.fx.forEach(f => add(f[0], f[1], 1)));
+  const bins = new Float32Array(Math.ceil(TOTAL * 2) + 1), cr = new Float32Array(bins.length), cg = new Float32Array(bins.length), cb = new Float32Array(bins.length);
+  const add = (a, b, wgt, rgb) => { for (let k = Math.floor(a / 50); k <= Math.min(bins.length - 1, Math.floor(b / 50)); k++) { bins[k] += wgt; if (rgb) { cr[k] += rgb[0]; cg[k] += rgb[1]; cb[k] += rgb[2]; } } };
+  SHOW.channels.forEach(c => c.fx.forEach(f => { const lv = Math.max(f[3] || 0, f[4] || 0);
+    const rgb = c.color ? c.color.map(v => v * Math.min(1, lv / 100)) : f.length > 8 ? [(f[3] + f[6]) / 2, (f[4] + f[7]) / 2, (f[5] + f[8]) / 2] : null; add(f[0], f[1], 1, rgb); }));
   SHOW.motion.forEach(m => m.tracks.forEach(t => t.fx.forEach(f => add(f.s, f.e, 4))));
   const mx = Math.max(1, ...bins), top = (SCENES.length ? bandH : 4 * s) + 4 * s, ah = h - top - 4 * s;
-  tctx.fillStyle = "rgba(244,180,67,.45)";
-  bins.forEach((v, i) => { const bh = Math.max(v ? 1.5 * s : 0, (v / mx) * ah); tctx.fillRect(i / bins.length * w, h - 4 * s - bh, Math.max(1, w / bins.length - 0.6 * s), bh); });
+  bins.forEach((v, i) => { const bh = Math.max(v ? 1.5 * s : 0, (v / mx) * ah); let r = cr[i], g = cg[i], b = cb[i]; const m = Math.max(r, g, b);
+    const soft = c => Math.round(90 + c / m * 150); tctx.fillStyle = m > 1 ? `rgba(${soft(r)},${soft(g)},${soft(b)},.42)` : "rgba(244,180,67,.38)";
+    tctx.fillRect(i / bins.length * w, h - 4 * s - bh, Math.max(1, w / bins.length - 0.6 * s), bh); });
   // beat ticks along the bottom edge
   (SHOW.timing[0] || { marks: [] }).marks.forEach(m => { tctx.fillStyle = "rgba(243,239,230,.25)"; tctx.fillRect(m / 100 / TOTAL * w, h - 3 * s, 1 * s, 3 * s); });
   tlBase = tctx.getImageData(0, 0, w, h);
@@ -1901,9 +1913,13 @@ noteListEl.addEventListener("click", e => {
 document.getElementById("noteFilter").onchange = renderNotes;
 function drawNoteMarks() {
   if (!tlBase) return; const w = tl.width, h = tl.height, s = devicePixelRatio || 1;
-  for (const n of visibleNotes()) { const x = (Number(n.t) || 0) / TOTAL * w, y = h - 12 * s, r = 6 * s;   // a gold map pin per note
-    tctx.fillStyle = n.status === "addressed" ? "rgba(233,167,42,.45)" : "#e9a72a"; tctx.strokeStyle = "#ffffff"; tctx.lineWidth = 2 * s;
-    tctx.beginPath(); tctx.arc(x, y, r, Math.PI * 0.8, Math.PI * 0.2); tctx.lineTo(x, y + r * 1.7); tctx.closePath(); tctx.stroke(); tctx.fill(); }
+  for (const n of visibleNotes()) { const x = (Number(n.t) || 0) / TOTAL * w, y = h - 6 * s, r = 4.6 * s;   // a little red C9 bulb per note
+    tctx.save(); tctx.globalAlpha = n.status === "addressed" ? .45 : 1;
+    tctx.fillStyle = "#5C5850"; tctx.fillRect(x - 2.6 * s, y - 1 * s, 5.2 * s, 5 * s);
+    tctx.shadowColor = "rgba(229,83,75,.9)"; tctx.shadowBlur = 8 * s; tctx.fillStyle = "#E5534B";
+    tctx.beginPath(); tctx.moveTo(x, y - r * 3.1); tctx.bezierCurveTo(x + r * 1.5, y - r * 1.9, x + r * 1.2, y - .2 * s, x, y - .2 * s);
+    tctx.bezierCurveTo(x - r * 1.2, y - .2 * s, x - r * 1.5, y - r * 1.9, x, y - r * 3.1); tctx.fill();
+    tctx.shadowBlur = 0; tctx.fillStyle = "rgba(255,220,210,.7)"; tctx.beginPath(); tctx.ellipse(x - r * .35, y - r * 1.6, r * .22, r * .45, -.3, 0, Math.PI * 2); tctx.fill(); tctx.restore(); }
 }
 function notesAsText() {
   return [`${SHOW.meta.name}${VERSION ? " (" + VERSION + ")" : ""}: review notes`].concat(visibleNotes().map(n =>
@@ -1983,7 +1999,7 @@ function updateSend() {
 }
 
 let readyDone = false;
-function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; setTimeout(() => typeof refreshView === "function" && refreshView(), 0);
+function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; setTimeout(() => { if (typeof refreshView === "function") { refreshView(); noteArrival(); } }, 0);
   SCENES = SHOW.meta.scenes || []; VERSION = SHOW.meta.version || ""; SHOW_KEY = SHOW.meta.showKey || "show";
   SOLO.clear(); HILITE = -1; setPlaying(false);
   document.title = `${SHOW.meta.name} · Papa Russ Light Co.`; document.getElementById("showTitle").textContent = SHOW.meta.name;
@@ -3245,6 +3261,15 @@ stagewrap.querySelector(".viewctl").addEventListener("click", e => { const b = e
   if (b.dataset.fit) FIT = b.dataset.fit; if (b.dataset.zoom) ZOOM = Math.min(3, Math.max(1, Math.round((ZOOM + b.dataset.zoom * .25) * 4) / 4)); applyView(); });
 new ResizeObserver(() => applyView()).observe(stagewrap);
 function refreshView() { LBOX = lightsBox(); applyView(); }
+
+// a newer version of a show you've watched before: say so, once
+document.getElementById("landedX").onclick = () => { document.getElementById("landed").hidden = true; };
+function noteArrival() { if (!SHOW || SHOW_KEY === "demo") return; const k = "pr-seen-ver:" + SHOW_KEY, num = v => +((String(v).match(/v(\d+)$/i) || [])[1] || 1);
+  let prev = null; try { prev = localStorage.getItem(k); localStorage.setItem(k, VERSION); } catch (e) { return; }
+  if (prev === null || num(VERSION) <= num(prev)) return;
+  const done = visibleNotes().filter(n => n.status === "addressed" && n.version !== VERSION).length, v = "v" + num(VERSION);
+  document.getElementById("landedTx").innerHTML = `<b>${esc(v)} is here.</b> ${done ? `${esc(aName())} answered ${done} note${done > 1 ? "s" : ""}. See them in Notes.` : `${esc(aName())} sent the new version.`}`;
+  const el = document.getElementById("landed"); el.hidden = false; clearTimeout(noteArrival.t); noteArrival.t = setTimeout(() => { el.hidden = true; }, 9000); }
 // ------------------------------------------------------------------ Showroom: show picker, ask menu, show settings, open your last show
 function toggleMenu(btn, menu, open) { open = open ?? menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", open); if (open) (menu.querySelector("button") || menu).focus(); }
 async function showsList() { try { return (await recentsDB.all()).filter(x => !isPending(x)).sort((a, b) => b.opened - a.opened); } catch (e) { return []; } }
