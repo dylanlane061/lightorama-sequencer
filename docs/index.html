@@ -7,7 +7,7 @@
 <meta name="description" content="Tell an AI assistant the Light-O-Rama S6 show you want. It builds the sequence, you watch it on your own house in the browser, say what to change, and it makes the next version. Free.">
 <meta name="theme-color" content="#1d6646">
 <meta property="og:title" content="Papa Russ Light Co.">
-<meta property="og:description" content="Direct your light show. AI does the clicking. Free for Light-O-Rama S6.">
+<meta property="og:description" content="You direct the show. AI runs the crew. Free for Light-O-Rama S6.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6C39 15 45 24 45 32.5 45 39.5 39.5 43 32 43S19 39.5 19 32.5C19 24 25 15 32 6Z' fill='%23f2b134'/%3E%3Crect x='25' y='45' width='14' height='8' rx='2.5' fill='%231d6646'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,6 +71,8 @@
   .hero { padding: 76px 0 0; position: relative; }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 56px; align-items: center; }
   .hero h1 { font: 800 clamp(40px, 5.4vw, 64px)/1.02 var(--font-display); letter-spacing: -0.03em; margin: 0; }
+  .hero h1 span { display: block; }
+  .hero h1 span + span { color: var(--pine); }
   .hero .lead { font-size: clamp(18px, 2vw, 20.5px); color: var(--ink-muted); margin: 22px 0 30px; max-width: 46ch; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .meta { margin-top: 20px; font-size: 15px; color: var(--ink-muted); display: flex; flex-wrap: wrap; gap: 6px 18px; }
@@ -218,7 +220,7 @@
 <header class="hero" id="top">
   <div class="wrap hero-grid">
     <div>
-      <h1>Direct your light show. AI does the clicking.</h1>
+      <h1><span>You direct the show.</span> <span>AI runs the crew.</span></h1>
       <p class="lead">Pick a song and tell your AI assistant what you want. It builds the Light-O-Rama S6 sequence for your display. Watch it on your own house in the browser, say what to change, and it makes the next version. No grids, no hours of placing effects.</p>
       <div class="actions">
         <a class="btn btn-red" href="app/">
