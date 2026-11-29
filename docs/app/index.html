@@ -888,6 +888,13 @@
   body[data-tab="send"] .sendbar { display: none; }
   .readyrow { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--pine-line); background: var(--pine-soft); color: var(--ink-muted); cursor: pointer; font: inherit; font-size: 14px; }
   .readyrow b { color: var(--gold); } .readyrow:hover { border-color: var(--gold); }
+  .info { display: flex; flex-direction: column; gap: 18px; padding-bottom: 12px; }
+  .info h3 { margin: 0 0 6px; font-size: 13px; font-weight: 650; color: var(--ink-faint); letter-spacing: .01em; }
+  .info .kv { display: flex; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; align-items: baseline; }
+  .info .kv > span:first-child { flex: 0 0 92px; color: var(--ink-faint); } .info .kv > span:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .info .kv.ver { align-items: center; } .info .kv.ver > span:last-child, .info .kv.ver .btn { flex: none; margin-left: auto; }
+  .info p { margin: 6px 0 0; }
+  .info .danger-zone { border-top: 1px solid var(--line); padding-top: 14px; }
 </style>
 </head>
 <body class="booting">
@@ -921,8 +928,7 @@
     </div></div>
   <span class="grow"></span>
   <button class="asst-chip" id="asstChip" hidden><span class="d" aria-hidden="true"></span><span class="lbl">Your AI assistant isn't connected yet</span><b>Set it up</b></button>
-  <button class="btn ghost" id="showSetBtn"><svg class="i" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h12M4 14h12"/><circle cx="8" cy="6" r="2" fill="var(--card)"/><circle cx="13" cy="14" r="2" fill="var(--card)"/></svg><span class="lbl">Show settings</span></button>
-  <button class="btn" data-go="new" data-nav="new"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="lbl">New show</span></button>
+    <button class="btn" data-go="new" data-nav="new"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="lbl">New show</span></button>
   <button class="btn ghost" data-go="settings" data-nav="settings"><svg class="i" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-5 6.2-5s5.4 1.8 6.2 5"/></svg><span class="lbl">Profile</span><span class="badge" id="setBadge" hidden>New</span></button>
   <span id="navBadge" hidden></span><button id="barOpen" hidden></button><button id="openShowBtn" hidden></button>
 </header>
@@ -1178,6 +1184,7 @@
       <button role="tab" data-tab="notes" aria-selected="true">Notes <span class="count" id="noteCount" hidden></span></button>
       <button role="tab" class="cut" data-tab="lit" aria-selected="false">Lit now</button>
       <button role="tab" data-tab="props" aria-selected="false">Props <span class="count" id="propCount"></span></button>
+      <button role="tab" data-tab="info" aria-selected="false">Info</button>
       <button role="tab" data-tab="send" aria-selected="false">Send <span class="count send-count" id="sendCount" hidden></span></button>
       <button role="tab" class="cut" data-tab="effects" aria-selected="false">Effects</button>
       <button role="tab" class="cut" data-tab="about" aria-selected="false">About</button>
@@ -1203,6 +1210,7 @@
       <p class="props-hint">Click a prop to ring it on the house. Solo shows only its lights.</p>
       <div id="propList"></div>
     </section>
+    <section class="pane" data-pane="info" id="infoSec" role="tabpanel" hidden><div id="infoPane"></div></section>
     <section class="pane" data-pane="send" id="sendSec" role="tabpanel" hidden><div id="sendPane"></div></section>
     <section class="pane" data-pane="effects" role="tabpanel" hidden><div id="legend"></div></section>
     <section class="pane about" data-pane="about" role="tabpanel" hidden><div id="notes"></div></section>
@@ -1266,10 +1274,6 @@
     <div class="news-foot"><button class="linkbtn" id="newsAll">See every version</button><span>Open this again any time from Profile, under About.</span><button class="btn red" id="newsOk">Got it</button></div>
   </div>
 </div>
-<div class="drawer-back" id="ssBack" hidden><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="ssTitle">
-  <header><div><span class="muted">Show settings</span><h2 id="ssTitle"></h2><span class="muted small">Only this show. Things for every show are in your Profile.</span></div>
-    <button class="btn icon ghost" id="ssClose" aria-label="Close"><svg class="i" viewBox="0 0 14 14" aria-hidden="true"><path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></header>
-  <div class="body" id="ssBody"></div></aside></div>
 <div class="loader" id="loader" role="status" aria-live="polite">
   <div class="loader-in">
     <div class="strand" aria-hidden="true"><svg class="wire" viewBox="0 0 560 60" width="560" height="60"><polyline points="0,14.0 8,15.5 16,17.0 24,18.6 32,20.1 40,21.6 48,23.0 56,24.5 64,25.9 72,27.4 80,28.8 88,30.1 96,31.4 104,32.7 112,34.0 120,35.2 128,36.4 136,37.5 144,38.6 152,39.6 160,40.6 168,41.5 176,42.4 184,43.2 192,43.9 200,44.6 208,45.3 216,45.8 224,46.3 232,46.8 240,47.1 248,47.5 256,47.7 264,47.9 272,48.0 280,48.0 288,48.0 296,47.9 304,47.7 312,47.5 320,47.1 328,46.8 336,46.3 344,45.8 352,45.3 360,44.6 368,43.9 376,43.2 384,42.4 392,41.5 400,40.6 408,39.6 416,38.6 424,37.5 432,36.4 440,35.2 448,34.0 456,32.7 464,31.4 472,30.1 480,28.8 488,27.4 496,25.9 504,24.5 512,23.0 520,21.6 528,20.1 536,18.6 544,17.0 552,15.5 560,14.0" fill="none" stroke="#4A463F" stroke-width="1.6"/></svg><div class="lbulb" style="left:21.1px;top:17.9px;--c:#E5534B;--i:0"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#E5534B" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#E5534B" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:83.3px;top:29.0px;--c:#63C77E;--i:1"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#63C77E" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#63C77E" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:145.6px;top:38.0px;--c:#F4B443;--i:2"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#F4B443" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#F4B443" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:207.8px;top:43.9px;--c:#7FB0EE;--i:3"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#7FB0EE" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#7FB0EE" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:270.0px;top:46.0px;--c:#FFE3B8;--i:4"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#FFE3B8" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#FFE3B8" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:332.2px;top:43.9px;--c:#E5534B;--i:5"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#E5534B" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#E5534B" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:394.4px;top:38.0px;--c:#63C77E;--i:6"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#63C77E" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#63C77E" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:456.7px;top:29.0px;--c:#F4B443;--i:7"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#F4B443" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#F4B443" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:518.9px;top:17.9px;--c:#7FB0EE;--i:8"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#7FB0EE" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#7FB0EE" opacity="1"/></svg><i class="halo"></i></span></div></div>
@@ -2132,7 +2136,7 @@ const tabsEl = document.querySelector(".panel .tabs");
 function selectTab(name) {
   tabsEl.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   document.querySelectorAll(".panel .pane").forEach(p => { p.hidden = p.dataset.pane !== name; });
-  document.body.dataset.tab = name; if (name === "send" && typeof renderSendPane === "function") renderSendPane();
+  document.body.dataset.tab = name; if (name === "send" && typeof renderSendPane === "function") renderSendPane(); if (name === "info" && typeof renderInfo === "function") renderInfo();
 }
 tabsEl.addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) selectTab(b.dataset.tab); });
 tabsEl.addEventListener("keydown", e => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -2154,7 +2158,7 @@ function updateSend() {
 }
 
 let readyDone = false;
-function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; hideLoader(); if (typeof markHasShow === "function") markHasShow(); setTimeout(() => { if (typeof refreshView === "function") { refreshView(); noteArrival(); lightsOn(); } }, 0);
+function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; hideLoader(); if (typeof markHasShow === "function") markHasShow(); if (document.body.dataset.tab === "info" && typeof renderInfo === "function") renderInfo(); setTimeout(() => { if (typeof refreshView === "function") { refreshView(); noteArrival(); lightsOn(); } }, 0);
   SCENES = SHOW.meta.scenes || []; VERSION = SHOW.meta.version || ""; SHOW_KEY = SHOW.meta.showKey || "show";
   SOLO.clear(); HILITE = -1; setPlaying(false);
   document.title = `${SHOW.meta.name} · Papa Russ Light Co.`; document.getElementById("showTitle").textContent = SHOW.meta.name;
@@ -3563,7 +3567,7 @@ const askBtn = document.getElementById("askBtn"), askMenu = document.getElementB
 askBtn.onclick = () => { const p = HOUSE.profile; askMenu.querySelectorAll("[data-ask]").forEach(b => { const spec = jobOf(b.dataset.job); b.hidden = !!(spec && !fits(spec, p)); }); toggleMenuOf(askBtn, askMenu); };
 askMenu.addEventListener("click", e => { const b = e.target.closest("[data-ask]"); toggleMenuOf(askBtn, askMenu, false); if (!b) return; if (b.dataset.ask === "moment") { openNote(); return; } openAsk(b.dataset.ask, b.querySelector("b").textContent); });
 document.addEventListener("click", e => { if (!e.target.closest(".showname")) toggleMenuOf(pickBtn, pickMenu, false); if (!e.target.closest(".askwrap") && !askMenu.hidden) toggleMenuOf(askBtn, askMenu, false); }, true);
-document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!pickMenu.hidden) toggleMenuOf(pickBtn, pickMenu, false), pickBtn.focus(); if (!askMenu.hidden) toggleMenuOf(askBtn, askMenu, false), askBtn.focus(); if (!waitMenu.hidden) toggleMenuOf(turnChip, waitMenu, false), turnChip.focus(); if (!ssBack.hidden) ssBack.hidden = true; } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!pickMenu.hidden) toggleMenuOf(pickBtn, pickMenu, false), pickBtn.focus(); if (!askMenu.hidden) toggleMenuOf(askBtn, askMenu, false), askBtn.focus(); if (!waitMenu.hidden) toggleMenuOf(turnChip, waitMenu, false), turnChip.focus(); } });
 const turnChip = document.getElementById("showTurn"), waitMenu = document.getElementById("waitMenu");
 turnChip.onclick = e => { e.stopPropagation(); const t = turns.get(SHOW_KEY); if (!t) return;
   document.getElementById("waitMenuHead").textContent = `Sent ${whenAgo(t.sent)}. When ${t.next || "the new version"} is ready, ${t.assistant || aName()} gives you a zip.`;
@@ -3573,33 +3577,29 @@ waitMenu.addEventListener("click", async e => { const b = e.target.closest("butt
   if (b.dataset.wm === "copy" && t) toast(await copyText(t.msg) ? "Copied. Paste it in the same chat." : "Copy was blocked here.");
   if (b.dataset.wm === "forget") { turns.clear(SHOW_KEY); updateSend(); renderNotes && renderNotes(); toast("Okay, it's your turn again."); } });
 document.addEventListener("click", e => { if (!waitMenu.hidden && !e.target.closest("#waitMenu")) toggleMenuOf(turnChip, waitMenu, false); }, true);
-const ssBack = document.getElementById("ssBack");
-document.getElementById("ssClose").onclick = () => { ssBack.hidden = true; };
-ssBack.addEventListener("click", e => { if (e.target === ssBack) ssBack.hidden = true; });
-document.getElementById("showSetBtn").onclick = async () => { if (!SHOW) return; setPlaying(false);
+// the Info tab: what this show is, what was asked for it, its versions
+async function renderInfo() { const box = document.getElementById("infoPane"); if (!box || !SHOW) return;
   const base = SHOW_KEY, vers = (await showsList()).filter(r => r.key.split("|")[0] === base), F = CURRENT.files || {};
-  document.getElementById("ssTitle").textContent = SHOW.meta.name;
-  const song = F.song ? esc(F.song.name || F.song) : "No music";
+  const song = F.song ? esc(F.song.name || F.song) : "No music added";
   let brief = null; try { brief = (await recentsDB.all()).find(r => r.key === "brief|" + base); } catch (e) { /* none */ }
   const A = (brief && brief.asks) || {}, list = v => Array.isArray(v) ? v.join(", ") : v;
-  const rows = [["Feel", A.feel], ["Colors", list(A.colors)], ["Never", list(A.never)], ["Feature", list(A.props)],
-    ["Big moments", (A.moments || []).map(m => (m.t ? m.t + " " : "") + m.what).join("; ")], ["Must have", A.must], ["Leave out", A.avoid]].filter(([, v]) => v && String(v).trim());
-  const briefRows = rows.length ? rows.map(([k, v]) => `<div class="row"><span class="k">${k}</span><span>${esc(v)}</span></div>`).join("")
-    : '<div class="row"><span class="muted">Not kept for this show. Shows made from now on remember it.</span></div>';
-  const gobyRows = brief && (brief.goby || []).length ? brief.goby.map(g => `<div class="row"><span>${esc(g.name)}</span><span class="muted small">${esc(g.kind)}</span></div>`).join("")
-    : '<div class="row"><span class="muted">None. Add some in your next send with "Make it more like…".</span></div>';
-  document.getElementById("ssBody").innerHTML = `<div><b>Song</b><div class="row"><span>${song}</span></div><p class="muted small">A show is built to its song. For a different song, make a new show.</p></div>
-    <div><b>Layout</b><div class="row"><span>${esc(SHOW.meta.preview || "Your house")}</span></div><p class="muted small">Your house layout is set in your Profile.</p></div>
-    <div><div class="ss-h"><b>What you asked for</b><button class="linkbtn" id="ssEdit">Change it</button></div><p class="muted small">From when you made it. Changes go with your next send.</p>${briefRows}</div>
-    <div><b>Shows to go by</b>${gobyRows}</div>
-    <div><b>Versions</b>${vers.map(r => `<div class="row"><span>${esc(r.version || "")}</span>${r.version === VERSION ? '<span class="muted small">Watching</span>' : `<button class="btn sm" data-ver="${esc(r.key)}">Watch</button>`}</div>`).join("") || '<div class="row"><span class="muted">Only this version so far.</span></div>'}</div>
-    <div style="border-top:1px solid var(--line);padding-top:14px"><button class="btn danger" id="ssForget">Forget this show</button></div>`;
-  ssBack.hidden = false; document.getElementById("ssClose").focus();
-  document.getElementById("ssBody").onclick = async e => { const v = e.target.closest("[data-ver]");
-    if (e.target.id === "ssEdit") { ssBack.hidden = true; openAsk("whole", "A note for the whole show"); return; }
-    if (v) { const r = vers.find(x => x.key === v.dataset.ver); ssBack.hidden = true; if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } return; }
-    if (e.target.id === "ssForget" && confirm(`Forget ${SHOW.meta.name} and all its versions in this browser?`)) {
-      for (const r of vers) { try { await recentsDB.del(r.key); } catch (err) { /* ignore */ } } turns.clear(base); ssBack.hidden = true; document.body.classList.remove("has-show"); goHome(); showView("home"); } }; };
+  const kv = rows => rows.filter(([, v]) => v && String(v).trim()).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
+  const asked = kv([["Feel", A.feel], ["Colors", list(A.colors)], ["Never", list(A.never)], ["Feature", list(A.props)],
+    ["Big moments", (A.moments || []).map(m => (m.t ? m.t + " " : "") + m.what).join("; ")], ["Must have", A.must], ["Leave out", A.avoid]]);
+  const goby = brief && (brief.goby || []).length ? brief.goby.map(g => `<div class="kv"><span>${esc(g.kind || "show")}</span><span>${esc(g.name)}</span></div>`).join("") : "";
+  box.innerHTML = `<div class="info">
+    <section><h3>This show</h3>${kv([["Name", SHOW.meta.name], ["Version", verLabel(VERSION)], ["Song", F.song ? (F.song.name || F.song) : "No music added"], ["Length", fmt(TOTAL).replace(/\.\d+$/, "")],
+      ["Layout", SHOW.meta.preview || "Your house"], ["Props", String(props.length)]])}
+      <p class="muted small">A show is built to its song: for a different song, make a new show. Your house layout is in your Profile.</p></section>
+    <section><h3>What you asked for</h3>${asked || '<p class="muted small">Not kept for this show. Shows made from now on remember it.</p>'}</section>
+    ${goby ? `<section><h3>Shows to go by</h3>${goby}</section>` : ""}
+    <section><h3>Versions</h3>${vers.map(r => `<div class="kv ver"><span>${esc(verLabel(r.version))}</span>${r.version === VERSION ? '<span class="muted small">Watching</span>' : `<button class="btn sm" data-ver="${esc(r.key)}">Watch</button>`}</div>`).join("") || '<p class="muted small">Only this version so far.</p>'}</section>
+    ${(SHOW.meta.warnings || []).length ? `<section><h3>Good to know</h3>${SHOW.meta.warnings.map(w => `<p class="muted small">${esc(w)}</p>`).join("")}</section>` : ""}
+    <section class="danger-zone"><button class="btn danger sm" id="infoForget">Forget this show</button><p class="muted small">Removes it and its versions from this browser. Your files stay where they are.</p></section></div>`;
+  box.onclick = async e => { const v = e.target.closest("[data-ver]");
+    if (v) { const r = vers.find(x => x.key === v.dataset.ver); if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } return; }
+    if (e.target.id === "infoForget" && confirm(`Forget ${SHOW.meta.name} and all its versions in this browser?`)) {
+      for (const r of vers) { try { await recentsDB.del(r.key); } catch (err) { /* ignore */ } } turns.clear(base); document.body.classList.remove("has-show"); goHome(); showView("home"); } }; }
 async function openLastShow() { const r = (await showsList())[0]; document.body.classList.remove("booting"); if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } else renderWelcomeShows(); }
 // ------------------------------------------------------------------ start
 Object.defineProperty(window, "SHOW", { get: () => SHOW });
