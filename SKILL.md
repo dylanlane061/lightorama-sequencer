@@ -294,8 +294,10 @@ python $S/lor_lipsync.py render song.mouth.json --character tree --size 16x50 --
   mix alone works on clear, centred vocals.
 - **Read the line starts back** like the tempo report. Where a line is off, put its time
   in front of it (`[1:02.50] Dashing through the snow`) and run `make` again.
+- **Lead and backing:** one face sings one voice. Split the stem with a karaoke model
+  (lead vs backing), `--part`, or `--spans` by hand, and make a track per element.
 - Mouth count follows the face (2, 3, 4, 5 or 10); the track holds all 10 and each face shows
-  what it has. The face map's guesses come from prop names: confirm them before applying.
+  what it has. A 2-mouth face works like a puppet jaw: open on each syllable, shut between. The face map's guesses come from prop names: confirm them before applying.
 - Look at the result in the viewer (channel effects are exact) on a few sung lines.
 
 ## What the viewer can and can't promise

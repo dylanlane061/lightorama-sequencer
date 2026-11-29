@@ -28,9 +28,10 @@ any set of channels) or a **character drawn on a pixel tree or matrix**.
    wakes up for the chorus is often stronger.
 3. **Between lines:** mouth closed with the outline on (default), or face dark until it
    sings (`"idle": "dark"` in the face map).
-4. **Two singers (a duet):** two faces, two mouth tracks, each made with `--start/--end`
-   for that singer's lines, or one lyrics file per singer with stamps. Separating two
-   voices automatically is not reliable.
+4. **Lead and backing:** most songs have both. Ask whether the face sings the **lead
+   only** (the usual choice) and whether the backing singers get **their own element**
+   (a second face, a row of carolers, the windows). Each gets its own mouth track; see
+   "Lead, backing and duets" below.
 
 ## The mouths a face has
 
@@ -40,7 +41,7 @@ what it can:
 
 | face | mouths | example |
 |---|---|---|
-| 2 | closed, open | a simple "flapping" mouth; reads fine from the street |
+| 2 | closed, open | a puppet jaw: opens on each syllable's vowel and shuts in between; reads well from the street |
 | 3 | closed, half, open | many coro faces |
 | 4 | closed, half, open, O | LOR's original singing faces (closed, half, full, "O") |
 | 5 | closed, q1, half, q3, open | closed, 1/4, 1/2, 3/4, full open (the SuperStar names) |
@@ -141,18 +142,64 @@ Measured on a synthetic sung song with known syllable times (`make_test_fixture.
 | inputs | open/closed right | 4 mouths right | line starts |
 |---|---|---|---|
 | mix only | 96% | 66% | — |
-| mix + lyrics | 92% | 91% | within 10 ms |
-| vocal stem + lyrics | 93% | 92% | within 10 ms |
+| mix + lyrics | 95% | 91% | within 10 ms |
+| vocal stem + lyrics | 96% | 91% | within 10 ms |
 | hard mix (quiet voice, a centred lead instrument between lines) + lyrics | 72% | 46–58% | lines drift by seconds |
-| same hard mix + stem + lyrics | 91% | 90% | within 10 ms |
+| same hard mix + stem + lyrics | 95% | 90% | within 10 ms |
 | same hard mix + lyrics with a stamp on each verse | 72% | 58% | within 40 ms |
 
 Real songs will be harder than these. The lessons: **a stem is the biggest win**, lyrics
 give the shapes, and stamps rescue line timing (but not a voice the ear can't find).
 
+**First real song** (The Polar Express "Hot Chocolate" medley, 1:00–1:30, fast patter
+traded between a lead and a chorus): the mix alone heard "singing" for the whole stretch
+(the orchestra leaked in). Demucs plus Whisper gave good 4- and 10-mouth movement but
+mouthed lead and chorus together. A karaoke model then split them: the lead sang about
+18 of the 30 seconds and the chorus about 19, trading lines, and each drove its own face.
+The stereo trick (`--part`) did not separate them on this song (the chorus is centred too).
+
+## Lead, backing and duets
+
+A face should sing one voice. A song's vocal stem holds every voice: the lead, the
+harmonies, a chorus answering. Split them, and give each element its own mouth track.
+
+1. **A karaoke model** (best): it splits a vocal stem into lead and backing. With
+   `pip install "audio-separator[cpu]" audioread`:
+   ```bash
+   audio-separator stems/htdemucs/Song/vocals.wav -m mel_band_roformer_karaoke_aufr33_viperx_sdr_10.1956.ckpt \
+       --output_dir parts --output_format WAV
+   ```
+   "(Vocals)" in the output name is the **lead**, "(Instrumental)" is the **backing**. It
+   is slow on a CPU (about 5 minutes per 50 seconds of song in testing), so separate only
+   the sung part you need: cut that stretch first (`ffmpeg -ss 50 -t 50 -i vocals.wav
+   clip.wav`) and tell `make` where it starts with `--vocals-offset 50`.
+   `UVR_MDXNET_KARA_2.onnx` is a faster, rougher karaoke model.
+2. **The stereo trick** (`--part lead` / `--part backing` with a stereo stem): the lead
+   is often mixed dead centre and backing vocals spread wide. Free and instant, but it
+   only works on songs mixed that way (it failed on "Hot Chocolate"). Check the result.
+3. **By hand** (`--spans`): list the stretches that belong to this singer,
+   `--spans "1:00-1:07.5,1:17-1:30"`. Right for duets that trade lines, and for fixing
+   the few lines a model gave to the wrong voice.
+
+Then make one track per voice and one `faces` entry per element:
+
+```bash
+python $S/lor_lipsync.py make Song.mp3 --vocals lead.wav --vocals-offset 50 --words lead_words.json --words-offset 50 \
+    --start 60 --end 90 --out lead.mouth.json
+python $S/lor_lipsync.py make Song.mp3 --vocals backing.wav --vocals-offset 50 --start 60 --end 90 --out backing.mouth.json
+#   plan.json: "faces": [{"track": "lead.mouth.json", "face": "santa_face.json"},
+#                        {"track": "backing.mouth.json", "face": "carolers.json"}]
+```
+
+Run Whisper on the **lead** file, so its words are the lead's alone. Backing parts
+("ooh", "ah", echoes) usually look right without words.
+
 ## Looks that read from the street
 
 - Mouth changes faster than about 1/20 s are merged away; a face can't show more.
+- A 2-mouth face is a puppet: only vowels open it, and two syllables in a row always get
+  a short close between them (so a fast line reads as "yap-yap-yap", not one long open
+  mouth). Faces with more mouths can turn this on with `"puppet": true`.
 - Eyes blink every 2–5 s (now and then a double blink), more alive than a stare. Turn it
   off with `"blink": false`.
 - The outline/body stays on for the face's span; the bow or star lights only while
@@ -167,8 +214,8 @@ give the shapes, and stamps rescue line timing (but not a voice the ear can't fi
 
 ## Limits (say so)
 
-- One lead voice at a time. Choirs, duets sung together, rounds and rap-speed verses
-  come out rough.
+- One voice per face. Separation models split lead from backing, not two leads singing
+  at once; split a duet by hand with `--spans`. Rap-speed verses come out rough.
 - Heavily processed vocals (vocoder, auto-tune warble, big echo) confuse the voice finder.
 - The viewer shows the face exactly as sequenced, but how readable a 4-mouth coro face
   is from the street depends on the prop; S6 playback on the real face is the final check.

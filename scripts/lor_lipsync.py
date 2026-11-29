@@ -58,8 +58,8 @@ FPS = SR / HOP
 PB = ["AI", "E", "O", "U", "etc", "L", "WQ", "MBP", "FV", "rest"]
 
 REDUCE = {   # Preston Blair mouth -> the mouth a simpler face shows
-    2: {"rest": "closed", "MBP": "closed", "FV": "closed",
-        "AI": "open", "E": "open", "O": "open", "U": "open", "etc": "open", "L": "open", "WQ": "open"},
+    2: {"rest": "closed", "MBP": "closed", "FV": "closed", "etc": "closed", "L": "closed", "WQ": "closed",
+        "AI": "open", "E": "open", "O": "open", "U": "open"},          # a puppet: open on each syllable's vowel
     3: {"rest": "closed", "MBP": "closed", "FV": "closed",
         "E": "half", "etc": "half", "L": "half", "U": "half", "WQ": "half", "AI": "open", "O": "open"},
     4: {"rest": "closed", "MBP": "closed", "FV": "closed",
@@ -150,11 +150,18 @@ def _rolling(x: np.ndarray, n: int, fn) -> np.ndarray:
     return fn(np.lib.stride_tricks.sliding_window_view(xp, n), axis=1)
 
 
-def voice_features(song: Path, vocals: Path | None) -> dict:
-    """Per-frame voice level (0..1) and brightness, from a stem or from the mix's centre."""
+def voice_features(song: Path, vocals: Path | None, part: str = "all", vocals_offset: float = 0.0) -> dict:
+    """Per-frame voice level (0..1) and brightness, from a stem or from the mix's centre.
+    part: "lead" keeps the centre of a stereo stem, "backing" its sides (lead singers are
+    usually mixed in the centre and backing vocals spread wide)."""
     src = vocals or song
     y = load_stereo(src)
+    if vocals is not None and vocals_offset > 0:    # a stem made from a clip: put it back at song time
+        y = np.concatenate([np.zeros((2, int(vocals_offset * SR)), np.float32), y], axis=1)
     mono_src = bool(np.allclose(y[0], y[1], atol=1e-4))
+    if part != "all" and (vocals is None or mono_src):
+        raise SystemExit("--part needs a stereo vocal stem (--vocals); for a mono stem use a karaoke model "
+                         "(references/singing_faces.md) or --spans")
     fmax_bin = int(4000 / (SR / NFFT)) + 1
     mags = []
     chunk = 4000
@@ -162,7 +169,9 @@ def voice_features(song: Path, vocals: Path | None) -> dict:
     for i in range(0, len(fl), chunk):
         L = np.fft.rfft(fl[i:i + chunk], axis=1)[:, :fmax_bin]
         R = np.fft.rfft(fr[i:i + chunk], axis=1)[:, :fmax_bin]
-        if vocals is not None or mono_src:
+        if part == "backing":                       # the sides: whatever isn't the same in both channels
+            mags.append((np.abs(L - R) / 2).astype(np.float32))
+        elif (vocals is not None and part == "all") or mono_src:
             mags.append((np.abs(L + R) / 2).astype(np.float32))
         else:   # keep what both channels share: the centre of the stereo image
             sim = 2 * np.real(L * np.conj(R)) / (np.abs(L) ** 2 + np.abs(R) ** 2 + 1e-12)
@@ -193,8 +202,10 @@ def voice_features(song: Path, vocals: Path | None) -> dict:
     top = np.maximum(np.interp(np.arange(len(act)), np.arange(len(top)) * dec, top), max(8.0, 0.55 * loud))
     level = np.clip(act / top, 0, 1)
     level = _movavg(level, 3, axis=0)
-    return {"level": level, "bright": bright, "fps": FPS, "duration": y.shape[1] / SR,
-            "source": "vocal stem" if vocals else ("mono mix (no centre trick)" if mono_src else "stereo mix centre")}
+    source = "vocal stem" if vocals else ("mono mix (no centre trick)" if mono_src else "stereo mix centre")
+    if part != "all":
+        source += f" ({'centre: lead' if part == 'lead' else 'sides: backing'})"
+    return {"level": level, "bright": bright, "fps": FPS, "duration": y.shape[1] / SR, "source": source}
 
 
 def segment(feat: dict, on=0.30, off=0.14) -> tuple[list, list]:
@@ -553,7 +564,9 @@ def load_words(path: Path) -> list[dict]:
 # ============================================================================ make / import
 def cmd_make(args) -> int:
     song = Path(args.song)
-    feat = voice_features(song, Path(args.vocals) if args.vocals else None)
+    feat = voice_features(song, Path(args.vocals) if args.vocals else None, args.part, args.vocals_offset)
+    if args.vocals_offset and args.start is None:
+        args.start = args.vocals_offset             # nothing is known before the stem starts
     phrases, nuc = segment(feat)
     t0 = t_of(args.start) if args.start is not None else 0.0
     t1 = t_of(args.end) if args.end is not None else feat["duration"]
@@ -612,6 +625,12 @@ def cmd_make(args) -> int:
     else:
         src = "audio only (loudness and brightness)"
         cues = mouths_from_audio(nuc)
+    if args.spans:                                  # only this singer's stretches (a duet, call and response)
+        spans = [[t_of(x) for x in sp.split("-", 1)] for sp in args.spans.split(",")]
+        clip = lambda items: [[max(a, s0), min(b, s1), *rest] for a, b, *rest in items  # noqa: E731
+                              for s0, s1 in spans if b > s0 and a < s1]
+        cues, phrases = clip(cues), clip(phrases)
+        src += f"; only {args.spans}"
     cues = tidy(cues)
     lv = feat["level"]
     step = max(1, int(round(feat["fps"] / 50)))
@@ -691,10 +710,13 @@ def load_track(path) -> dict:
 
 
 def timeline(track: dict, mouths: int, t0: float, t1: float, idle: str = "closed",
-             mapping: dict | None = None) -> list[list]:
-    """[start, end, mouth] covering t0..t1 in the face's own mouth names."""
+             mapping: dict | None = None, puppet: bool | None = None) -> list[list]:
+    """[start, end, mouth] covering t0..t1 in the face's own mouth names.
+    puppet (default for 2 mouths): two syllables in a row never blur into one long open
+    mouth; the mouth shuts for a moment between them, like a puppet's jaw."""
     red = mapping or REDUCE[mouths]
     rest = red.get("rest", IDLE.get(mouths, "closed"))
+    puppet = (mouths == 2) if puppet is None else puppet
     out, t = [], t0
     pad = 0.3
     sing = [[a - pad, b + pad] for a, b in track.get("phrases", [])]
@@ -714,7 +736,13 @@ def timeline(track: dict, mouths: int, t0: float, t1: float, idle: str = "closed
         if b <= a:
             continue
         fill(t, a)
-        out.append([a, b, red.get(c[2], rest)])
+        m = red.get(c[2], rest)
+        if puppet and m != rest and out and out[-1][2] == m and a - out[-1][1] < 0.02:
+            prev = out[-1]                          # a new syllable: close the jaw first
+            cut = min(0.08, 0.4 * (prev[1] - prev[0]))
+            prev[1] -= cut
+            out.append([prev[1], a, rest])
+        out.append([a, b, m])
         t = b
     fill(t, t1)
     merged: list[list] = []
@@ -742,7 +770,7 @@ def part_spans(track: dict, face: dict, t0: float, t1: float) -> dict[str, list]
     mouths = int(face.get("mouths") or len(shapes) or 4)
     mapping = face.get("reduce")      # optional own table: {"AI": "open", ...}
     lit: dict[str, list] = {}
-    for a, b, m in timeline(track, mouths, t0, t1, face.get("idle", "closed"), mapping):
+    for a, b, m in timeline(track, mouths, t0, t1, face.get("idle", "closed"), mapping, face.get("puppet")):
         for part in shapes.get(m, []):
             lit.setdefault(part, []).append([a, b])
     bl = [x for x in track.get("blinks", []) if t0 <= x < t1] if face.get("blink", True) else []
@@ -1110,6 +1138,11 @@ def main(argv=None) -> int:
     s.add_argument("--vocals", help="isolated vocal stem (WAV/MP3), lined up with the song")
     s.add_argument("--lyrics", help="lyrics as sung, one line per sung line; [m:ss.cc] stamps pin lines")
     s.add_argument("--words", help="word timings: Whisper/WhisperX JSON or Audacity labels")
+    s.add_argument("--part", default="all", choices=["all", "lead", "backing"],
+                   help="with a stereo stem: lead = its centre, backing = its sides")
+    s.add_argument("--vocals-offset", type=float, default=0.0,
+                   help="song time (s) where the --vocals file starts, when it was cut from a clip")
+    s.add_argument("--spans", help="keep only these stretches, e.g. \"1:00-1:12.5,1:20-1:30\" (this singer's lines)")
     s.add_argument("--words-offset", type=float, default=0.0,
                    help="seconds to add to the word times (when Whisper ran on a clip starting there)")
     s.add_argument("--keep-parens", action="store_true", help="sing the (parenthesised) backing lines too")
