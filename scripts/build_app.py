@@ -3,7 +3,8 @@
 
 The viewer template is also the app: with no show embedded it opens on a start screen
 and reads .loredit / .lorprev files right in the browser. This copies it with the
-title filled in and the release history built in (Settings, What's new).
+title filled in, the release history built in (the version button's What's new) and the
+job list (jobs.json, which the skill's SKILL.md and jobs/ guides follow too).
 
 The release history comes from release-notes/index.json (version, date, headline) and
 release-notes/<version>.md (the text). It is written to assets/changelog.json (shipped with
@@ -24,6 +25,7 @@ HOSTED = ROOT / "docs" / "app" / "index.html"
 NOTES = ROOT / "release-notes"
 SKILL_LOG = ROOT / "assets" / "changelog.json"
 SITE_LOG = ROOT / "docs" / "changelog.json"
+JOBS = ROOT / "jobs.json"
 
 
 def changelog() -> list:
@@ -46,13 +48,43 @@ def log_json() -> str:
 
 def fill_release(html: str) -> str:
     """Put the release history (newest first, so also the current version) into a page built from the template."""
+    html = fill_jobs(html)
     log = changelog()
     data = json.dumps(log, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return html.replace("/*__CHANGELOG__*/[]", data, 1)
 
 
+def jobs_problems(html: str | None = None) -> list[str]:
+    """Every job in jobs.json needs its guide, and (unless the app has its own form) an app message."""
+    html = html if html is not None else TEMPLATE.read_text(encoding="utf-8")
+    data = json.loads(JOBS.read_text(encoding="utf-8"))
+    groups = {g["id"] for g in data["groups"]}
+    a = html.find("const JOB_MSG = {")
+    msgs = html[a:html.find("// end JOB_MSG", a)] if a >= 0 else ""
+    out = []
+    for j in data["jobs"]:
+        if not (ROOT / j["doc"]).exists():
+            out.append(f"{j['id']}: no guide at {j['doc']}")
+        if j["group"] not in groups:
+            out.append(f"{j['id']}: unknown group {j['group']!r}")
+        if j.get("form") != "setup" and f'"{j["id"]}":' not in msgs:
+            out.append(f"{j['id']}: no message in the app's JOB_MSG")
+        for st in j.get("steps", []):
+            if not st.get("id") or not st.get("label"):
+                out.append(f"{j['id']}: a step without an id or label")
+    return out
+
+
+def fill_jobs(html: str) -> str:
+    """Put jobs.json into a page built from the template (the app's More jobs and its messages)."""
+    if not JOBS.exists():
+        return html
+    jobs = json.dumps(json.loads(JOBS.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return html.replace("/*__JOBS__*/null", jobs, 1)
+
+
 def render() -> str:
-    html = TEMPLATE.read_text(encoding="utf-8")
+    html = fill_jobs(TEMPLATE.read_text(encoding="utf-8"))
     html = html.replace("<title>__TITLE__ · Papa Russ Light Co.</title>", "<title>Papa Russ Light Co.</title>", 1)
     return fill_release(html.replace("__TITLE__", "Papa Russ Light Co."))
 
@@ -62,6 +94,10 @@ def main(argv=None):
     p.add_argument("--out", type=Path, default=HOSTED)
     p.add_argument("--check", action="store_true")
     a = p.parse_args(argv)
+    probs = jobs_problems()
+    if probs:
+        print("jobs.json: " + "; ".join(probs))
+        return 1
     if a.check:
         if not HOSTED.exists():
             print("no docs/app/index.html here (the release zip leaves docs out): nothing to check")

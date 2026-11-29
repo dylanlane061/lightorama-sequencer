@@ -56,7 +56,11 @@
   .nav svg { width: 20px; height: 20px; flex: none; }
   .nav:hover { background: rgba(255,255,255,.1); }
   .nav[aria-current="page"] { background: #fff; color: var(--pine-dk); }
+  .nav { position: relative; }
   .nav .badge { margin-left: auto; background: var(--gold); color: #3b2700; font-size: 12px; border-radius: 99px; padding: 1px 8px; }
+  .verbtn { margin: 0 10px 76px; display: flex; align-items: center; gap: 8px; background: none; border: 0; color: #b9d6c6; font-size: 13px; padding: 8px 12px; cursor: pointer; text-align: left; border-radius: 8px; position: relative; z-index: 1; }
+  .verbtn:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .verbtn .new { background: var(--gold); color: #3b2700; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 1px 8px; }
   .navsep { height: 1px; background: rgba(255,255,255,.16); margin: 8px 12px; }
   .side .spacer { flex: 1; }
   .asst { margin: 0 12px 76px; background: rgba(0,0,0,.18); border: 0; border-radius: 8px; padding: 10px 12px; font-size: 13.5px; text-align: left; cursor: pointer;
@@ -70,7 +74,9 @@
   /* watching a show: the sidebar narrows to icons so the stage gets the room */
   body:not(.home) { grid-template-columns: 68px minmax(0, 1fr); }
   body:not(.home) .brand { justify-content: center; padding: 16px 0 14px; }
-  body:not(.home) .brand-name, body:not(.home) .nav span, body:not(.home) .nav .badge, body:not(.home) .asst { display: none; }
+  body:not(.home) .brand-name, body:not(.home) .nav span, body:not(.home) .verbtn { display: none; }
+  /* narrowed: a badge becomes a gold dot on its icon */
+  body:not(.home) .nav .badge:not([hidden]) { display: block; position: absolute; top: 7px; right: 14px; width: 9px; height: 9px; padding: 0; font-size: 0; border: 2px solid var(--pine); box-sizing: content-box; }
   body:not(.home) .nav { justify-content: center; padding: 11px 0; }
 
   /* ---------------------------------------------------------------- app bar, with a string of lights along its bottom edge */
@@ -267,6 +273,10 @@
   .view > .lede:first-child { margin-top: -6px; }
   .small { font-size: 13.5px; margin: 0; }
   .ink { color: var(--ink); }
+  .asst-chip { display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 5px 0 14px; border-radius: 99px; border: 1px solid #f1d49a; background: var(--gold-soft); color: var(--gold-ink); font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; flex: none; }
+  .asst-chip .d { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex: none; }
+  .asst-chip b { background: var(--pine); color: #fff; border-radius: 99px; padding: 5px 12px; font-size: 13.5px; }
+  @media (max-width: 820px) { .asst-chip .lbl { display: none; } }
   .setup-banner { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 16px 18px; border-radius: 12px; border: 2px solid var(--gold); background: var(--gold-soft); margin: 0 0 24px; }
   .setup-banner .bulb { width: 34px; height: 34px; flex: none; }
   .setup-banner div { flex: 1; min-width: 220px; }
@@ -526,6 +536,81 @@
   .linklist button:hover { background: var(--surface-sunken); }
   .linklist svg { width: 18px; height: 18px; color: var(--ink-muted); flex: none; }
 
+  /* more jobs: picked for your house */
+  .pickup { display: flex; gap: 16px; align-items: center; padding: 16px 18px; border-radius: 14px; background: #fff; border: 2px solid var(--berry); flex-wrap: wrap; margin-bottom: 24px; }
+  .pickup .tx { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .pickup b.h { font: 700 17px/1.25 var(--font-display); }
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12.5px; }
+  .step { padding: 2px 9px; border-radius: 99px; background: var(--surface-sunken); color: var(--ink-muted); }
+  .step.stop { background: var(--gold-soft); color: var(--gold-ink); font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .step.stop::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+  .step.done { background: var(--pine); color: #fff; font-weight: 700; }
+  .step.next { background: var(--berry-soft); color: var(--berry-dk); font-weight: 700; border: 1px solid #f0c4c7; }
+  .jgroup { display: flex; flex-direction: column; gap: 12px; margin-bottom: 26px; }
+  .jgroup h2 { margin: 0; font: 700 20px/1.2 var(--font-display); }
+  .jgroup > p { margin: -10px 0 0; color: var(--ink-muted); font-size: 14px; }
+  .jcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+  .jcard { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .jcard.open { grid-column: 1 / -1; border: 2px solid var(--pine-line); }
+  .jcard .top { display: flex; gap: 10px; align-items: flex-start; }
+  .jcard .top > div { flex: 1; min-width: 0; }
+  .jcard .top b { display: block; font-size: 16px; }
+  .jcard .top span { color: var(--ink-muted); font-size: 14px; }
+  .jcard > .steps { border-top: 1px solid var(--line); padding-top: 10px; }
+  .fit { align-self: flex-start; font-size: 13px; font-weight: 700; border-radius: 99px; padding: 3px 10px; background: var(--pine-soft); color: var(--pine-dk); }
+  .jform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 18px; align-items: start; border-top: 1px solid var(--line); padding-top: 14px; }
+  .jform .fields, .goby, .gb-list { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .jform .f, .gb-item .f, #setLikesBody .f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .jform .f > label, .gb-item .f > span, #setLikesBody .f > label { font-size: 13.5px; font-weight: 700; }
+  select.txt { width: 100%; background: #fff; border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 10px; }
+  .legend-line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: -8px 0 18px; }
+  .away { background: #fff; border: 1px dashed var(--line-strong); border-radius: 12px; padding: 14px 16px; display: block; }
+  .away summary { cursor: pointer; font-weight: 700; }
+  .away-row { display: flex; gap: 10px; flex-wrap: wrap; font-size: 14px; padding: 8px 10px; border-radius: 8px; background: var(--surface-sunken); margin: 8px 0; }
+  .away-row span { color: var(--ink-muted); flex: 1 1 240px; }
+  .small { font-size: 13.5px; }
+  /* shows to go by */
+  .gb-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .gb-add button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px; border-radius: 10px; border: 1.5px dashed var(--pine-line); background: #fff; cursor: pointer; text-align: left; }
+  .gb-add button:hover { border-color: var(--pine); } .gb-add button[disabled] { opacity: .55; cursor: default; }
+  .gb-add b { font-size: 14.5px; } .gb-add span { font-size: 13px; color: var(--ink-muted); }
+  .gb-pick { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border-radius: 10px; background: var(--surface-sunken); }
+  .gb-item { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: #fff; }
+  .gb-item .top { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+  .gb-item .top > div { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .gb-item .top span { font-size: 13px; color: var(--ink-muted); }
+  .gb-item .keep { display: flex; gap: 8px; align-items: center; font-size: 13.5px; }
+  .tier { font-size: 12.5px; font-weight: 700; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+  .tier.exact, .tier.close { background: var(--pine-soft); color: var(--pine-dk); } .tier.feel { background: var(--gold-soft); color: var(--gold-ink); } .tier.words { background: var(--surface-sunken); color: var(--ink-muted); }
+  .stills { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; } .stills:empty { display: none; }
+  .stills img { width: 100%; border-radius: 4px; display: block; aspect-ratio: 16 / 9; object-fit: cover; background: var(--night); }
+  details.inside { margin-top: 6px; font-weight: 400; color: var(--ink-muted); } details.inside summary { cursor: pointer; } details.inside span { font: 12px/1.6 var(--font-mono); display: block; margin-top: 4px; }
+  /* settings: your house */
+  .house-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .house-photo { aspect-ratio: 16 / 10; border-radius: 10px; background: var(--night) center / cover no-repeat; position: relative; display: flex; align-items: flex-end; justify-content: space-between; padding: 8px; color: #b9d6c6; font-size: 13px; }
+  .house-photo span { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 10px; }
+  .house-photo .btn { position: relative; margin-left: auto; color: var(--ink); }
+  .house-main .set-row.first { border-top: 0; padding-top: 0; }
+  .has-h { font-weight: 700; font-size: 14px; margin: 6px 0 6px; }
+  .has { display: flex; flex-wrap: wrap; gap: 6px; }
+  .has span { font-size: 13px; padding: 3px 10px; border-radius: 99px; background: var(--pine-soft); color: var(--pine-dk); font-weight: 700; }
+  .has span.no { background: var(--surface-sunken); color: var(--ink-muted); font-weight: 400; }
+  .sub-h { font: 700 16px/1.3 var(--font-display); margin: 18px 0 2px; }
+  .err-line { color: var(--berry-dk); font-weight: 700; margin: 8px 0 0; } .err-line:empty { display: none; }
+  #setLikesBody { display: flex; flex-direction: column; gap: 12px; }
+  .turn { white-space: nowrap; }
+  /* what's new */
+  .news { width: min(760px, 100%); padding: 0; gap: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .news > * { flex: none; }
+  .news-top { background: var(--pine); color: #fff; padding: 22px 24px 18px; display: flex; gap: 12px; align-items: flex-start; }
+  .news-top h2 { color: #fff; } .news-top p { color: #cfe6d9; margin-top: 4px; }
+  .news-top .btn { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25); color: #fff; margin-left: auto; flex: none; }
+  .news-addon { margin: 18px 24px 0; border-radius: 12px; border: 2px solid var(--gold); background: var(--gold-soft); padding: 12px 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .news-addon div { flex: 1 1 300px; } .news-addon b { font: 700 15.5px/1.3 var(--font-display); } .news-addon p { color: #5a4a2a; font-size: 14px; }
+  #newsList { padding: 8px 24px 4px; overflow: auto; flex: 1 1 auto; min-height: 0; }
+  .news-foot { margin-top: 8px; padding: 14px 24px; border-top: 1px solid var(--line); background: var(--bg); display: flex; gap: 10px 16px; align-items: center; flex-wrap: wrap; }
+  .news-foot span { flex: 1 1 200px; font-size: 13.5px; color: var(--ink-muted); }
+  @media (max-width: 960px) { .jform, .house-row { grid-template-columns: 1fr; } }
   /* more jobs + help */
   .jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
   .handoff.mini { padding: 16px 18px; gap: 10px; }
@@ -548,7 +633,8 @@
   @media (max-width: 960px) {
     body, body:not(.home) { grid-template-columns: 64px minmax(0, 1fr); }
     .brand { justify-content: center; padding: 16px 0 14px; }
-    .brand-name, .nav span, .nav .badge, .asst { display: none; }
+    .brand-name, .nav span, .verbtn { display: none; }
+    .nav .badge:not([hidden]) { display: block; position: absolute; top: 7px; right: 14px; width: 9px; height: 9px; padding: 0; font-size: 0; border: 2px solid var(--pine); box-sizing: content-box; }
     .nav { justify-content: center; padding: 11px 0; }
     main { grid-template-columns: 1fr; overflow: auto; }
     .theatre { overflow: visible; }
@@ -606,24 +692,20 @@
     <button class="nav" data-go="settings" data-nav="settings" title="Settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.6v2.1M10 15.3v2.1M2.6 10h2.1M15.3 10h2.1M4.8 4.8l1.5 1.5M13.7 13.7l1.5 1.5M15.2 4.8l-1.5 1.5M6.3 13.7l-1.5 1.5"/></svg><span>Settings</span><span class="badge" id="setBadge" hidden>New</span></button>
   </div>
   <span class="spacer"></span>
-  <button class="asst" id="asstChip"><b><span class="d" aria-hidden="true"></span><span id="asstLbl">Set up your assistant</span></b><span class="s" id="asstSub">One time, about five minutes</span></button>
+  <button class="verbtn" id="verBtn" title="See what's new"><span id="verLbl">What's new</span><span class="new" id="verNew" hidden>New</span></button>
   <svg class="drift" viewBox="0 0 224 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 C 30 20, 56 28, 82 31 S 132 14, 162 24 S 208 28, 224 20 V72 H0z" fill="#ffffff"/><path d="M0 50 C 40 38, 72 48, 112 44 S 182 38, 224 46 V72 H0z" fill="#e8f0f4"/></svg>
 </nav>
 <header class="appbar">
   <div class="viewname"><h1 id="viewTitle">Your shows</h1><span class="sub" id="viewSub"></span></div>
   <div class="showname" id="showname"><h1 id="showTitle">Papa Russ Light Co.</h1><span class="sub" id="previewName"></span><span class="status" id="showTurn" hidden></span></div>
   <span class="grow"></span>
+  <button class="asst-chip" id="asstChip" hidden><span class="d" aria-hidden="true"></span><span class="lbl">Your AI assistant isn't connected yet</span><b>Set it up</b></button>
   <button class="btn" id="barOpen" data-go="open"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.8 6.2a1.6 1.6 0 0 1 1.6-1.6h3.4l1.7 1.8h6.1a1.6 1.6 0 0 1 1.6 1.6v6.6a1.6 1.6 0 0 1-1.6 1.6H4.4a1.6 1.6 0 0 1-1.6-1.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Open a show</button>
   <button class="btn" id="openShowBtn" title="Your shows"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9.2 10 3.8l6.5 5.4V16a.8.8 0 0 1-.8.8H4.3a.8.8 0 0 1-.8-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 16.8v-4.6h4v4.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="lbl">Your shows</span></button>
 </header>
 <section id="start" aria-labelledby="viewTitle" hidden>
   <!-- home: your shows, and ways to start -->
   <div class="view" data-view="home">
-    <div class="setup-banner" id="setupBanner" hidden>
-      <svg class="bulb" viewBox="0 0 30 36" aria-hidden="true"><path d="M15 2.5c6.5 6.6 9.7 12 9.7 17.3a9.7 9.7 0 0 1-19.4 0C5.3 14.5 8.5 9.1 15 2.5z" fill="#f2b134"/><rect x="10" y="29" width="10" height="5" rx="1.6" fill="#1d6646"/></svg>
-      <div><b>First, connect your AI assistant</b><p>One time, about five minutes. After that, the app tells you exactly what to paste whenever the assistant can help.</p></div>
-      <button class="btn green" data-setup>Set it up</button>
-    </div>
     <div class="home-grid">
       <div>
         <div id="recents"></div>
@@ -633,14 +715,14 @@
       <div class="starts">
         <h2>Start something</h2>
         <button class="start main" data-go="new"><span class="ill"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 32V18L20 7l14 11v14z" fill="#fff" stroke="#9e222a" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="17" r="2" fill="#e0453a"/><circle cx="12" cy="14" r="2" fill="#3fbf5f"/><circle cx="16" cy="11" r="2" fill="#f2b134"/><circle cx="20" cy="8" r="2" fill="#e0453a"/><circle cx="24" cy="11" r="2" fill="#3fbf5f"/><circle cx="28" cy="14" r="2" fill="#f2b134"/><circle cx="32" cy="17" r="2" fill="#e0453a"/><rect x="17" y="23" width="6" height="9" fill="#c62f38"/></svg></span>
-          <span><b>Make a new show</b><span>Your layout, a song and what you want</span></span></button>
-        <button class="start" data-go="jobs" data-job="reuse"><span class="ill"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 29V11l16-3v18" fill="none" stroke="#134a32" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11" cy="29" r="4" fill="#1d6646"/><circle cx="27" cy="26" r="4" fill="#1d6646"/><path d="M34 3l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#f2b134"/></svg></span>
-          <span><b>Old show, new song</b><span>Keep the setup, build fresh effects</span></span></button>
+          <span><b>Make a new show</b><span>A song, what you want, and shows to go by</span></span></button>
+        <button class="start" data-go="jobs" data-job="more-like"><span class="ill"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 29V11l16-3v18" fill="none" stroke="#134a32" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11" cy="29" r="4" fill="#1d6646"/><circle cx="27" cy="26" r="4" fill="#1d6646"/><path d="M34 3l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#f2b134"/></svg></span>
+          <span><b>Make it more like…</b><span>Borrow a look from a show you like</span></span></button>
         <button class="start" data-go="jobs" data-job="picture"><span class="ill"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="28" height="28" rx="3" fill="#0b1322"/><g fill="#1b2740"><rect x="9" y="9" width="3" height="3"/><rect x="28" y="9" width="3" height="3"/><rect x="9" y="28" width="3" height="3"/><rect x="28" y="28" width="3" height="3"/></g><g fill="#3fbf5f"><rect x="18.5" y="13" width="3" height="3"/><rect x="15" y="16.5" width="10" height="3"/><rect x="12" y="20" width="16" height="3"/><rect x="15" y="23.5" width="10" height="3"/></g><rect x="18.5" y="9.5" width="3" height="3" fill="#f2b134"/><rect x="18.5" y="27" width="3" height="3" fill="#c62f38"/></svg></span>
-          <span><b>Picture on the matrix</b><span>A little scene at its exact size</span></span></button>
+          <span><b>Picture on the tree or matrix</b><span>A little scene at its exact size</span></span></button>
         <button class="start" data-go="jobs" data-job="sing"><span class="ill"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#3fbf5f"><circle cx="20" cy="5" r="1.6"/><circle cx="28" cy="7.5" r="1.6"/><circle cx="33" cy="14" r="1.6"/><circle cx="34.5" cy="22" r="1.6"/><circle cx="31" cy="29.5" r="1.6"/><circle cx="25" cy="34" r="1.6"/><circle cx="15" cy="34" r="1.6"/><circle cx="9" cy="29.5" r="1.6"/><circle cx="5.5" cy="22" r="1.6"/><circle cx="7" cy="14" r="1.6"/><circle cx="12" cy="7.5" r="1.6"/></g><g fill="#f2b134"><circle cx="14" cy="15" r="1.8"/><circle cx="26" cy="15" r="1.8"/></g><g fill="#c62f38"><circle cx="15" cy="24" r="1.5"/><circle cx="17" cy="21.5" r="1.5"/><circle cx="20" cy="20.8" r="1.5"/><circle cx="23" cy="21.5" r="1.5"/><circle cx="25" cy="24" r="1.5"/><circle cx="23" cy="26.6" r="1.5"/><circle cx="20" cy="27.3" r="1.5"/><circle cx="17" cy="26.6" r="1.5"/></g></svg></span>
           <span><b>Make a character sing</b><span>A face or the tree mouths the words</span></span></button>
-        <button class="start" data-go="jobs" data-job="s6"><span class="ill"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="20" rx="2.5" fill="#fff" stroke="#134a32" stroke-width="2"/><path d="M15 33h10M20 28v5" stroke="#134a32" stroke-width="2" stroke-linecap="round"/><path d="M10 22l5-6 4 4 3-3 6 5" fill="none" stroke="#c62f38" stroke-width="2" stroke-linejoin="round"/></svg></span>
+        <button class="start" data-go="jobs" data-job="s6-different"><span class="ill"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="20" rx="2.5" fill="#fff" stroke="#134a32" stroke-width="2"/><path d="M15 33h10M20 28v5" stroke="#134a32" stroke-width="2" stroke-linecap="round"/><path d="M10 22l5-6 4 4 3-3 6 5" fill="none" stroke="#c62f38" stroke-width="2" stroke-linejoin="round"/></svg></span>
           <span><b>It looked different in S6</b><span>Tell <span class="a-name">your assistant</span> what S6 did</span></span></button>
         <p class="home-links">No show yet? <button class="linkbtn" id="demoBtn">Try the demo show</button>, no files needed.</p>
       </div>
@@ -661,7 +743,7 @@
             <div class="slot wide" data-slot="reply" hidden><span class="slot-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H10l-4 3.5V15H5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span class="slot-txt"><b>Answers to your notes</b><span class="slot-file" data-empty="notes-reply.json">notes-reply.json</span></span><button class="slot-x" data-x="reply" aria-label="Remove answers" title="Remove" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
           </div>
           <div class="drop-actions"><label class="btn" for="filePick"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.8 6.2a1.6 1.6 0 0 1 1.6-1.6h3.4l1.7 1.8h6.1a1.6 1.6 0 0 1 1.6 1.6v6.6a1.6 1.6 0 0 1-1.6 1.6H4.4a1.6 1.6 0 0 1-1.6-1.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Choose files</label><span class="muted">or drag them here, all at once is fine</span>
-            <input type="file" id="filePick" multiple accept=".loredit,.lorprev,.mp3,.wav,.m4a,.ogg,.jpg,.jpeg,.png,.webp,.json" hidden></div>
+            <input type="file" id="filePick" multiple accept=".zip,.loredit,.lorprev,.mp3,.wav,.m4a,.ogg,.jpg,.jpeg,.png,.webp,.json" hidden></div>
           <div class="drop-veil" aria-hidden="true"><b>Drop to add</b></div>
         </div>
         <p id="openError" class="open-error" role="alert"></p>
@@ -669,7 +751,7 @@
           <span id="openBusy" class="muted" hidden>Reading the show…</span></div>
       </div>
       <div class="start-side">
-        <div class="tip-card"><b>Got a new version back?</b><p>Drop everything <span class="a-name">your assistant</span> gave you: the .loredit, and notes-reply.json if there is one. The app shows its answer to each of your notes.</p></div>
+        <div class="tip-card"><b>Got a new version back?</b><p>Drop the zip <span class="a-name">your assistant</span> gave you ("… - for the app.zip"). The app opens the new version and shows its answer to each of your notes.</p></div>
         <div class="tip-card"><b>Leave notes as you watch</b><p>Press <kbd>N</kbd> at any moment. When you're done, <b>Send to <span class="a-name">your assistant</span></b> writes the message for you.</p></div>
       </div>
     </div>
@@ -681,10 +763,13 @@
       <div class="formcol">
         <div class="fbox">
           <div class="nslots">
-            <button class="nslot" data-nslot="layout"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V10l8-5.5 8 5.5v9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 19v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><span class="nt"><b>Layout</b><span data-empty="Choose your .lorprev">Choose your .lorprev</span></span></button>
+            <button class="nslot" data-nslot="layout"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V10l8-5.5 8 5.5v9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 19v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><span class="nt"><b>Layout</b><span data-empty="Choose your .lorprev (saved for next time)">Choose your .lorprev (saved for next time)</span></span></button>
             <button class="nslot" data-nslot="song"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><span class="nt"><b>Song</b><span data-empty="Choose the .mp3 or .wav">Choose the .mp3 or .wav</span></span></button>
           </div>
           <input type="file" id="newPick" accept=".lorprev,.loredit,.mp3,.wav,.m4a,.ogg" multiple hidden>
+          <input type="file" id="gobyFilePick" accept=".loredit,.xsq,.xsqz,.zip,.xml" multiple hidden>
+          <input type="file" id="gobyLayoutPick" accept=".xml" hidden>
+          <input type="file" id="gobyVideoPick" accept="video/*,.mp4,.mov,.m4v,.webm" hidden>
           <p class="readout" id="newReadout">Export the layout from S6's Previews panel (Export) to get a .lorprev. Or drop both files on this page.</p>
         </div>
         <fieldset class="fbox"><legend>How should it feel?</legend>
@@ -713,6 +798,9 @@
           <fieldset class="fbox"><legend>Must-haves</legend><textarea class="txt" id="nfMust" placeholder="Keep the star on the whole song. Flash the rooflines on the big hits."></textarea></fieldset>
           <fieldset class="fbox"><legend>Avoid</legend><textarea class="txt" id="nfAvoid" placeholder="Strobing. Anything on the singing faces."></textarea></fieldset>
         </div>
+        <fieldset class="fbox"><legend>Shows to go by <span class="muted">optional, for this show only</span></legend>
+          <p class="muted small" style="margin:0">Shows you'd like this one to feel like. <span class="a-cap">Your assistant</span> studies their colors, moves and how busy they get, then builds this song fresh for your house.</p>
+          <div class="goby" data-goby="new"></div></fieldset>
         <div class="assist-note"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           <span>No need to know the song's sections. <span class="a-cap">Your assistant</span> listens to the song, tells you the sections it hears, and waits for your OK before it builds.</span></div>
       </div>
@@ -728,7 +816,7 @@
         <label class="bigdrop" for="backPick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <b id="waitDropTitle">Drop what it gave you here</b><span class="muted" id="waitDropHint">The .loredit, plus notes-reply.json if there is one. They're usually in your Downloads folder.</span>
           <span class="btn sm green">Choose files</span></label>
-        <input type="file" id="backPick" multiple accept=".loredit,.lorprev,.mp3,.wav,.m4a,.ogg,.jpg,.jpeg,.png,.webp,.json" hidden>
+        <input type="file" id="backPick" multiple accept=".zip,.loredit,.lorprev,.mp3,.wav,.m4a,.ogg,.jpg,.jpeg,.png,.webp,.json" hidden>
         <div class="waitcard"><h3>While you wait</h3>
           <p>Keep the chat open. Fixes later go faster in the same chat.</p>
           <div class="linklist">
@@ -743,49 +831,32 @@
 
   <!-- more jobs -->
   <div class="view" data-view="jobs" hidden>
-    <p class="lede">A few details, then a message to paste and the files to attach.</p>
-    <datalist id="showList"></datalist>
-    <div class="jobs">
-      <div class="handoff mini" id="job-reuse">
-        <div class="ho-head"><span class="av"></span><div><h3>Old show, new song</h3><p>Keeps the props and setup, builds fresh effects</p></div></div>
-        <div class="grid2"><div class="f"><label for="jrFrom">Start from</label><input class="txt" id="jrFrom" list="showList" placeholder="Polar Express v4.loredit"></div>
-          <div class="f"><label for="jrSong">New song</label><input class="txt" id="jrSong" placeholder="Jingle Bell Rock.mp3"></div></div>
-        <div class="f"><label for="jrFeel">Feel and colors</label><input class="txt" id="jrFeel" placeholder="High-energy party, red, green and white"></div>
-        <div data-ho-slot="reuse"></div></div>
-      <div class="handoff mini" id="job-picture">
-        <div class="ho-head"><span class="av"></span><div><h3>Picture on the matrix</h3><p>Drawn at your matrix's exact size</p></div></div>
-        <div class="grid2"><div class="f"><label for="jpShow">Show</label><input class="txt" id="jpShow" list="showList" placeholder="Polar Express v4.loredit"></div>
-          <div class="f"><label for="jpWhen">When</label><input class="txt" id="jpWhen" placeholder="1:12 to 1:20"></div></div>
-        <div class="grid2"><div class="f"><label for="jpMatrix">Matrix</label><input class="txt" id="jpMatrix" placeholder="RGB Matrix 20x40"></div>
-          <div class="f"><label for="jpWhat">What should it show?</label><input class="txt" id="jpWhat" placeholder="A steam train puffing smoke"></div></div>
-        <div data-ho-slot="picture"></div></div>
-      <div class="handoff mini" id="job-sing">
-        <div class="ho-head"><span class="av"></span><div><h3>Make a character sing</h3><p>The mouth opens and closes with the words</p></div></div>
-        <div class="grid2"><div class="f"><label for="jgShow">Show</label><input class="txt" id="jgShow" list="showList" placeholder="Polar Express v4.loredit"></div>
-          <div class="f"><label for="jgSong">Song</label><input class="txt" id="jgSong" placeholder="Hot Chocolate.mp3"></div></div>
-        <div class="grid2"><div class="f"><label for="jgWho">Who sings?</label><input class="txt" id="jgWho" placeholder="Singing Snowman, or a face on the mega tree"></div>
-          <div class="f"><label for="jgWhen">When</label><input class="txt" id="jgWhen" placeholder="The whole song, or 0:45 to 1:30"></div></div>
-        <div class="f"><label for="jgBack">Backing singers <span class="muted">optional</span></label><input class="txt" id="jgBack" placeholder="Leave blank for the lead singer only, or name a prop: Carolers"></div>
-        <div class="f"><label for="jgLyrics">Lyrics <span class="muted">optional, helps the mouth shapes</span></label><textarea class="txt" id="jgLyrics" placeholder="Paste the words as sung, every chorus written out"></textarea></div>
-        <div data-ho-slot="sing"></div></div>
-      <div class="handoff mini" id="job-s6">
-        <div class="ho-head"><span class="av"></span><div><h3>Something looked different in S6</h3><p>The preview is a close guess; S6 is the real thing</p></div></div>
-        <div class="grid2"><div class="f"><label for="jsShow">Show</label><input class="txt" id="jsShow" list="showList" placeholder="Carol of the Bells v2.loredit"></div>
-          <div class="f"><label for="jsWhen">Around</label><input class="txt" id="jsWhen" placeholder="1:10"></div></div>
-        <div class="f"><label for="jsWhat">What did S6 do?</label><input class="txt" id="jsWhat" placeholder="The mega tree spiral goes the other way"></div>
-        <div data-ho-slot="s6"></div></div>
-      <div class="handoff mini" id="job-update">
-        <div class="ho-head"><span class="av"></span><div><h3>Update the add-on</h3><p>When a new version comes out</p></div></div>
-        <p class="muted small">Download the newest zip, start a new chat, attach it, and paste this.</p>
-        <div class="row-actions"><a class="btn sm" href="https://github.com/dylanlane061/lightorama-sequencer/releases/latest/download/lightorama-sequencer.zip" target="_blank" rel="noopener">Download the newest add-on</a><a class="btn sm ghost" href="https://github.com/dylanlane061/lightorama-sequencer/releases/latest" target="_blank" rel="noopener">What's new</a></div>
-        <div data-ho-slot="update"></div></div>
-    </div>
+    <div id="jobsMain"></div>
   </div>
 
-  <!-- settings: your assistant, add-on updates, what's new -->
+  <!-- settings: your house, what you like, your shows; your assistant -->
   <div class="view" data-view="settings" hidden>
     <div class="settings">
       <div class="col">
+        <section class="set-card" aria-labelledby="setHouseH">
+          <div class="dlg-head"><div><h2 id="setHouseH">Your house</h2><p class="muted">Added once, used by every job.</p></div>
+            <div class="row-actions" style="margin:0"><button class="btn sm" id="backupSave">Save a backup</button><label class="btn sm" for="backupPick">Load a backup</label></div></div>
+          <input type="file" id="housePhotoPick" accept="image/*" hidden><input type="file" id="houseLayoutPick" accept=".lorprev,.loredit" hidden><input type="file" id="backupPick" accept=".zip" hidden>
+          <div id="setHouseBody" style="margin-top:14px"></div>
+        </section>
+        <section class="set-card" aria-labelledby="setLikesH">
+          <h2 id="setLikesH">What you like</h2>
+          <p>Goes with every show. A show's own wishes still come first.</p>
+          <div id="setLikesBody"></div>
+        </section>
+      </div>
+      <div class="col">
+        <section class="set-card" aria-labelledby="setShowsH">
+          <h2 id="setShowsH">Your shows and songs</h2>
+          <p>Each show keeps its song and every version, so fixing one or going by it never asks for files again.</p>
+          <div id="setShowsBody"></div>
+          <p class="muted small" id="setStore" style="margin:12px 0 0"></p>
+        </section>
         <section class="set-card" aria-labelledby="setAsstH">
           <h2 id="setAsstH">Your AI assistant</h2>
           <p>The app writes every message for the assistant you pick here.</p>
@@ -804,18 +875,13 @@
         </section>
         <section class="set-card" aria-labelledby="setAboutH">
           <h2 id="setAboutH">About</h2>
-          <div class="set-row"><div class="k"><b>Papa Russ Light Co.</b><span id="setVersion">The show builder for Light-O-Rama S6.</span></div></div>
-          <div class="set-row"><div class="k"><b>Your files stay yours</b><span>Shows open in this browser and are never uploaded to us. Notes and your choices are saved in this browser only.</span></div></div>
+          <div class="set-row"><div class="k"><b>Papa Russ Light Co.</b><span id="setVersion">The show builder for Light-O-Rama S6.</span></div><button class="btn sm" id="setNews">What's new</button></div>
+          <div class="set-row"><div class="k"><b>Your files stay yours</b><span>Shows, your house and notes are kept in this browser only. The app never uploads them; you attach the zip in the chat yourself.</span></div></div>
           <div class="row-actions"><a class="btn sm" href="https://dylanlane061.github.io/lightorama-sequencer/" target="_blank" rel="noopener">Website</a>
             <a class="btn sm" href="https://github.com/dylanlane061/lightorama-sequencer/releases/latest/download/papa-russ.html" target="_blank" rel="noopener">Offline app</a>
             <a class="btn sm ghost" href="https://github.com/dylanlane061/lightorama-sequencer/blob/main/ONBOARDING.md" target="_blank" rel="noopener">Setup guide</a></div>
         </section>
       </div>
-      <section class="set-card" aria-labelledby="setNewsH">
-        <h2 id="setNewsH">What's new</h2>
-        <p>Every version, newest first. The app online is always the newest; the add-on updates when you give your assistant the new zip.</p>
-        <div id="setNews"></div>
-      </section>
     </div>
   </div>
 
@@ -923,6 +989,16 @@
           <div class="fail-card" id="setupFail" hidden><b>No problem. Paste this into the same chat.</b><div data-ho-slot="setupFail"></div>
             <span class="muted">If it says it can't run code at all, a different assistant or plan may be needed. Ask it which.</span></div></div></li>
     </ol>
+  </div>
+</div>
+<div class="dlg-back" id="newsDlg" hidden>
+  <div class="dlg news" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
+    <div class="news-top"><div><h2 id="newsTitle">What's new</h2><p id="newsSub"></p></div>
+      <button class="btn icon" id="newsX" aria-label="Close"><svg class="i" viewBox="0 0 14 14" aria-hidden="true"><path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+    <div class="news-addon" id="newsAddon" hidden><div><b id="newsAddonTxt"></b><p>Give it the new one so it can do what's below. One message and one file, about two minutes.</p></div>
+      <button class="btn sm green" id="newsUpdate">Update the add-on</button></div>
+    <div id="newsList"></div>
+    <div class="news-foot"><button class="linkbtn" id="newsAll">See every version</button><span>Open this again any time from the version number in the sidebar.</span><button class="btn red" id="newsOk">Got it</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -1820,21 +1896,30 @@ function propAt(e) { const r = stage.getBoundingClientRect(), x = (e.clientX - r
 
 // ------------------------------------------------------------------ opening shows from files (the app)
 const startEl = document.getElementById("start"), openBtn = document.getElementById("openBtn"), openErr = document.getElementById("openError");
-const PICKED = { seq: null, layout: null, song: null, photo: null, reply: null };
+const PICKED = { seq: null, layout: null, song: null, photo: null, reply: null, plan: null, bookmark: null };
 let CURRENT = { files: {}, urls: [] };
 function slotFor(file) { const n = file.name.toLowerCase();
   if (n.endsWith(".loredit")) return "seq"; if (n.endsWith(".lorprev")) return "layout";
   if (/\.(mp3|wav|m4a|ogg|aac|flac)$/.test(n) || (file.type || "").startsWith("audio/")) return "song";
   if (/\.(jpe?g|png|webp|gif|bmp)$/.test(n) || (file.type || "").startsWith("image/")) return "photo";
+  if (n === "plan.json") return "plan"; if (n === "show.json") return "bookmark";
   if (n.endsWith(".json")) return "reply"; return null; }
 async function addFiles(list) {
   const odd = [];
+  // a zip back from the assistant (lor_bundle.py pack): its new version, answers, plan and bookmark
+  for (const z of list.filter(f => /\.zip$/i.test(f.name))) {
+    list = list.filter(f => f !== z);
+    try { const got = await readReturnZip(z); if (!got) return;
+      Object.assign(PICKED, { seq: null, layout: null, song: null, photo: null, reply: null, plan: null, bookmark: null }, { seq: got.seq, reply: got.reply, plan: got.plan, bookmark: got.bookmark });
+      if (got.book && got.book.show) toast(`Opened ${z.name}: ${got.book.show}${got.book.version ? " " + got.book.version : ""}.`); }
+    catch (err) { openErr.textContent = err.message; await renderSlots(); return; } }
+  if (!list.length) { await renderSlots(); return; }
   const kinds = list.map(slotFor);
   // a different sequence replaces the old one: drop the old show's other files unless they came along,
   // and the earlier files saved for the new show fill the gaps when it opens
-  if (PICKED.seq && kinds.includes("seq")) for (const k of ["layout", "song", "photo", "reply"]) if (!kinds.includes(k)) PICKED[k] = null;
+  if (PICKED.seq && kinds.includes("seq")) for (const k of ["layout", "song", "photo", "reply", "plan", "bookmark"]) if (!kinds.includes(k)) PICKED[k] = null;
   list.forEach((f, i) => { const k = kinds[i]; if (k) PICKED[k] = f; else odd.push(f.name); });
-  openErr.textContent = odd.length ? `Not a show file: ${odd.join(", ")}. Use a .loredit, .lorprev, a song, a photo or notes-reply.json.` : "";
+  openErr.textContent = odd.length ? `Not a show file: ${odd.join(", ")}. Use the zip from your assistant, a .loredit, .lorprev, a song, a photo or notes-reply.json.` : "";
   await renderSlots();
 }
 async function renderSlots() {
@@ -1858,8 +1943,10 @@ window.addEventListener("dragover", e => { if ([...(e.dataTransfer?.types || [])
 window.addEventListener("drop", e => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); dragDepth = 0; document.body.classList.remove("dragging");
   const files = [...e.dataTransfer.files];
   if (document.body.classList.contains("home") && VIEW === "new") { addNewFiles(files); return; }
+  if (document.body.classList.contains("home") && VIEW === "settings") { const lay = files.find(f => /\.(lorprev)$/i.test(f.name)), pic = files.find(f => slotFor(f) === "photo");
+    if (lay) setHouseLayout(lay).then(p => toast(`Saved your house: ${p.props} props.`)).catch(err => toast(err.message)); if (pic) setHousePhoto(pic); if (lay || pic) return; }
   if (!document.body.classList.contains("home")) goHome();
-  if (VIEW === "wait" || (VIEW === "home" && files.some(f => slotFor(f) === "seq"))) { bringBack(files); return; }   // a sequence dropped on Your shows opens straight away
+  if (VIEW === "wait" || (VIEW === "home" && files.some(f => slotFor(f) === "seq" || /\.zip$/i.test(f.name)))) { bringBack(files); return; }   // a sequence or the assistant's zip dropped on Your shows opens straight away
   showView("open"); addFiles(files); });
 openBtn.onclick = () => openFiles({ ...PICKED }, true);
 document.getElementById("demoBtn").onclick = () => { const d = demoShow(); loadShow(d, "", "", { files: { seq: "Jingle Bell Rock (demo).loredit" } }); };
@@ -1895,7 +1982,7 @@ async function openFiles(files, remember) {
       if (size) { bgSrc = u; show.meta.bgSize = size; } }
     const audioSrc = files.song ? URL.createObjectURL(files.song) : ""; if (audioSrc) urls.push(audioSrc);
     if (!files.song && r.music) show.meta.warnings.unshift(`No song added; this show plays with a silent clock. It uses ${r.music.split(/[\\/]/).pop()}.`);
-    loadShow(show, bgSrc, audioSrc, { files: Object.fromEntries(Object.entries(files).filter(([, f]) => f).map(([k, f]) => [k, f.name])), urls, music: r.music });
+    loadShow(show, bgSrc, audioSrc, { files: Object.fromEntries(Object.entries(files).filter(([, f]) => f).map(([k, f]) => [k, f.name])), fileObjs: files, urls, music: r.music });
     if (remember) saveRecent(show, files);
     if (reused.length) { const fromNote = `Used ${listAnd(reused)} from before, so you didn't have to pick ${reused.length > 1 ? "them" : "it"} again.`;
       setTimeout(() => { if (!replyNote) setNoteStatus(fromNote); }, 450); }
@@ -1926,7 +2013,7 @@ const recentsDB = (() => {
   return { all: () => tx("readonly", st => st.getAll()), put: v => tx("readwrite", st => st.put(v)), del: k => tx("readwrite", st => st.delete(k)) };
 })();
 // Earlier files for a show: its recent versions, or the layout and song kept when a new show was sent to the assistant.
-const isPending = r => r.key.startsWith("files|");
+const isPending = r => /^(files|house|goby)\|/.test(r.key);   // kept files that aren't a show version: a sent new show, your house, shows you like
 async function savedFilesFor(showKey) {
   let all = []; try { all = await recentsDB.all(); } catch (e) { return {}; }
   const mine = all.filter(r => r.key === "files|" + showKey || r.key.startsWith(showKey + "|")).sort((a, b) => b.opened - a.opened), out = {};
@@ -1945,7 +2032,7 @@ async function keepNewShowFiles(showKey, name, layout, song) {
     await recentsDB.put({ key: "files|" + showKey, name, version: "", opened: Date.now(), files: keep }); } catch (e) { /* a convenience only */ }
 }
 async function saveRecent(show, files) {
-  try { const keep = {}; for (const k of ["seq", "layout", "song", "photo"]) if (files[k]) keep[k] = files[k];
+  try { const keep = {}; for (const k of ["seq", "layout", "song", "photo", "plan", "bookmark"]) if (files[k]) keep[k] = files[k];
     await recentsDB.put({ key: show.meta.showKey + "|" + show.meta.version, name: show.meta.name, version: show.meta.version, opened: Date.now(), files: keep });
     const all = (await recentsDB.all()).filter(x => !isPending(x)).sort((a, b) => b.opened - a.opened);
     for (const old of all.slice(8)) await recentsDB.del(old.key);
@@ -1969,7 +2056,7 @@ async function renderRecents() {
       <button class="slot-x forget" aria-label="Forget ${esc(name)}" title="${forget}">${X}</button></div>`;
   const ver = v => { const m = String(v || "").match(/v(\d+)$/i); return m ? "Version " + m[1] : esc(v || ""); };
   recentsEl.innerHTML = waiting.map(t => row(`data-wait="${esc(t.key)}"`, t.name,
-      `${t.job === "new" || t.job === "reuse" ? "New show" : t.version ? ver(t.version) : "Sent"}${t.job === "new" || t.job === "reuse" || t.version ? " sent" : ""} ${esc(whenAgo(t.sent))}`,
+      `${isNewJob(t.job) ? "New show" : t.version ? ver(t.version) : "Sent"}${isNewJob(t.job) || t.version ? " sent" : ""} ${esc(whenAgo(t.sent))}`,
       `<span class="turn theirs">With ${who(t)}</span>`, `<button class="btn act">Bring back ${esc(t.next || "the show")}</button>`, "Forget this")).join("")
     + rows.map(({ r, k, first }) => { const t = first ? T[k] : null, n = first && !t ? openNoteCount(k, r.version) : 0, short = (String(r.version).match(/v\d+$/i) || [""])[0];
       const meta = t ? `${ver(r.version)} sent${t.notes ? ` with ${t.notes} note${t.notes > 1 ? "s" : ""}` : ""}, ${esc(whenAgo(t.sent))}`
@@ -1987,7 +2074,7 @@ recentsEl.addEventListener("click", async e => { const row = e.target.closest(".
   if (row.dataset.wait && !e.target.closest(".forget")) { showView("wait", row.dataset.wait); return; }
   const r = (recentsEl._list || []).find(x => x.key === row.dataset.key); if (!r) return;
   if (e.target.closest(".forget")) { try { await recentsDB.del(r.key); } catch (err) { /* ignore */ } renderRecents(); return; }
-  Object.assign(PICKED, { seq: null, layout: null, song: null, photo: null, reply: null }, r.files); renderSlots(); openFiles(r.files, true); });
+  Object.assign(PICKED, { seq: null, layout: null, song: null, photo: null, reply: null, plan: null, bookmark: null }, r.files); renderSlots(); openFiles(r.files, true); });
 
 // ------------------------------------------------------------------ assistant hand-offs
 // Wherever a built-in AI would run, the app shows a hand-off card instead: a message it writes, the files
@@ -2044,6 +2131,16 @@ function msgBlock(cfg, primary) {
 }
 function handoffHTML(cfg) {
   HANDOFFS.set(cfg.id, cfg);
+  const foot = cfg.foot !== false ? `<div class="ho-foot"><span>${cfg.foot || ""}</span><button class="linkbtn" data-go="help">Stuck in the chat?</button></div>` : "";
+  if (cfg.bundle) return `<div class="ho-head"><span class="av">${BUBBLE}</span><div><h3>${cfg.title}</h3><p>${cfg.sub || ""}</p></div></div>${cfg.extra || ""}
+    <ol class="ho-steps">
+      <li class="first" data-ho-zip="${cfg.id}"><span class="n">1</span><b class="t">Save the zip</b><div class="body">${cfg.need ? `<ul class="need" data-ho-need="${cfg.id}"></ul>` : ""}
+        <p>One file with everything ${esc(aName())} needs: your house, the show, the song.</p>
+        <div class="row-actions"><button class="btn green" data-bundle="${cfg.id}">Save the zip</button></div><span class="ho-block" data-bundle-block="${cfg.id}"></span><span class="ho-status" data-bundle-status="${cfg.id}"></span></div></li>
+      <li data-ho-step1="${cfg.id}"><span class="n">2</span><b class="t">Copy the message</b><div class="body">${msgBlock(cfg, true)}</div></li>
+      <li><span class="n">3</span><b class="t">${cfg.attach || "Paste it, attach the zip, send"}</b><div class="body"><p>Press Ctrl+V in ${esc(aName())}, attach the zip with the paperclip, and send. ${cfg.back}</p>
+        <div class="back-acts">${cfg.next ? `<button class="btn sm green" data-next="${cfg.id}" aria-disabled="true">I've sent it</button>` : ""}<button class="linkbtn" data-go="open">Open what you got</button></div></div></li>
+    </ol>${foot}`;
   // three steps everywhere: copy, attach, paste and come back. What happens in the chat is shown on the waiting screen.
   return `<div class="ho-head"><span class="av">${BUBBLE}</span><div><h3>${cfg.title}</h3><p>${cfg.sub || ""}</p></div></div>${cfg.extra || ""}
     <ol class="ho-steps">
@@ -2059,6 +2156,8 @@ function refreshHandoffs() {
     const why = cfg.blocked ? cfg.blocked() : "";
     el.querySelectorAll("[data-ho]").forEach(b => b.setAttribute("aria-disabled", String(!!why)));
     el.querySelector(".ho-block").textContent = why || ""; }
+  for (const b of document.querySelectorAll("[data-bundle]")) { const cfg = HANDOFFS.get(b.dataset.bundle); if (!cfg) continue; const why = cfg.blocked ? cfg.blocked() : "";
+    b.setAttribute("aria-disabled", String(!!why)); const bl = document.querySelector(`[data-bundle-block="${cfg.id}"]`); if (bl) bl.textContent = why || ""; }
   for (const el of document.querySelectorAll("[data-ho-need]")) { const cfg = HANDOFFS.get(el.dataset.hoNeed); if (!cfg || !cfg.need) continue;
     el.innerHTML = cfg.need().map(([label, ok]) => `<li class="${ok ? "ok" : ""}">${esc(label)}</li>`).join(""); }
   for (const el of document.querySelectorAll("[data-ho-files]")) { const cfg = HANDOFFS.get(el.dataset.hoFiles); if (!cfg) continue;
@@ -2100,13 +2199,13 @@ hoDlg.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropaga
 // ------------------------------------------------------------------ first-time setup
 const setupDlg = document.getElementById("setupDlg");
 const SETUP_MSG = {
-  ChatGPT: `Install the attached lightorama-sequencer.zip as a skill. Keep the whole folder (SKILL.md, scripts, assets, references).
+  ChatGPT: `Install the attached lightorama-sequencer.zip as a skill. Keep the whole folder (SKILL.md, jobs.json, jobs, scripts, assets, references).
 
 Then use the skill to run its self-test, and tell me in one line whether everything passed.`,
-  Claude: `lightorama-sequencer.zip is an Agent Skill for building Light-O-Rama S6 light shows. If you can install skills, install it as one and keep the whole folder (SKILL.md, scripts, assets, references). If you can't, unzip it and read lightorama-sequencer/SKILL.md completely: it is your operating manual for my light shows.
+  Claude: `lightorama-sequencer.zip is an Agent Skill for building Light-O-Rama S6 light shows. If you can install skills, install it as one and keep the whole folder (SKILL.md, jobs.json, jobs, scripts, assets, references). If you can't, unzip it and read lightorama-sequencer/SKILL.md completely: it is your operating manual for my light shows.
 
 Then run its self-test and tell me in one line whether everything passed.`,
-  Codex: `Install the attached lightorama-sequencer.zip as a skill with your skill installer. Keep the whole folder (SKILL.md, scripts, assets, references).
+  Codex: `Install the attached lightorama-sequencer.zip as a skill with your skill installer. Keep the whole folder (SKILL.md, jobs.json, jobs, scripts, assets, references).
 
 Then run its self-test (python scripts/selftest.py) and tell me in one line whether everything passed.`,
 };
@@ -2130,24 +2229,22 @@ document.getElementById("setupBad").onclick = () => { document.getElementById("s
 document.getElementById("setupClose").onclick = closeSetup;
 setupDlg.addEventListener("click", e => { if (e.target === setupDlg) closeSetup(); });
 setupDlg.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); closeSetup(); } });
-document.getElementById("asstChip").onclick = () => { if (ASSIST && ASSIST.ready) { if (!document.body.classList.contains("home")) goHome(); showView("settings"); } else openSetup(); };
+document.getElementById("asstChip").onclick = () => openSetup();
+document.getElementById("setNews").onclick = () => openNews(true);
 
 function applyAssistant() {
   document.querySelectorAll(".a-name").forEach(s => { s.textContent = aName(); });
   document.querySelectorAll(".a-cap").forEach(s => { s.textContent = aTitle(); });
-  const chip = document.getElementById("asstChip"), ready = !!(ASSIST && ASSIST.ready);
-  chip.classList.toggle("ready", ready);
-  document.getElementById("asstLbl").textContent = ready ? `${ASSIST.name} is set up` : "Set up your assistant";
-  document.getElementById("asstSub").textContent = ready ? (addonBehind() ? "New add-on version out" : "Settings") : "One time, about five minutes";
-  chip.title = ready ? `${ASSIST.name} is set up. Open Settings.` : "Connect your AI assistant";
-  document.getElementById("setupBanner").hidden = ready;
+  const ready = !!(ASSIST && ASSIST.ready), chip = document.getElementById("asstChip");
+  chip.hidden = ready || document.body.classList.contains("snap");
+  chip.querySelector(".lbl").textContent = ASSIST ? `${ASSIST.name} isn't connected yet` : "Your AI assistant isn't connected yet";
   updateSend();
   if (document.body.classList.contains("home")) { const sub = VIEW_TITLES[VIEW] && VIEW_TITLES[VIEW][1]; if (typeof sub === "function") document.getElementById("viewSub").textContent = sub(); }
   renderViewCards();
   renderSettings();
 }
 
-// ------------------------------------------------------------------ settings: assistant, add-on version, what's new
+// ------------------------------------------------------------------ settings: assistant, add-on version; what's new (the version button)
 const CHANGELOG = [{"version":"v1.4.0","date":"2026-11-29","headline":"Singing faces: characters that sing along, lead and backing","summary":"Singing faces: your characters can now sing along, with mouths that move with the words.","body":"### Make a character sing\n- Ask for a singing face and the assistant lines the mouth up with the song. It opens on each sung syllable, shuts in the breaths and rounds into an \"O\" on words like \"oh\" and \"you\".\n- It works with the faces you already own: physical props where each mouth is a group of lights, from a simple open/closed mouth up to LOR's 4-mouth faces and 10-mouth faces. It can also draw a singing character (a tree, a snowman or a plain face) on your mega tree or matrix.\n- A 2-mouth face works like a puppet's jaw: open, shut, open, one syllable at a time, so it reads clearly from the street.\n- Eyes blink now and then, the outline stays lit, and a bow or star can light up only while the face is singing.\n\n### The lead singer and the backing singers\n- The lead and the backing vocals can go on different faces: Santa sings the lead while a row of carolers answers.\n- The assistant can pull the singing out of the music, split the lead from the backing singers, and hear the words by itself. You don't need to type the lyrics, though pasting them helps.\n\n### See it before it goes in\n- The assistant shows you a preview page first: the song plays while stand-in faces mouth along, one row per singer. Say \"looks great\" or tell it what to change.\n\n### In the app\n- A new **Make a character sing** card on the home screen. Say which show, which song, who sings and when (plus the backing singers and lyrics if you like), and the app writes the message for your assistant.\n\n### Good to know\n- The best results come from extra free tools the assistant installs the first time (about 1–2 GB). Without them it still works from the song and the lyrics, a little less precisely.\n- First time you use a singing face, play it in S6 on the real prop and tell the assistant if anything looks off."},{"version":"v1.3.0","date":"2026-11-29","headline":"You direct: show ideas, 26 new pictures and the rock-and-roll Santa","summary":"Your shows, your way: the assistant now has a much bigger box of ideas and pictures, and it works from your vision instead of a template.","body":"### You're the director\n- Before building, the assistant finds the idea for the song with you. If you don't have one yet, it asks two or three quick either/or questions, or pitches two short concepts for you to pick from.\n- A new guide to light-show techniques gives it ideas for every part of a song (intros, builds, choruses, quiet parts, endings), for the whole yard and for each kind of prop. It's there to carry out your ideas, not to stamp the same show on every song.\n- A new check spots a show that repeats itself: neighbouring parts that look the same, one colour all song, the same picture twice, or too much flashing. It can compare the songs in a playlist so each one has its own character.\n\n### Lots more pixel art\n- 26 new Christmas pictures for the mega tree or a matrix: ornament, candy cane, star, Star of Bethlehem, bell, wreath, present, gingerbread person and house, snowflake, candle, stocking, little tree, Santa hat, reindeer, sleigh, snowman, holly, mitten, angel, nutcracker, drum, peppermint, moon, penguin, and words like JOY or NOEL.\n- Each one moves to the music (swing, spin, bounce, fly across, burst into sparks on a big hit) and can wear the song's colours, over a starry sky, falling snow or northern lights. They fit any tree or matrix size.\n- When a song needs something that isn't there, the assistant can draw a new picture just for that song.\n\n### The rock-and-roll Santa show, saved\n- The pictures from \"Santa Claus Is Back In Town\" are now ready to reuse in any song: Santa in shades (bobbing, winking, head-banging, tipping his hat), a spotlight, sleigh bells, the guitar, the piano, the toy sack, Santa going down the chimney, and Rudolph.\n- The show's write-up keeps what worked and what you changed, so future shows learn from it.\n- Rooflines can now sway back and forth on the beat, and the preview fits the whole display when a layout has no house photo.\n\n### In the app\n- A new Settings screen: your AI assistant and its setup, a reminder when the add-on has a new version, and what's new in every release."},{"version":"v1.2.0","date":"2026-11-29","headline":"Guided hand-offs to your assistant and a clean holiday look","summary":"The Papa Russ app now walks you through working with your AI assistant, and it has a fresh, easier-to-read look.","body":"### Guided hand-offs to your assistant\n- One-time setup inside the app: pick ChatGPT, Claude or Codex, download the add-on, paste one message, and the app tells you when you're set.\n- Wherever the assistant can help, the app writes the message for you. Each hand-off is three steps: copy the message, attach the files it lists, then paste and come back.\n- Every show says whose turn it is. While the assistant works, a waiting screen shows what's happening in the chat and where to drop the new version.\n- Fixed versions can come back with `notes-reply.json`, and the app shows the assistant's answer under each of your notes.\n- New versions reuse the song, layout and house photo you used before, so you don't pick them again.\n- More jobs: an old show with a new song, a picture on the matrix, and help when something looked different in S6.\n\n### A clean holiday look\n- Light and easy to read, in pine green, cranberry and bulb gold. A string of lights runs under the top bar and a snow drift sits in the sidebar. Shows still play on a night-dark stage.\n- A sidebar is always there: Your shows, Make a new show, Open a show, More jobs and Stuck in the chat?\n- Your shows leads the home screen, with one clear next step for each show.\n- The player has tabs for notes, what's lit, props, effects and about. The send button says how many notes it sends, and the timeline shows section names and gold pins where your notes are.\n- The website has a new look and a new message: You direct. Let AI handle the rest.\n\n### For the assistant\n- `SKILL.md` Workflow 5 covers every message the app sends and the `notes-reply.json` format."},{"version":"v1.1.0","date":"2026-11-27","headline":"Tree pictures and the Polar Express show style","summary":"Better shows out of the box: the tree pictures and the creative rules from the Polar Express show are now part of the skill.","body":"### Pixel art for the mega tree\n- New `lor_pixelart.py` with 16 ready-made scenes timed to your song: boiler, steam whistle, drive wheel, snowfall, snowman, ticket punch, present, train climb, steam stop, lantern, cocoa mug, flames, fireworks, bell and goodnight taillight.\n- Works for any tree or tall grid size (`--size`), and `sheet` makes a preview strip to check a scene before placing it.\n- New guide, `references/pixel_art.md`: how the tree's canvas works, why the top looks squeezed, and what makes a picture land.\n\n### The show style, written down\n- New `references/creative_direction.md`: plan the show as a beat sheet first, give every movement a purpose, keep things moving together, train-track chases on the trim, beat-keeping white trees and bushes, quiet sections that slow down instead of going dark, and traditional colours.\n- The skill now reads these before planning a show and puts a picture on the tree in nearly every scene.\n\n### Checks\n- The self-test now renders a pixel-art scene too."},{"version":"v1.0.0","date":"2026-11-27","headline":"The first show builder","summary":"The first release of the show builder.","body":"### Build a show\n- Give it your S6 layout, a song and a few sentences of direction; it hands back a `.loredit` sequence for S6.\n- Finds the song's beats, bars, big hits and section changes, so effects land on the music.\n- Works with pixel props, groups and regular lights (fades, twinkles, beat-keeping chases).\n\n### Pixel art and motion\n- Animated pixel-art scenes drawn at your mega tree's exact size.\n- Train-track chases: groups of lights with gaps between them travel the trim together, and speed up or slow down without jumping.\n- Snowflake \"wheels\" that spin in step across every flake.\n\n### Preview and review\n- A preview of the whole show with the music, in one file that opens in any browser.\n- Press N to pause anywhere and leave a note; click lights to tag props. Notes can be copied or downloaded to send back.\n\n### Safety\n- Every file is checked before saving, with a backup kept. The assistant never edits S6 files by hand."}];                     // filled in by build_app.py from release-notes/
 const APP_VERSION = CHANGELOG.length ? CHANGELOG[0].version : "";
 const relIndex = v => CHANGELOG.findIndex(r => r.version === v);
@@ -2163,42 +2260,452 @@ function mdBlock(md) {
     if (h) out.push(`<h3>${mdInline(h[1])}</h3>`); else if (line.trim()) out.push(`<p>${mdInline(line)}</p>`); }
   if (list) out.push("</ul>");
   return out.join(""); }
-function unseenCount() { const seen = kv.get("pr-seen-version", null);
-  if (!APP_VERSION) return 0;
-  if (seen == null) return (ASSIST || Object.keys(turns.all()).length) ? 1 : 0;   // used the app before this screen existed
-  const i = relIndex(seen); return i < 0 ? CHANGELOG.length : i; }
+const usedBefore = () => !!(ASSIST || Object.keys(turns.all()).length);
+function missedVersions() {   // the releases since this browser last looked (none for a brand-new user)
+  const seen = kv.get("pr-seen-version", null);
+  if (!APP_VERSION) return [];
+  if (seen == null) return usedBefore() ? CHANGELOG.slice(0, 1) : [];
+  const i = relIndex(seen); return i < 0 ? CHANGELOG.slice() : CHANGELOG.slice(0, i); }
+const unseenCount = () => missedVersions().length;
+const newsDlg = document.getElementById("newsDlg");
+function relHTML(r, open) {
+  return `<details class="rel"${open ? " open" : ""}><summary><span class="ver">${esc(r.version.replace(/^v/, ""))}</span>
+    <span class="hl">${esc(r.headline || "")}</span><span class="when">${esc(niceDate(r.date))}</span>
+    ${r.summary ? `<p class="sum">${mdInline(r.summary)}</p>` : ""}<span class="more">See what's in it</span></summary>
+    <div class="notes">${mdBlock(r.body)}</div></details>`; }
+function openNews(all) {
+  const missed = missedVersions(), list = all || !missed.length ? CHANGELOG : missed, seen = kv.get("pr-seen-version", null);
+  document.getElementById("newsTitle").textContent = all || !missed.length ? "Every version" : "What's new since you last looked";
+  document.getElementById("newsSub").textContent = all || !missed.length ? "Newest first. The app online is always the newest; the add-on updates when you give your assistant the new zip."
+    : seen && relIndex(seen) >= 0 ? `You last opened version ${seen.replace(/^v/, "")}. Here ${missed.length > 1 ? `are the ${missed.length} updates` : "is the update"} since then.` : `Here's what's in version ${APP_VERSION.replace(/^v/, "")}.`;
+  document.getElementById("newsAddon").hidden = !addonBehind();
+  document.getElementById("newsAddonTxt").textContent = addonBehind() ? `${ASSIST.name} still has the ${ASSIST.addon ? ASSIST.addon.replace(/^v/, "") + " " : "older "}add-on` : "";
+  document.getElementById("newsList").innerHTML = list.length ? list.map((r, i) => relHTML(r, i === 0)).join("")
+    : '<p class="muted">The release history is in the app online: <a href="https://dylanlane061.github.io/lightorama-sequencer/#latest" target="_blank" rel="noopener">see what\'s new</a>.</p>';
+  document.getElementById("newsAll").hidden = !!all || list.length === CHANGELOG.length;
+  setPlaying(false); newsDlg.hidden = false; document.getElementById("newsList").scrollTop = 0; document.getElementById("newsOk").focus({ preventScroll: true }); }
+function closeNews() { newsDlg.hidden = true; if (APP_VERSION) kv.set("pr-seen-version", APP_VERSION); renderSettings(); }
+document.getElementById("newsOk").onclick = closeNews;
+document.getElementById("newsX").onclick = closeNews;
+document.getElementById("newsAll").onclick = () => openNews(true);
+document.getElementById("newsUpdate").onclick = () => { closeNews(); if (!document.body.classList.contains("home")) goHome(); showView("settings"); setTimeout(() => document.getElementById("setUpdate").scrollIntoView({ block: "center", behavior: "smooth" }), 60); };
+newsDlg.addEventListener("click", e => { if (e.target === newsDlg) closeNews(); });
+newsDlg.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); closeNews(); } });
+document.getElementById("verBtn").onclick = () => openNews(false);
+
 function renderSettings() {
   const badge = document.getElementById("setBadge"); if (!badge) return;
-  const unseen = unseenCount(); badge.hidden = !(unseen || addonBehind()); badge.textContent = addonBehind() ? "Update" : "New";
+  const behind = addonBehind(), unseen = unseenCount();
+  badge.hidden = !behind; badge.textContent = "Update";
+  document.getElementById("verLbl").textContent = APP_VERSION ? `Version ${APP_VERSION.replace(/^v/, "")}` : "What's new";
+  document.getElementById("verNew").hidden = !unseen;
   const ready = !!(ASSIST && ASSIST.ready);
   document.getElementById("setAsstName").textContent = ASSIST ? ASSIST.name : "No assistant yet";
   document.getElementById("setAsstNote").textContent = ready ? `Messages are written for ${ASSIST.name}. Switch any time with Change assistant.`
     : ASSIST ? `You picked ${ASSIST.name}. Finish the one-time setup so the app knows it works.` : "Pick ChatGPT, Claude or Codex and connect it once.";
   const st = document.getElementById("setAsstState"); st.textContent = ready ? "Set up" : "Not set up"; st.className = "set-state" + (ready ? " ok" : " warn");
   document.getElementById("setSetupBtn").textContent = ready ? "Change assistant" : ASSIST ? "Finish setup" : "Set it up";
-  const as = document.getElementById("setAddonState"), behind = addonBehind();
+  const as = document.getElementById("setAddonState");
   as.textContent = !ready ? "Not installed" : behind ? (ASSIST.addon ? `${ASSIST.addon}, update out` : "Update out") : APP_VERSION || "Installed";
   as.className = "set-state" + (!ready ? "" : behind ? " warn" : " ok");
   document.getElementById("setAddonNote").textContent = !APP_VERSION ? "The skill your assistant uses to build shows."
     : behind ? `The newest is ${APP_VERSION}. ${ASSIST.addon ? `${ASSIST.name} has ${ASSIST.addon}.` : `${ASSIST.name} probably has an older one.`}` : ready ? `${ASSIST.name} has the newest version, ${APP_VERSION}.` : `The newest version is ${APP_VERSION}.`;
   document.getElementById("setUpdate").hidden = !behind;
-  if (behind) mountMsg("setUpdate", { id: "setUpdate", open: false, msg: () => JOBS.update.msg() }, true);
+  if (behind) mountMsg("setUpdate", { id: "setUpdate", open: false, msg: () => UPDATE_MSG }, true);
   document.getElementById("setVersion").textContent = APP_VERSION ? `Version ${APP_VERSION.replace(/^v/, "")}, the show builder for Light-O-Rama S6.` : "The show builder for Light-O-Rama S6.";
-  const seen = kv.get("pr-seen-version", null), seenAt = seen == null ? 1 : relIndex(seen);
-  document.getElementById("setNews").innerHTML = CHANGELOG.length ? CHANGELOG.map((r, i) => `
-    <details class="rel"${i === 0 ? " open" : ""}><summary><span class="ver">${esc(r.version)}</span>
-      <span class="hl">${esc(r.headline || "")}${(seenAt < 0 || i < seenAt) ? '<span class="new">New</span>' : ""}</span><span class="when">${esc(niceDate(r.date))}</span>
-      ${r.summary ? `<p class="sum">${mdInline(r.summary)}</p>` : ""}<span class="more">See what's in it</span></summary>
-      <div class="notes">${mdBlock(r.body)}</div></details>`).join("")
-    : '<p class="muted">The release history is in the app online: <a href="https://dylanlane061.github.io/lightorama-sequencer/#latest" target="_blank" rel="noopener">see what\'s new</a>.</p>';
+  renderHouse();
   refreshHandoffs(); }
 document.getElementById("setUpdated").onclick = () => { if (ASSIST) { ASSIST.addon = APP_VERSION; kv.set("pr-assistant", ASSIST); } applyAssistant(); toast("Noted: your assistant has the newest add-on."); };
+const UPDATE_MSG = `Replace the lightorama-sequencer skill with the attached lightorama-sequencer.zip, the newest version. Keep the whole folder (SKILL.md, jobs.json, jobs, scripts, assets, references).
+Then run its self-test and tell me in one line whether everything passed.`;
+
+// ------------------------------------------------------------------ the jobs (jobs.json, built in by build_app.py)
+const MANIFEST = {"version":1,"about":"Every job the app offers and the skill does. build_app.py puts this into the app; selftest checks each job has its doc and an app message. Steps marked stop are where the assistant asks the user before going on. fits: the job only shows for houses whose profile has one of these (lor_layout.py profile, houseProfile() in the app).","groups":[{"id":"start","title":"Start a show","sub":"Your house is already added. Bring the song, and any shows to go by."},{"id":"better","title":"Make it better","sub":"For a show you've watched in the app."},{"id":"special","title":"Something special","sub":"Only what your house can show."},{"id":"help","title":"Help","sub":""},{"id":"setup","title":"Setup","sub":"","hidden":true}],"jobs":[{"id":"new-show","group":"start","title":"Make a new show","text":"A song and what you want, plus any shows you'd like it to feel like","doc":"jobs/new-show.md","fits":null,"form":"new","needs":["house","song","go-by?"],"steps":[{"id":"idea","label":"Your idea","stop":true},{"id":"go-by","label":"What it'll borrow","stop":true,"when":"go-by"},{"id":"tempo","label":"Tempo check","stop":true},{"id":"build","label":"Build"},{"id":"preview","label":"Preview"}],"makes":["{show}.loredit","{show} preview.html","plan.json"],"next":["fix-notes","change"]},{"id":"fix-notes","group":"better","title":"Fix my notes","text":"Every note you left, fixed in the next version, with an answer on each","doc":"jobs/fix-notes.md","fits":null,"form":"player","needs":["house","show","song","notes"],"steps":[{"id":"read","label":"Read your notes"},{"id":"fix","label":"Fix"},{"id":"preview","label":"Preview"},{"id":"answers","label":"Answers"}],"makes":["{show} {to}.loredit","{show} {to} preview.html","plan.json","notes-reply.json"],"next":["fix-notes"]},{"id":"change","group":"better","title":"Change something","text":"No notes, just wishes like \"more sparkle in the chorus\"","doc":"jobs/change.md","fits":null,"asks":[{"id":"show","type":"show","label":"Show"},{"id":"wish","type":"textarea","label":"What should change?","placeholder":"More sparkle in the chorus, slower snowflakes, a big finish on the mega tree"}],"needs":["house","show","song"],"steps":[{"id":"ideas","label":"Two or three ideas","stop":true},{"id":"change","label":"Change"},{"id":"preview","label":"Preview"}],"makes":["{show} {to}.loredit","{show} {to} preview.html","plan.json"],"next":["fix-notes"]},{"id":"more-like","group":"better","title":"Make it more like…","text":"Borrow a look or a move from another show: yours, a friend's file or a video","doc":"jobs/more-like.md","fits":null,"asks":[{"id":"show","type":"show","label":"Show to change"},{"id":"go-by","type":"go-by","label":"Shows to go by"},{"id":"borrow","type":"textarea","label":"What do you want from them?","placeholder":"The way the tree hits on every drum. The dark drop before the last chorus."},{"id":"where","type":"text","label":"Where in your show","placeholder":"The last chorus, or 1:40 to 2:10","optional":true}],"needs":["house","show","song","go-by"],"steps":[{"id":"study","label":"Study it"},{"id":"borrow","label":"What to borrow","stop":true},{"id":"change","label":"Change"},{"id":"preview","label":"Preview"}],"makes":["{show} {to}.loredit","{show} {to} preview.html","plan.json"],"next":["fix-notes"]},{"id":"variety","group":"better","title":"Is it repeating itself?","text":"Checks a show against itself and your other shows","doc":"jobs/variety.md","fits":null,"asks":[{"id":"show","type":"show","label":"Show"},{"id":"against","type":"shows","label":"Compare with","optional":true}],"needs":["house","show","song","others?"],"steps":[{"id":"compare","label":"Compare"},{"id":"what","label":"What to change","stop":true},{"id":"change","label":"Change"}],"makes":["{show} {to}.loredit","plan.json"],"next":["fix-notes"]},{"id":"picture","group":"special","title":"Picture on the tree or matrix","text":"A scene or motif drawn at your prop's exact size, timed to the song","doc":"jobs/picture.md","fits":{"any":["pixel_tree","matrix"]},"asks":[{"id":"show","type":"show","label":"Show"},{"id":"prop","type":"grid-prop","label":"On"},{"id":"what","type":"text","label":"What should it show?","placeholder":"A steam train puffing smoke"},{"id":"when","type":"text","label":"When","placeholder":"1:12 to 1:20","optional":true}],"needs":["house","show","song"],"steps":[{"id":"pick","label":"Pick the picture"},{"id":"look","label":"See it first","stop":true},{"id":"place","label":"Put it in the show"}],"makes":["{show} {to}.loredit"],"next":["fix-notes"]},{"id":"sing","group":"special","title":"Make a character sing","text":"A face prop, or a face drawn on the tree, mouths the words","doc":"jobs/sing.md","fits":{"any":["faces","pixel_tree","matrix"]},"asks":[{"id":"show","type":"show","label":"Show"},{"id":"who","type":"face","label":"Who sings?"},{"id":"when","type":"text","label":"When","placeholder":"The whole song, or 0:45 to 1:30","optional":true},{"id":"backing","type":"text","label":"Backing singers","placeholder":"Leave blank for the lead singer only, or name a prop","optional":true},{"id":"lyrics","type":"textarea","label":"Lyrics","placeholder":"Paste the words as sung, every chorus written out","optional":true}],"needs":["house","show","song"],"steps":[{"id":"voices","label":"Lyrics and voices"},{"id":"look","label":"Watch the faces","stop":true},{"id":"place","label":"Put them in the show"}],"makes":["{show} {to}.loredit","faces preview.html"],"next":["fix-notes"]},{"id":"s6-different","group":"help","title":"It looked different in S6","text":"Tell your assistant what S6 did; it explains or fixes it","doc":"jobs/s6-different.md","fits":null,"asks":[{"id":"show","type":"show","label":"Show"},{"id":"when","type":"text","label":"Around","placeholder":"1:10","optional":true},{"id":"what","type":"text","label":"What did S6 do?","placeholder":"The mega tree spiral goes the other way"}],"needs":["house","show"],"steps":[{"id":"what","label":"What you saw"},{"id":"fix","label":"Fix in the next version"}],"makes":["{show} {to}.loredit"],"next":[]},{"id":"setup","group":"setup","title":"Set up or update the add-on","text":"Install the newest skill zip and run its self-test","doc":"jobs/setup.md","fits":null,"form":"setup","needs":[],"steps":[{"id":"install","label":"Install"},{"id":"selftest","label":"Self-test"}],"makes":[],"next":[]}]};
+const JOB_LIST = (MANIFEST && MANIFEST.jobs) || [], JOB_BY_ID = Object.fromEntries(JOB_LIST.map(j => [j.id, j]));
+const LEGACY_JOB = { new: "new-show", reuse: "new-show", fix: "fix-notes", s6: "s6-different" };
+const jobOf = id => JOB_BY_ID[LEGACY_JOB[id] || id] || null;
+const isNewJob = id => (LEGACY_JOB[id] || id) === "new-show";
+
+// ------------------------------------------------------------------ your house: the layout once, the photo, what you like (kept in this browser)
+// A JavaScript port of house_profile() in scripts/lor_layout.py: keep both in step (check_app_reader.py compares them).
+const FACE_WORDS = ["face", "mouth", "eyes", "singing"];
+const PROP_FAMILIES = [["faces", FACE_WORDS], ["mega_trees", ["tree 16x", "tree 32x", "mega", "rgb tree"]], ["matrix", ["matrix"]], ["windows", ["window", "frame"]],
+  ["rooflines", ["roof", "eave", "gutter", "outline", "vertical"]], ["arches", ["arch"]], ["canes", ["cane"]], ["stars", ["star"]], ["snowflakes", ["snowflake", "spinner", "mandala"]],
+  ["mini_trees", ["mini tree", "minitree", "mini-tree"]], ["bushes", ["bush", "shrub", "hedge"]], ["stakes", ["stake", "firestick"]], ["floods", ["flood"]],
+  ["columns", ["column", "pillar", "post"]], ["curtains", ["curtain", "icicle"]]];
+const FAMILY_LABEL = { faces: "Face parts", mega_trees: "Mega tree", matrix: "Matrix", windows: "Windows", rooflines: "Roofline", arches: "Arches", canes: "Candy canes", stars: "Stars",
+  snowflakes: "Snowflakes", mini_trees: "Mini trees", bushes: "Bushes", stakes: "Stakes", floods: "Floods", columns: "Columns", curtains: "Icicles", other: "Other props" };
+function familyOf(name) { const n = String(name || "").toLowerCase(), f = PROP_FAMILIES.find(([, w]) => w.some(x => n.includes(x))); return f ? f[0] : "other"; }
+function previewOf(text) {
+  const d = new DOMParser().parseFromString(text, "application/xml"); let pv = d.documentElement;
+  if (d.getElementsByTagName("parsererror").length) throw new Error("That layout file isn't readable. Export it again from S6's Previews panel.");
+  if (pv.tagName === "sequence") pv = [...pv.children].find(c => c.tagName === "PreviewClass") || null;
+  if (!pv || pv.tagName !== "PreviewClass") throw new Error("That isn't an S6 layout (.lorprev). Export it from S6's Previews panel.");
+  return pv; }
+function houseProfile(text) {
+  const pv = typeof text === "string" ? previewOf(text) : text;
+  const pcs = [...pv.getElementsByTagName("PropClass")].filter(p => p.getAttribute("id")), names = pcs.map(p => p.getAttribute("Name") || "");
+  const kind = pc => { const st = pc.getAttribute("StringType") || ""; return st === "RGB" ? "pixel" : st === "DumbRGB" ? "dumb_rgb" : "traditional"; };
+  const parms = pc => { const out = []; for (let i = 1; i < 12; i++) { const v = pc.getAttribute("Parm" + i); if (v === null) break; const x = parseFloat(v); out.push(isFinite(x) ? Math.trunc(x) : 0); } return out; };
+  const shapeOf = pc => { const sh = [...pc.children].find(c => c.tagName === "shape"); return sh ? sh.getAttribute("ShapeName") || "" : ""; };
+  const gridSize = pc => { const s = shapeOf(pc).toLowerCase(), P = parms(pc);
+    if (P.length < 2 || P[0] <= 0 || P[1] <= 0) return null;
+    const folds = P.length > 2 && !s.startsWith("tree 360 spiral") ? P[2] : 0, per = folds + 1, strands = P[0] * per, length = Math.max(Math.floor(P[1] / per), 1);
+    if (s.startsWith("tree")) return [strands, length];
+    if (s.startsWith("matrix")) return s.includes("vertical") ? [strands, length] : [length, strands];
+    return null; };
+  const fam = new Map(), trees = [], matrices = [];
+  pcs.forEach((pc, i) => { const name = names[i], f = familyOf(name), k = kind(pc);
+    if (!fam.has(f)) fam.set(f, { family: f, props: 0, pixel: 0 }); const e = fam.get(f); e.props++; if (k === "pixel") e.pixel++;
+    const size = k === "pixel" ? gridSize(pc) : null;
+    if (size) { const shape = shapeOf(pc), item = { name, w: size[0], h: size[1], shape };
+      if (shape.toLowerCase().startsWith("tree") || name.toLowerCase().includes("tree")) trees.push(item); else matrices.push(item); } });
+  const faces = [];
+  for (const n of names) { if (!/mouth|lips/i.test(n)) continue;
+    const pre = n.split(/mouth|lips/i)[0].replace(/^[ \-_]+|[ \-_]+$/g, "");
+    let face = faces.find(f => f.prefix === pre);
+    if (!face) { face = { prefix: pre, name: pre || "Face", mouths: 0, parts: pre ? names.filter(m => m.startsWith(pre)).length : 0 }; faces.push(face); }
+    face.mouths++; }
+  for (const f of faces) { if (!f.prefix) f.parts = f.mouths; delete f.prefix; }
+  const order = PROP_FAMILIES.map(([c]) => c).concat(["other"]);
+  const families = [...fam.values()].sort((a, b) => order.indexOf(a.family) - order.indexOf(b.family));
+  return { layout: pv.getAttribute("Name") || "", props: pcs.length, groups: pv.getElementsByTagName("PropGroup").length,
+    pixel_props: pcs.filter(pc => kind(pc) === "pixel").length, families, trees, matrices, faces,
+    has: { pixel_tree: trees.length > 0, matrix: matrices.length > 0, faces: faces.length > 0, pixels: pcs.some(pc => kind(pc) === "pixel") } };
+}
+window.houseProfile = houseProfile;
+function houseChips(p) {
+  if (!p) return [];
+  const out = p.trees.map(t => [`${t.name} ${t.w} × ${t.h}`, true]).concat(p.matrices.map(m => [`${m.name} ${m.w} × ${m.h}`, true]));
+  if (p.faces.length) out.push([p.faces.length > 1 ? `${p.faces.length} singing faces` : `A singing face (${p.faces[0].name})`, true]);
+  for (const f of p.families) if (!["faces", "mega_trees", "matrix", "other"].includes(f.family)) out.push([`${FAMILY_LABEL[f.family] || f.family} ${f.props}`, true]);
+  if (!p.trees.length) out.push(["No pixel tree", false]); if (!p.matrices.length) out.push(["No matrix", false]); if (!p.faces.length) out.push(["No singing faces", false]);
+  return out; }
+
+const HOUSE_KEY = "house|main";
+let HOUSE = { layout: null, photo: null, profile: null, layoutAt: 0, likes: { love: [], never: [], feel: "", more: "" } };
+let GOBY_SAVED = [];                                     // "Shows you like": examples kept for later shows
+async function loadHouse() {
+  try { const all = await recentsDB.all(), h = all.find(r => r.key === HOUSE_KEY);
+    if (h && h.house) HOUSE = Object.assign(HOUSE, h.house, { likes: Object.assign({ love: [], never: [], feel: "", more: "" }, h.house.likes) });
+    GOBY_SAVED = all.filter(r => r.key.startsWith("goby|")).map(r => r.item).filter(Boolean).sort((a, b) => b.added - a.added);
+  } catch (e) { /* a private window: no house kept */ }
+  if (HOUSE.layout && !NEW.layout) { try { Object.assign(NEW, summarizeLayout(await HOUSE.layout.text())); } catch (e) { /* the chips stay empty */ } }
+  renderHouse(); renderNew(); renderHomeStarts(); if (VIEW === "jobs") renderJobs(); }
+async function saveHouse() {
+  try { await recentsDB.put({ key: HOUSE_KEY, name: "", version: "", opened: 0, files: {}, house: HOUSE }); return true; }
+  catch (e) { toast("This browser can't keep your house. Save a backup instead."); return false; } }
+async function setHouseLayout(file) {
+  const text = await file.text(), profile = houseProfile(text);   // throws with a plain message when it isn't a layout
+  HOUSE.layout = file; HOUSE.profile = profile; HOUSE.layoutAt = Date.now();
+  await saveHouse(); if (!NEW.layout) { Object.assign(NEW, summarizeLayout(text)); }
+  renderHouse(); renderNew(); renderHomeStarts(); if (VIEW === "jobs") renderJobs(); return profile; }
+async function setHousePhoto(file) { HOUSE.photo = file; await saveHouse(); renderHouse(); }
+async function saveGoby(item) {
+  const keep = Object.assign({}, item); delete keep.keep; keep.id = keep.id || Date.now().toString(36); keep.added = keep.added || Date.now();
+  try { await recentsDB.put({ key: "goby|" + keep.id, name: keep.name, version: "", opened: 0, files: {}, item: keep }); GOBY_SAVED = [keep].concat(GOBY_SAVED.filter(g => g.id !== keep.id)); } catch (e) { /* only a convenience */ } }
+async function forgetGoby(id) { try { await recentsDB.del("goby|" + id); } catch (e) { /* ignore */ } GOBY_SAVED = GOBY_SAVED.filter(g => g.id !== id); renderHouse(); }
+const likesForBundle = () => { const L = HOUSE.likes || {}; const out = {};
+  if ((L.love || []).length) out.colors = L.love; if ((L.never || []).length) out.never = L.never; if (L.feel) out.feel = L.feel; if (L.more) out.notes = L.more; return out; };
+const COLOR_CHOICES = [["red", "#e0453a"], ["green", "#3fbf5f"], ["white", "#ffffff"], ["warm white", "#ffd9a0"], ["gold", "#f2b134"], ["blue", "#4f8fe0"], ["ice blue", "#9fe0ff"], ["purple", "#9b6be0"], ["pink", "#f07ab4"], ["orange", "#ff8a3a"]];
+const sizeMB = b => b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`;
+const dayOf = t => t ? new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
+let houseURL = "";
+async function renderHouse() {
+  const el = document.getElementById("setHouseBody"); if (!el) return;
+  const p = HOUSE.profile;
+  if (houseURL) URL.revokeObjectURL(houseURL); houseURL = HOUSE.photo ? URL.createObjectURL(HOUSE.photo) : "";
+  el.innerHTML = `<div class="house-row">
+      <div class="house-photo"${houseURL ? ` style="background-image:url('${houseURL}')"` : ""}>${houseURL ? "" : "<span>No house photo yet</span>"}
+        <label class="btn sm" for="housePhotoPick">${HOUSE.photo ? "Replace" : "Add a photo"}</label></div>
+      <div class="house-main">
+        <div class="set-row first"><div class="k"><b>${HOUSE.layout ? esc(HOUSE.layout.name) : "No layout yet"}</b>
+          <span>${HOUSE.layout ? `Added ${esc(dayOf(HOUSE.layoutAt))}${p ? ` · ${p.props} props` : ""}` : "Export it from S6's Previews panel (Export) and add it here once. Every job uses it."}</span></div>
+          <label class="btn sm${HOUSE.layout ? "" : " green"}" for="houseLayoutPick">${HOUSE.layout ? "Replace" : "Add your layout"}</label></div>
+        ${p ? `<div class="has-h">What your house has</div><div class="has">${houseChips(p).map(([t, on]) => `<span class="${on ? "" : "no"}">${esc(t)}</span>`).join("")}</div>` : ""}
+        <p class="muted small">Need a different layout for one show? Pick it in Make a new show. This one stays as it is.</p>
+      </div></div>
+    <p class="err-line" id="houseErr" role="alert"></p>`;
+  const L = HOUSE.likes || {};
+  document.getElementById("setLikesBody").innerHTML = `
+    <div class="f"><label>Colors <span class="muted">tap once to love, twice to never use</span></label><div class="pks" id="likeColors">${COLOR_CHOICES.map(([c, sw]) => {
+      const st = (L.love || []).includes(c) ? "use" : (L.never || []).includes(c) ? "no" : "";
+      return `<button class="pk${st === "no" ? " no" : ""}" data-c="${c}" data-state="${st}" aria-pressed="${st === "use"}"><span class="sw" style="--sw:${sw}"></span>${esc(c[0].toUpperCase() + c.slice(1))}</button>`; }).join("")}</div></div>
+    <div class="f"><label for="likeFeel">How it moves</label><textarea class="txt" id="likeFeel" placeholder="Smooth, flowing chases. Things move together. No strobing.">${esc(L.feel || "")}</textarea></div>
+    <div class="f"><label for="likeMore">Anything else</label><textarea class="txt" id="likeMore" placeholder="The mega tree is the main screen. Keep the star lit all song.">${esc(L.more || "")}</textarea></div>
+    <p class="muted small">Left blank, ${esc(aName())} goes by the Papa Russ house style. Each new show can still ask for something different.</p>`;
+  const shows = await latestShows();
+  document.getElementById("setShowsBody").innerHTML = (shows.length ? shows.map(r => { const t = turns.get(r.key.split("|")[0]), n = Object.keys(r.files || {}).length;
+      return `<div class="set-row"><div class="k"><b>${esc(r.name)}</b><span>${esc(verLabel(r.version))} · ${r.files.song ? "song kept" : "no song kept"}${r.files.plan ? " · plan kept" : ""}${n ? "" : ""}</span></div>
+        <span class="turn ${t ? "theirs" : "yours"}">${t ? `With ${esc(t.assistant || aName())}` : "Your turn"}</span></div>`; }).join("")
+      : `<p class="muted">Shows you open or make here are listed with their song and every version.</p>`)
+    + `<h3 class="sub-h">Shows you like</h3><p class="muted small">Other people's shows to go by, kept from earlier shows. Pick any of them when you make a new show.</p>`
+    + (GOBY_SAVED.length ? GOBY_SAVED.map(g => `<div class="set-row"><div class="k"><b>${esc(g.name || g.url || "A show")}</b><span>${esc(GOBY_KIND[g.kind].label)}${g.notes ? ` · “${esc(g.notes)}”` : ""}</span></div>
+        <span class="tier ${GOBY_KIND[g.kind].tier}">${GOBY_KIND[g.kind].tierLabel}</span><button class="btn sm" data-forget-goby="${esc(g.id)}">Remove</button></div>`).join("")
+      : `<p class="muted small">None yet.</p>`);
+  let used = ""; try { const e = await navigator.storage.estimate(); used = e && e.usage ? `Kept in this browser · ${sizeMB(e.usage)}. ` : ""; } catch (err) { used = ""; }
+  document.getElementById("setStore").textContent = `${used}A backup saves your house, shows and notes to one file for another computer.`;
+}
+document.getElementById("housePhotoPick").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) setHousePhoto(f); });
+document.getElementById("houseLayoutPick").addEventListener("change", async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { const p = await setHouseLayout(f); toast(`Saved your house: ${p.props} props.`); } catch (err) { const el = document.getElementById("houseErr"); if (el) el.textContent = err.message; } });
+document.querySelector('[data-view="settings"]').addEventListener("click", e => {
+  const b = e.target.closest("#likeColors .pk"); if (b) { const st = b.dataset.state === "use" ? "no" : b.dataset.state === "no" ? "" : "use";
+    b.dataset.state = st; b.setAttribute("aria-pressed", String(st === "use")); b.classList.toggle("no", st === "no");
+    const all = [...document.querySelectorAll("#likeColors .pk")]; HOUSE.likes.love = all.filter(x => x.dataset.state === "use").map(x => x.dataset.c); HOUSE.likes.never = all.filter(x => x.dataset.state === "no").map(x => x.dataset.c); saveHouse(); return; }
+  const g = e.target.closest("[data-forget-goby]"); if (g) forgetGoby(g.dataset.forgetGoby);
+  if (e.target.closest("#backupSave")) saveBackup();
+});
+let likeTimer = 0;
+document.querySelector('[data-view="settings"]').addEventListener("input", e => { if (!e.target.closest("#setLikesBody")) return;
+  HOUSE.likes.feel = (document.getElementById("likeFeel") || {}).value || ""; HOUSE.likes.more = (document.getElementById("likeMore") || {}).value || "";
+  clearTimeout(likeTimer); likeTimer = setTimeout(saveHouse, 500); });
+document.getElementById("backupPick").addEventListener("change", async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { await restoreBackup(await unzip(f)); } catch (err) { toast(err.message || "That backup couldn't be read."); } });
+
+// ------------------------------------------------------------------ zip files, written and read here (no library): the bundle out, the zip back, backups
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function toBytes(d) { if (d instanceof Uint8Array) return d; if (typeof d === "string") return new TextEncoder().encode(d); return new Uint8Array(await d.arrayBuffer()); }
+async function zipBlob(entries) {   // [{name, data: string | Blob | Uint8Array}] -> one zip (entries stored as they are; songs and photos don't shrink anyway)
+  const parts = [], central = [], enc = new TextEncoder(), now = new Date(); let off = 0;
+  const dtime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), ddate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  for (const e of entries) {
+    const data = await toBytes(e.data), name = enc.encode(e.name), crc = crc32(data), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, dtime, true); h.setUint16(12, ddate, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, dtime, true); c.setUint16(14, ddate, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    parts.push(h, name, data); central.push(c, name); off += 30 + name.length + data.length; }
+  const csize = central.reduce((a, p) => a + p.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true); end.setUint32(12, csize, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, end], { type: "application/zip" }); }
+const mimeOf = n => /\.mp3$/i.test(n) ? "audio/mpeg" : /\.wav$/i.test(n) ? "audio/wav" : /\.m4a$/i.test(n) ? "audio/mp4" : /\.jpe?g$/i.test(n) ? "image/jpeg" : /\.png$/i.test(n) ? "image/png" : /\.json$/i.test(n) ? "application/json" : "";
+async function unzip(file) {   // -> [{name, file}] for stored and deflated entries
+  const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer); let e = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error(`${file.name} isn't a zip the app can read.`);
+  const n = dv.getUint16(e + 10, true), out = []; let p = dv.getUint32(e + 16, true);
+  for (let k = 0; k < n && dv.getUint32(p, true) === 0x02014b50; k++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), loc = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nlen)).replace(/\\/g, "/"); p += 46 + nlen + xlen + clen;
+    if (name.endsWith("/") || /(^|\/)(__MACOSX|\.DS_Store)/.test(name)) continue;
+    const start = loc + 30 + dv.getUint16(loc + 26, true) + dv.getUint16(loc + 28, true), raw = buf.subarray(start, start + csize);
+    let data;
+    if (method === 0) data = raw;
+    else if (method === 8) { if (typeof DecompressionStream === "undefined") throw new Error("This browser can't unzip files. Unzip it yourself and drop what's inside.");
+      data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()); }
+    else throw new Error(`${file.name} is packed in a way the app can't read. Unzip it yourself and drop what's inside.`);
+    const base = name.split("/").pop(); out.push({ name, file: new File([data], base, { type: mimeOf(base) }) }); }
+  return out; }
+function download(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); }
+const extOf = n => (String(n).match(/\.[^.]+$/) || [""])[0].toLowerCase();
+const fileSafe = s => String(s).replace(/[\\/:*?"<>|]+/g, "-").trim();
+
+// the zip that comes back from the assistant (lor_bundle.py pack): its show/ folder, with show.json, the new version and the answers
+async function readReturnZip(zipFile) {
+  const entries = await unzip(zipFile), find = re => entries.find(e => re.test(e.name));
+  if (find(/^backup\.json$/)) { await restoreBackup(entries); return null; }
+  if (find(/^job\.json$/)) throw new Error(`${zipFile.name} is the bundle the app made for ${aName()}. Attach it in the chat; what comes back is "… - for the app.zip".`);
+  const seqs = entries.filter(e => /\.loredit$/i.test(e.name)), sj = find(/(^|\/)show\.json$/);
+  if (!seqs.length) throw new Error(`${zipFile.name} has no show in it. Ask ${aName()} for the zip from lor_bundle.py pack.`);
+  let book = null; if (sj) { try { book = JSON.parse(await sj.file.text()); } catch (e) { book = null; } }
+  const main = (book && book.files && seqs.find(e => e.file.name === book.files.seq)) || seqs[seqs.length - 1];
+  return { seq: main.file, reply: (find(/notes-reply\.json$/i) || {}).file || null, plan: (find(/(^|\/)plan\.json$/) || {}).file || null, bookmark: sj ? sj.file : null, book }; }
+
+// ------------------------------------------------------------------ shows to go by: one of yours, a show file, a video (stills pulled here), a link
+const GOBY_KIND = {
+  show: { label: "Your show", tier: "exact", tierLabel: "Exact", hint: "Same house, so moves carry over as they are" },
+  file: { label: "Show file", tier: "close", tierLabel: "Close", hint: "Matched prop by kind: their tree to your tree. What you don't have is left out" },
+  video: { label: "Video", tier: "feel", tierLabel: "A feel", hint: "Colors, how busy, what lights up together. Not the exact effects" },
+  link: { label: "Link", tier: "words", tierLabel: "Your words", hint: "Assistants can't play videos from a link, so it goes by what you write" } };
+async function extractStills(file, onStep) {
+  const url = URL.createObjectURL(file), v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.playsInline = true; v.src = url;
+  const wait = (ev, ms) => new Promise((ok, bad) => { const t = setTimeout(() => bad(new Error("That video took too long to read. Try an .mp4.")), ms);
+    v.addEventListener(ev, () => { clearTimeout(t); ok(); }, { once: true }); v.addEventListener("error", () => { clearTimeout(t); bad(new Error("This browser can't play that video. Try an .mp4.")); }, { once: true }); });
+  try {
+    await wait("loadedmetadata", 20000);
+    const dur = v.duration; if (!isFinite(dur) || dur <= 0) throw new Error("That video has no length the app can read.");
+    const every = Math.max(4, dur / 40), times = []; for (let t = Math.min(1, dur / 2); t < dur && times.length < 40; t += every) times.push(t);
+    const W = 480, H = Math.round(W * (v.videoHeight || 270) / (v.videoWidth || 480)), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const cx = cv.getContext("2d"), out = [];
+    for (const [i, t] of times.entries()) { const seeked = wait("seeked", 8000); v.currentTime = t; await seeked; cx.drawImage(v, 0, 0, W, H);
+      out.push({ t: Math.round(t * 10) / 10, blob: await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.72)) }); if (onStep) onStep(i + 1, times.length); }
+    return { stills: out, dur };
+  } finally { URL.revokeObjectURL(url); } }
+// one editor, used by Make a new show and by Make it more like…: ctx = { list, el, onChange }
+const GOBY_CTX = {};
+function gobyEditor(name, list, onChange) { GOBY_CTX[name] = { list, onChange }; return `<div class="goby" data-goby="${name}"></div>`; }
+async function renderGoby(name) {
+  const ctx = GOBY_CTX[name], el = document.querySelector(`[data-goby="${name}"]`); if (!ctx || !el) return;
+  const shows = await latestShows(), saved = GOBY_SAVED.filter(g => !ctx.list.some(x => x.id === g.id));
+  el.innerHTML = `<div class="gb-add">
+      <button data-gb-add="show"${shows.length ? "" : " disabled"}><b>+ One of your shows</b><span>${shows.length ? "Pick from your shows in the app" : "Open a show in the app first"}</span></button>
+      <button data-gb-add="file"><b>+ A show file</b><span>A .loredit or xLights .xsq a friend sent, or one you bought</span></button>
+      <button data-gb-add="video"><b>+ A video</b><span>A clip you filmed or saved</span></button>
+      <button data-gb-add="link"><b>+ A link</b><span>YouTube, Facebook and so on</span></button>
+      ${saved.length ? `<button data-gb-add="saved"><b>+ From Shows you like</b><span>${saved.length} kept from before</span></button>` : ""}</div>
+    <div class="gb-pick" hidden></div>
+    <div class="gb-list">${ctx.list.map((g, i) => gobyItemHTML(g, i)).join("")}</div>`;
+  for (const [i, g] of ctx.list.entries()) if (g.kind === "video" && g.stills) { const box = el.querySelector(`[data-gb-stills="${i}"]`);
+    if (box) box.innerHTML = g.stills.filter((s, k) => k % Math.ceil(g.stills.length / 8) === 0).slice(0, 8).map(s => `<img alt="" src="${(s.url = s.url || URL.createObjectURL(s.blob))}">`).join(""); } }
+function gobyItemHTML(g, i) {
+  const K = GOBY_KIND[g.kind], what = g.kind === "file" ? `${K.label}${g.file ? ` · ${esc(g.file.name)}` : ""}${g.layoutFile ? ` + ${esc(g.layoutFile.name)}` : ""}` : g.kind === "video" ? `Video${g.dur ? ` · ${mss(g.dur)}` : ""}${g.stills ? ` · ${g.stills.length} stills pulled, only those go in the zip` : g.busy ? ` · ${esc(g.busy)}` : ""}` : g.kind === "show" ? `Your show · ${esc(verLabel(g.version))}` : "Link";
+  const ask = g.kind === "link" ? "What happens in it, and when?" : g.kind === "video" ? "What do you like about it? Times help most." : "What do you like about it?";
+  return `<div class="gb-item" data-gb="${i}"><div class="top"><div>${g.kind === "link" ? `<input class="txt" data-gb-f="url" placeholder="Paste the link" value="${esc(g.url || "")}" aria-label="Link">` : `<b>${esc(g.name)}</b>`}
+      <span>${what}. ${K.hint}.</span></div><span class="tier ${K.tier}">${K.tierLabel}</span><button class="btn sm" data-gb-x="${i}">Remove</button></div>
+    ${g.kind === "video" ? `<div class="stills" data-gb-stills="${i}"></div>` : ""}
+    ${g.kind === "file" && /\.xsq$/i.test(g.file ? g.file.name : "") && !g.layoutFile ? `<p class="muted small">From xLights? Add their <b>xlights_rgbeffects.xml</b> too if you have it: <label class="linkbtn" for="gobyLayoutPick" data-gb-layout="${i}">add it</label>. Without it, kinds of props are guessed from names.</p>` : ""}
+    <label class="f"><span>${ask}</span><textarea class="txt" data-gb-f="notes" placeholder="${g.kind === "link" ? "1:20 the tree spirals up from the bottom, red then white" : "The tree hits on every drum, and how dark it goes before the big part"}">${esc(g.notes || "")}</textarea></label>
+    ${g.kind !== "show" ? `<label class="keep"><input type="checkbox" data-gb-f="keep"${g.keep !== false ? " checked" : ""}> Keep it in Settings under Shows you like, to pick again for another show</label>` : ""}</div>`; }
+let GOBY_TARGET = "";
+document.addEventListener("click", async e => {
+  const box = e.target.closest("[data-goby]"); if (!box) return; const name = box.dataset.goby, ctx = GOBY_CTX[name]; if (!ctx) return;
+  const add = e.target.closest("[data-gb-add]"), x = e.target.closest("[data-gb-x]"), pick = box.querySelector(".gb-pick");
+  if (x) { ctx.list.splice(+x.dataset.gbX, 1); renderGoby(name); ctx.onChange(); return; }
+  if (e.target.closest("[data-gb-layout]")) { GOBY_TARGET = name + ":" + e.target.closest("[data-gb-layout]").dataset.gbLayout; return; }
+  if (!add) { const p = e.target.closest("[data-gb-pick]"); if (p) { await addPicked(name, p.dataset.gbPick); } return; }
+  const k = add.dataset.gbAdd; GOBY_TARGET = name;
+  if (k === "file") { document.getElementById("gobyFilePick").click(); return; }
+  if (k === "video") { document.getElementById("gobyVideoPick").click(); return; }
+  if (k === "link") { ctx.list.push({ kind: "link", name: "", url: "", notes: "", keep: true }); renderGoby(name); ctx.onChange(); return; }
+  const shows = await latestShows();
+  pick.hidden = false;
+  pick.innerHTML = k === "show" ? shows.map(r => `<button class="pk" data-gb-pick="show|${esc(r.key)}">${esc(r.name)} <span class="n">${esc(verLabel(r.version))}</span></button>`).join("")
+    : GOBY_SAVED.filter(g => !ctx.list.some(y => y.id === g.id)).map(g => `<button class="pk" data-gb-pick="saved|${esc(g.id)}">${esc(g.name || g.url)} <span class="n">${esc(GOBY_KIND[g.kind].label)}</span></button>`).join("");
+});
+async function addPicked(name, what) {
+  const ctx = GOBY_CTX[name], [k, id] = what.split("|");
+  if (k === "show") { const r = (await latestShows()).find(x => x.key === id); if (r && r.files.seq) ctx.list.push({ kind: "show", name: r.name, version: r.version, file: r.files.seq, notes: "" }); }
+  else { const g = GOBY_SAVED.find(x => x.id === id); if (g) ctx.list.push(Object.assign({}, g, { keep: true })); }
+  renderGoby(name); ctx.onChange(); }
+document.addEventListener("input", e => { const it = e.target.closest("[data-gb]"), box = e.target.closest("[data-goby]"); if (!it || !box) return;
+  const ctx = GOBY_CTX[box.dataset.goby], g = ctx && ctx.list[+it.dataset.gb]; if (!g) return; const f = e.target.dataset.gbF;
+  if (f === "keep") g.keep = e.target.checked; else if (f === "url") { g.url = e.target.value.trim(); g.name = g.url; } else if (f) g[f] = e.target.value;
+  ctx.onChange(); });
+document.getElementById("gobyFilePick").addEventListener("change", e => { const files = [...e.target.files]; e.target.value = ""; addGobyFiles(GOBY_TARGET.split(":")[0], files); });
+document.getElementById("gobyLayoutPick").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; const [name, i] = GOBY_TARGET.split(":"), ctx = GOBY_CTX[name];
+  if (f && ctx && ctx.list[+i]) { ctx.list[+i].layoutFile = f; renderGoby(name); ctx.onChange(); } });
+function addGobyFiles(name, files) {
+  const ctx = GOBY_CTX[name]; if (!ctx) return;
+  const lay = files.find(f => /xlights_rgbeffects\.xml$/i.test(f.name)), odd = [];
+  for (const f of files) { if (f === lay) continue;
+    if (/\.(loredit|xsq|xsqz|zip)$/i.test(f.name)) ctx.list.push({ kind: "file", name: stemOf(f.name), file: f, layoutFile: /\.xsq$/i.test(f.name) ? lay || null : null, notes: "", keep: true });
+    else if ((f.type || "").startsWith("video/") || /\.(mp4|mov|m4v|webm)$/i.test(f.name)) addGobyVideo(name, f);
+    else odd.push(f.name); }
+  if (odd.length) toast(`Not a show file: ${odd.join(", ")}. Use a .loredit, an xLights .xsq or its package zip, or a video.`);
+  renderGoby(name); ctx.onChange(); }
+async function addGobyVideo(name, file) {
+  const ctx = GOBY_CTX[name], g = { kind: "video", name: stemOf(file.name), notes: "", keep: true, busy: "pulling stills…" }; ctx.list.push(g); renderGoby(name);
+  try { const r = await extractStills(file, (i, n) => { g.busy = `pulling stills, ${i} of ${n}`; const el = document.querySelector(`[data-goby="${name}"] [data-gb="${ctx.list.indexOf(g)}"] .top span`); if (el) el.textContent = `Video · ${g.busy}`; });
+    Object.assign(g, r); delete g.busy; } catch (err) { ctx.list.splice(ctx.list.indexOf(g), 1); toast(err.message); }
+  renderGoby(name); ctx.onChange(); }
+document.getElementById("gobyVideoPick").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) addGobyVideo(GOBY_TARGET.split(":")[0], f); });
+const gobyReady = list => list.every(g => !g.busy) && list.every(g => g.kind !== "link" || g.url || g.notes);
+async function gobyEntries(list) {   // go-by/go-by.json and the files, numbered in the order picked
+  const E = [], meta = [];
+  for (const [i, g] of list.entries()) { const n = i + 1, m = { n, kind: g.kind, name: g.name || g.url || `Show ${n}`, notes: g.notes || "" };
+    if ((g.kind === "show" || g.kind === "file") && g.file) { m.file = `${n} ${fileSafe(g.file.name)}`; E.push({ name: "go-by/" + m.file, data: g.file });
+      if (g.layoutFile) { m.layout = `${n} xlights_rgbeffects.xml`; E.push({ name: "go-by/" + m.layout, data: g.layoutFile }); } }
+    if (g.kind === "show") m.version = g.version || "";
+    if (g.kind === "video" && g.stills) { m.folder = `${n} stills`; const idx = g.stills.map((s, k) => ({ file: `${String(k + 1).padStart(3, "0")}.jpg`, t: s.t }));
+      E.push({ name: `go-by/${m.folder}/stills.json`, data: JSON.stringify(idx, null, 1) }); g.stills.forEach((s, k) => E.push({ name: `go-by/${m.folder}/${idx[k].file}`, data: s.blob })); m.length = g.dur ? Math.round(g.dur) : undefined; }
+    if (g.kind === "link") m.url = g.url || "";
+    meta.push(m); }
+  if (meta.length) E.unshift({ name: "go-by/go-by.json", data: JSON.stringify(meta, null, 1) });
+  for (const g of list) if (g.kind !== "show" && g.keep !== false && !g.busy) saveGoby(g);
+  return E; }
+
+// ------------------------------------------------------------------ the bundle: one zip with everything the job needs (lor_bundle.py open reads it)
+const verLabel = v => { const m = String(v || "").match(/v(\d+)$/i); return m ? "Version " + m[1] : "Version 1"; };
+const verOf = v => { const m = String(v || "").match(/v(\d+)$/i); return m ? +m[1] : 1; };
+async function latestShows() {   // the newest version of each show kept in this browser
+  let all = []; try { all = await recentsDB.all(); } catch (e) { return []; }
+  const seen = new Set(); return all.filter(r => !isPending(r)).sort((a, b) => b.opened - a.opened).filter(r => { const k = r.key.split("|")[0]; if (seen.has(k)) return false; seen.add(k); return true; }); }
+function nextOf(stem, name) { const m = String(stem || "").match(/^(.*?)[\s_-]*v(\d+)$/i), n = m ? +m[2] : 1, base = (m && m[1]) || name || stem;
+  return { base, from: "v" + n, to: "v" + (n + 1), out: `${base} v${n + 1}.loredit` }; }
+const zipNameFor = (show, from) => `${fileSafe(show)}${from ? " " + from : ""} - for ${aName()}.zip`;
+async function hasOwnLayout(seq) { try { return /<PreviewClass[\s>]/.test(await seq.slice(0, 400000).text()); } catch (e) { return false; } }
+async function buildBundle(o) {   // o: { job, show, from, to, out, asks, seq, song, plan, bookmark, notes, goby, layout, others }
+  const spec = jobOf(o.job), E = [], reply = `${fileSafe(o.show)}${o.to ? " " + o.to : ""} - for the app.zip`;
+  const job = { bundle: 1, app: APP_VERSION, job: spec.id, title: spec.title, show: o.show, from: o.from || "", to: o.to || "", out: o.out || "",
+    asks: o.asks || {}, made: new Date().toISOString(), assistant: aName(), reply };
+  E.push({ name: "job.json", data: JSON.stringify(job, null, 1) });
+  const lay = o.layout || HOUSE.layout, house = { name: (HOUSE.profile && HOUSE.profile.layout) || "", likes: likesForBundle(), profile: HOUSE.profile || null };
+  if (o.layout && o.layout !== HOUSE.layout) { try { house.profile = houseProfile(await o.layout.text()); house.name = house.profile.layout; house.override = true; } catch (e) { /* the sequence's own copy */ } }
+  if (lay && (spec.id === "new-show" || !(o.seq && await hasOwnLayout(o.seq)))) { house.layout = "layout" + (extOf(lay.name) || ".lorprev"); E.push({ name: "house/" + house.layout, data: lay }); }
+  if (!house.profile && o.seq) { try { house.profile = houseProfile(await o.seq.text()); house.name = house.profile.layout; } catch (e) { /* no layout inside */ } }
+  if (HOUSE.photo) { house.photo = "house" + (extOf(HOUSE.photo.name) || ".jpg"); E.push({ name: "house/" + house.photo, data: HOUSE.photo }); }
+  E.push({ name: "house/house.json", data: JSON.stringify(house, null, 1) });
+  let book = { show: o.show, version: o.from || "", files: {}, steps: [], decisions: {}, next: spec.id };
+  if (o.bookmark) { try { book = Object.assign(book, JSON.parse(await o.bookmark.text()), { next: spec.id }); } catch (e) { /* a fresh bookmark */ } }
+  book.files = {};
+  if (o.seq) { E.push({ name: "show/" + o.seq.name, data: o.seq }); book.files.seq = o.seq.name; }
+  if (o.song) { E.push({ name: "show/" + o.song.name, data: o.song }); book.files.song = o.song.name; }
+  if (o.plan) { E.push({ name: "show/plan.json", data: o.plan }); book.files.plan = "plan.json"; }
+  E.push({ name: "show/show.json", data: JSON.stringify(book, null, 1) });
+  if (o.notes && o.notes.length) E.push({ name: "show/notes.json", data: JSON.stringify({ show: o.show, version: o.from, notes: o.notes }, null, 1) });
+  if (o.goby && o.goby.length) E.push(...await gobyEntries(o.goby));
+  for (const [i, f] of (o.others || []).entries()) E.push({ name: `others/${i + 1} ${f.name}`, data: f });
+  const blob = await zipBlob(E);
+  return { blob, name: zipNameFor(o.show, o.from), reply, size: blob.size, list: E.map(e => e.name) }; }
+function bundleMessage(c) {   // the short message: the job, the zip, the gist, what to hand back
+  const spec = jobOf(c.job), stops = spec.steps.filter(s => s.stop && (!s.when || (s.when === "go-by" && c.goby && c.goby.length))).map(s => s.label.toLowerCase());
+  const body = (JOB_MSG[spec.id] || (() => []))(c).filter(x => x !== null && x !== undefined);
+  return [`Use the lightorama-sequencer skill. Job: ${spec.title.replace(/…$/, "").toLowerCase()} (${spec.id}).`,
+    `Everything is in the attached "${c.zipName}": open it with lor_bundle.py open, then follow the job's guide.`, ""]
+    .concat(body.length ? body.concat([""]) : [], stops.length ? [`Stop and check with me at: ${listAnd(stops)}.`] : [],
+      [`${c.out ? `Make "${c.out}" as a new file. ` : ""}When you're done, give me "${c.reply}" as a download (lor_bundle.py pack).`]).join("\n"); }
+const noteLine = n => `- [${fmt(Number(n.t) || 0)}]${n.scene ? " " + n.scene : ""}${(n.props || []).length ? " {" + n.props.join(", ") + "}" : ""}: ${n.text}`;
+const JOB_MSG = {
+  "new-show": c => { const a = c.asks, L = ["What I want:", `- Feel: ${a.feel || "your choice"}`];
+    if ((a.colors || []).length || (a.never || []).length) L.push(`- Colours: ${(a.colors || []).length ? listAnd(a.colors) : "your choice"}${(a.never || []).length ? `. Never ${listAnd(a.never)}.` : ""}`);
+    if ((a.props || []).length) L.push(`- Props to feature: ${listAnd(a.props)}`);
+    for (const m of a.moments || []) L.push(`- Big moment${m.t ? ` at ${m.t}` : ""}: ${m.what}`);
+    if (a.must) L.push(`- Must-haves: ${a.must}`); if (a.avoid) L.push(`- Avoid: ${a.avoid}`);
+    if (c.goby && c.goby.length) L.push("", `Shows to go by, for this show only (in go-by/): ${listAnd(c.goby.map(g => `${g.name || g.url || "a link"}${g.notes ? ` ("${g.notes}")` : ""}`))}.`);
+    L.push("", "Before you plan, tell me the tempo and the sections you hear, and wait for me to say they're right."); return L; },
+  "fix-notes": c => { const L = c.notes.length ? [c.notes.length > 1 ? `Please fix each of my ${c.notes.length} review notes (time, scene, props I tagged, note):` : "Please fix my review note (time, scene, props I tagged, note):"].concat(c.notes.map(noteLine)) : ["Please suggest a few ways to make this show better, then make the changes I agree to."];
+    if (c.asks.wish) L.push("", "For the whole show: " + c.asks.wish);
+    L.push("", "Keep everything I didn't mention as it is." + (c.notes.length ? " Put notes-reply.json in the zip too, with one short line per note." : "")); return L; },
+  "change": c => [`What I'd like: ${c.asks.wish}`, "Suggest two or three concrete changes first, and make the ones I agree to. Keep everything else as it is."],
+  "more-like": c => [`What I want from the shows to go by: ${c.asks.borrow}`].concat(c.asks.where ? [`Where in my show: ${c.asks.where}`] : [],
+    [`The shows (in go-by/, for this show only): ${listAnd((c.goby || []).map(g => `${g.name || g.url || "a link"}${g.notes ? ` ("${g.notes}")` : ""}`))}.`, "Keep everything else as it is."]),
+  "variety": c => [`Check whether "${c.show}" repeats itself${(c.asks.against || []).length ? `, and whether it looks too much like ${listAnd(c.asks.against)} (in others/)` : ""}.`, "Tell me what you find, worst first, and fix only what I agree to."],
+  "picture": c => [`Put a picture on ${c.asks.prop || "my mega tree or matrix (find it in my layout)"}: ${c.asks.what}${c.asks.when ? `, from ${c.asks.when}` : ""}.`, "Show me a preview image before you put it in."],
+  "sing": c => [`Make a character sing: ${c.asks.who}${c.asks.when ? `, ${c.asks.when}` : ""}.`, c.asks.backing ? `The lead singer goes on ${c.asks.who}, and the backing singers on ${c.asks.backing}.` : "Only the lead singer, not the backing singers.",
+    "First show me a preview of the mouth movements and wait for my OK."].concat(c.asks.lyrics ? ["", "Lyrics:", c.asks.lyrics] : []),
+  "s6-different": c => [`I played it in Light-O-Rama S6 and it looked different from the preview. ${c.asks.when ? `Around ${c.asks.when}: in S6, ` : "In S6, "}${c.asks.what}.`, "Explain in plain words what S6 is doing. If it can be fixed, fix it in the new version."],
+};
+// end JOB_MSG
+function bundleCfg(o) {   // a hand-off card that saves the zip, copies the message, and waits
+  // o: { id, title, sub, job, ctx() -> bundle options (sync: names only), files() -> async bundle options, blocked(), back, foot, turn: {...}, onSent }
+  return { id: o.id, job: o.job, title: o.title, sub: o.sub, bundle: true, open: false, need: o.need, foot: o.foot, back: o.back,
+    zipName: () => { const c = o.ctx(); return zipNameFor(c.show, c.from); },
+    msg: () => { const c = o.ctx(); return bundleMessage(Object.assign({ zipName: zipNameFor(c.show, c.from), reply: `${fileSafe(c.show)}${c.to ? " " + c.to : ""} - for the app.zip` }, c)); },
+    blocked: o.blocked,
+    make: async () => buildBundle(await o.files()),
+    onCopy: text => { const c = o.ctx(), key = keyOf(c.show);
+      turns.set(key, { name: c.show, job: c.job, version: c.version || "", next: c.to || "", file: c.out || "", reply: `${fileSafe(c.show)}${c.to ? " " + c.to : ""} - for the app.zip`,
+        goby: !!(c.goby && c.goby.length), notes: (c.notes || []).length, msg: text, files: [zipNameFor(c.show, c.from)] });
+      WAIT_KEY = key; if (o.onCopy) o.onCopy(); updateSend(); },
+    next: { label: "I've sent it", fn: () => { closeHandoff(); if (!document.body.classList.contains("home")) goHome(); showView("wait", keyOf(o.ctx().show)); } } }; }
+document.addEventListener("click", async e => { const b = e.target.closest("[data-bundle]"); if (!b) return; const cfg = HANDOFFS.get(b.dataset.bundle); if (!cfg || !cfg.make) return;
+  if (b.getAttribute("aria-disabled") === "true") return;
+  const st = document.querySelector(`[data-bundle-status="${cfg.id}"]`); b.setAttribute("aria-disabled", "true"); if (st) st.textContent = "Packing the zip…";
+  try { const z = await cfg.make(); download(z.blob, z.name);
+    const spec = jobOf(cfg.job), noSong = spec && spec.needs.includes("song") && !z.list.some(n => /^show\/[^/]+\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(n));
+    if (st) st.innerHTML = `Saved <b>${esc(z.name)}</b> (${sizeMB(z.size)}) to your Downloads folder.${noSong ? " <b>No song is kept for this show:</b> attach the song in the chat too." : ""}${z.size > 400e6 ? " That's big: if the chat won't take it, send fewer shows to go by." : ""}
+      <details class="inside"><summary>What's inside</summary><span>${z.list.map(esc).join("<br>")}</span></details>`;
+    document.querySelectorAll(`[data-ho-zip="${cfg.id}"]`).forEach(li => li.classList.add("done")); }
+  catch (err) { if (st) st.textContent = err.message || "The zip couldn't be made."; }
+  finally { b.setAttribute("aria-disabled", "false"); refreshHandoffs(); } });
 
 // ------------------------------------------------------------------ home views
 let VIEW = "home";
 const VIEW_TITLES = { home: ["Your shows", ""], open: ["Open a show", ""], new: ["Make a new show", () => `${aTitle()} builds it from what you say here`],
-  wait: ["Waiting", ""], jobs: ["More jobs", () => `Other things ${aName()} can do for your shows`], help: ["Stuck in the chat?", ""],
-  settings: ["Settings", "Your assistant, the add-on and what's new"] };
+  wait: ["Waiting", ""], jobs: ["More jobs", () => HOUSE.layout ? `Picked for your house, ${HOUSE.layout.name}` : `Other things ${aName()} can do for your shows`], help: ["Stuck in the chat?", ""],
+  settings: ["Settings", "Your house and your assistant"] };
 function markNav(name) { document.querySelectorAll(".side [data-nav]").forEach(b => { if (b.dataset.nav === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }); }
 function showView(name, focus) {
   if (!document.querySelector(`.view[data-view="${name}"]`)) name = "home";
@@ -2206,14 +2713,17 @@ function showView(name, focus) {
   const [title, sub] = VIEW_TITLES[name]; document.getElementById("viewTitle").textContent = title;
   document.getElementById("viewSub").textContent = typeof sub === "function" ? sub() : sub;
   document.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== name; });
-  if (name === "home") renderRecents();
-  if (name === "jobs") { fillShowList(); if (focus) { const el = document.getElementById("job-" + focus); if (el) setTimeout(() => el.scrollIntoView({ block: "start", behavior: "smooth" }), 30); } }
+  if (name === "home") { renderRecents(); renderHomeStarts(); }
+  if (name === "jobs") { if (focus && JOB_BY_ID[LEGACY_JOB[focus] || focus]) JOB_OPEN = LEGACY_JOB[focus] || focus; renderJobs().then(() => { const el = JOB_OPEN && document.getElementById("job-" + JOB_OPEN); if (focus && el) setTimeout(() => el.scrollIntoView({ block: "start", behavior: "smooth" }), 30); }); }
   if (name === "wait") renderWait(focus || WAIT_KEY);
-  if (name === "settings") { renderSettings(); if (APP_VERSION) kv.set("pr-seen-version", APP_VERSION); document.getElementById("setBadge").hidden = !addonBehind(); }
+  if (name === "settings") renderSettings();
+  if (name === "new") renderGoby("new");
   startEl.scrollTop = 0; window.scrollTo(0, 0);
 }
+function renderHomeStarts() { const p = HOUSE.profile;
+  document.querySelectorAll(".starts [data-job]").forEach(b => { const spec = jobOf(b.dataset.job); b.hidden = !!(spec && !fits(spec, p)); }); }
 
-// ------------------------------------------------------------------ send to assistant: notes + wishes as one message
+// ------------------------------------------------------------------ send to assistant (from the player): notes + wishes, one zip
 function seqFileName() { return CURRENT.files.seq || SHOW.meta.sequenceFile || (VERSION || SHOW.meta.name) + ".loredit"; }
 function versionInfo() {   // this version's label and the next version's file name
   const v = VERSION || "", m = v.match(/^(.*?)[\s_-]*v(\d+)$/i), name = SHOW.meta.name;
@@ -2221,50 +2731,28 @@ function versionInfo() {   // this version's label and the next version's file n
   return { label: "v1", next: "v2", file: `${name} v2.loredit` };
 }
 function openNotes() { return visibleNotes().filter(n => n.status !== "addressed"); }
-function buildMessage() {
-  const notes = openNotes(), w = (document.getElementById("wish") || {}).value || "", vi = versionInfo();
-  const files = [`the sequence "${seqFileName()}"`]; if (CURRENT.files.layout) files.push(`the layout "${CURRENT.files.layout}"`);
-  const song = CURRENT.files.song || SHOW.meta.audioFile; if (song) files.push(`the song "${song}"`);
-  const lines = [`Use the lightorama-sequencer skill. I reviewed my show "${SHOW.meta.name}" (${vi.label}) in the Papa Russ app.`,
-    `Attached: ${files.join(", ")}, and plan.json if I have it.`, ""];
-  if (notes.length) { lines.push(notes.length > 1 ? `Please fix each of my ${notes.length} review notes (time, scene, props I tagged, note):` : "Please fix my review note (time, scene, props I tagged, note):");
-    for (const n of notes) lines.push(`- [${fmt(Number(n.t) || 0)}]${n.scene ? " " + n.scene : ""}${(n.props || []).length ? " {" + n.props.join(", ") + "}" : ""}: ${n.text}`);
-    lines.push(""); }
-  if (w.trim()) lines.push("For the whole show: " + w.trim(), "");
-  if (!notes.length && !w.trim()) lines.push("Please suggest a few ways to make this show better, then make the changes I agree to.", "");
-  lines.push(`Keep everything I didn't mention as it is. Build ${vi.next} as a new file, "${vi.file}", with a new preview I can open in the Papa Russ app.`);
-  if (notes.length) lines.push(`Also give me notes-reply.json with one short line per note saying what you changed, so the Papa Russ app can show it.`);
-  lines.push("Give me all the files as downloads.");
-  return lines.join("\n");
-}
+function sendCtx() { const vi = versionInfo(), w = (document.getElementById("wish") || {}).value || "";
+  return { job: "fix-notes", show: SHOW.meta.name, version: VERSION, from: vi.label, to: vi.next, out: vi.file, asks: w.trim() ? { wish: w.trim() } : {},
+    notes: openNotes().map(n => ({ t: Number(n.t) || 0, scene: n.scene || "", props: n.props || [], text: n.text, version: n.version || "", effects: n.effects || n.fx || undefined })) }; }
 function sendCard() {
-  const vi = versionInfo(), n = openNotes().length, song = CURRENT.files.song || SHOW.meta.audioFile;
-  return { id: "send", title: n ? `Send ${n} note${n > 1 ? "s" : ""} to ${esc(aName())}` : `Ask ${esc(aName())} for ideas`, sub: n ? `It fixes ${n > 1 ? "each one" : "it"} and sends back ${vi.next}. Your ${vi.label} stays as it is.` : "No notes yet: add wishes below, or it will suggest improvements.",
-    extra: `<div class="ho-extra"><label for="wish">Anything for the whole show? <span class="muted">optional</span></label><textarea class="txt" id="wish" placeholder="More sparkle in the chorus, slower snowflakes, a big finish on the mega tree…"></textarea></div>`,
-    msg: buildMessage,
-    files: () => [[seqFileName(), `the show you're watching · ${vi.label}`]].concat(CURRENT.files.layout ? [[CURRENT.files.layout, "the layout"]] : [],
-      song ? [[song, "the song · usually in Documents\\Light-O-Rama\\Audio"]] : [], [["plan.json", `if ${esc(aName())} gave you one with ${vi.label} · it makes fixes faster`]]),
-    expect: ["It may ask about a note it isn't sure of. Answer in your own words.", `It builds ${vi.next} as a new file. Your ${vi.label} stays as it was.`,
-      `It gives you ${vi.next}${n ? ", notes-reply.json" : ""} and a preview to download.`],
-    back: `When ${vi.next} is ready, drop it here${n ? " with notes-reply.json, and the app shows its answer to each note" : ""}.`, attach: "Attach these in the chat",
-    foot: `Use the same chat as ${vi.label} if you still have it.`,
-    onCopy: text => { turns.set(SHOW_KEY, { name: SHOW.meta.name, job: "fix", version: VERSION, next: vi.next, file: vi.file, notes: n, msg: text, files: [seqFileName(), song].filter(Boolean) }); updateSend(); },
-    next: { label: "I've sent it", fn: () => { closeHandoff(); goHome(); showView("wait", SHOW_KEY); } } };
-}
-document.getElementById("sendBtn").onclick = () => { openHandoff(sendCard()); const w = document.getElementById("wish"); w.addEventListener("input", refreshHandoffs); w.focus(); };
+  const vi = versionInfo(), n = openNotes().length, F = CURRENT.fileObjs || {};
+  return bundleCfg({ id: "send", job: "fix-notes", title: n ? `Send ${n} note${n > 1 ? "s" : ""} to ${esc(aName())}` : `Ask ${esc(aName())} for ideas`,
+    sub: n ? `It fixes ${n > 1 ? "each one" : "it"} and sends back ${vi.next}. Your ${vi.label} stays as it is.` : "No notes yet: add wishes below, or it will suggest improvements.",
+    ctx: sendCtx, files: async () => Object.assign(sendCtx(), { seq: F.seq, song: F.song, plan: F.plan, bookmark: F.bookmark, layout: F.layout }),
+    blocked: () => !F.seq ? "This is the demo show. Open your own show to send notes." : "",
+    back: `When ${vi.next} is ready, drop the zip here and the app opens it${n ? ", with its answer to each note" : ""}.`, foot: `Use the same chat as ${vi.label} if you still have it.` }); }
+function sendDialog() { const cfg = sendCard(); cfg.extra = `<div class="ho-extra"><label for="wish">Anything for the whole show? <span class="muted">optional</span></label><textarea class="txt" id="wish" placeholder="More sparkle in the chorus, slower snowflakes, a big finish on the mega tree…"></textarea></div>`; return cfg; }
+document.getElementById("sendBtn").onclick = () => { openHandoff(sendDialog()); const w = document.getElementById("wish"); w.addEventListener("input", refreshHandoffs); w.focus(); };
 
 // ------------------------------------------------------------------ new show
-const NEW = { layout: null, song: null, dur: 0, families: [], matrices: [], props: 0, err: "" };
+const NEW = { layout: null, song: null, dur: 0, families: [], matrices: [], props: 0, err: "", goby: [] };
 const newPick = document.getElementById("newPick");
 let newPickFor = null;
 document.querySelectorAll(".nslot").forEach(b => b.addEventListener("click", () => { newPickFor = b.dataset.nslot;
   newPick.accept = newPickFor === "layout" ? ".lorprev,.loredit" : ".mp3,.wav,.m4a,.ogg,audio/*"; newPick.click(); }));
 newPick.addEventListener("change", e => { addNewFiles([...e.target.files]); e.target.value = ""; });
 function summarizeLayout(text) {   // prop families for the "Props to feature" chips
-  const d = new DOMParser().parseFromString(text, "application/xml"); let pv = d.documentElement;
-  if (d.getElementsByTagName("parsererror").length) throw new Error("That layout file isn't readable. Export it again from S6's Previews panel.");
-  if (pv.tagName === "sequence") pv = [...pv.children].find(c => c.tagName === "PreviewClass") || null;
-  if (!pv || pv.tagName !== "PreviewClass") throw new Error("That isn't an S6 layout (.lorprev). Export it from S6's Previews panel.");
+  const pv = previewOf(text);
   const names = [...pv.getElementsByTagName("PropClass")].map(p => p.getAttribute("Name") || "").filter(Boolean);
   const fam = new Map();
   for (const n of names) { const f = n.replace(/^LOR\s+(Group-)?/i, "").replace(/[\s_-]*(#?\d+|[LR]|Left|Right)$/i, "").replace(/[\s_-]+$/, "").trim() || n;
@@ -2272,36 +2760,43 @@ function summarizeLayout(text) {   // prop families for the "Props to feature" c
   const families = [...fam.entries()].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 18);
   return { props: names.length, families, matrices: names.filter(n => /matrix/i.test(n)), name: pv.getAttribute("Name") || "" };
 }
+const effLayout = () => NEW.layout || HOUSE.layout;
 async function addNewFiles(list) {
+  const goby = [];
   for (const f of list) { const n = f.name.toLowerCase();
-    if (n.endsWith(".lorprev") || n.endsWith(".loredit")) {
-      NEW.layout = f; NEW.err = "";
-      try { Object.assign(NEW, summarizeLayout(await f.text())); } catch (err) { NEW.err = err.message; NEW.families = []; NEW.props = 0; }
+    if (n.endsWith(".lorprev") || (n.endsWith(".loredit") && (newPickFor === "layout" || !effLayout()))) {
+      NEW.err = "";
+      try { const text = await f.text(); Object.assign(NEW, summarizeLayout(text));
+        if (!HOUSE.layout) { await setHouseLayout(f); toast("Saved as your house layout. Change it any time in Settings."); } else NEW.layout = f; }
+      catch (err) { NEW.err = err.message; NEW.families = []; NEW.props = 0; }
     } else if (/\.(mp3|wav|m4a|ogg|aac|flac)$/.test(n) || (f.type || "").startsWith("audio/")) {
       NEW.song = f; NEW.dur = 0;
       const u = URL.createObjectURL(f), a = new Audio(); a.preload = "metadata";
       a.onloadedmetadata = () => { NEW.dur = isFinite(a.duration) ? a.duration : 0; URL.revokeObjectURL(u); renderNew(); }; a.onerror = () => URL.revokeObjectURL(u); a.src = u;
-    } }
-  renderNew();
+    } else if (/\.(loredit|xsq|xsqz|zip|mp4|mov|m4v|webm)$/.test(n) || /xlights_rgbeffects\.xml$/.test(n) || (f.type || "").startsWith("video/")) goby.push(f); }
+  if (goby.length) addGobyFiles("new", goby);
+  newPickFor = null; renderNew();
 }
 const mss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 function renderNew() {
-  for (const el of document.querySelectorAll(".nslot")) { const f = NEW[el.dataset.nslot], sp = el.querySelector(".nt span");
-    el.classList.toggle("filled", !!f); sp.textContent = f ? f.name + (el.dataset.nslot === "song" && NEW.dur ? ` · ${mss(NEW.dur)}` : "") : sp.dataset.empty; }
+  for (const el of document.querySelectorAll(".nslot")) { const k = el.dataset.nslot, f = k === "layout" ? effLayout() : NEW[k], sp = el.querySelector(".nt span");
+    el.classList.toggle("filled", !!f);
+    sp.textContent = f ? (k === "layout" && !NEW.layout ? `Your house · ${f.name}` : f.name) + (k === "song" && NEW.dur ? ` · ${mss(NEW.dur)}` : "") : sp.dataset.empty; }
   const ro = document.getElementById("newReadout"); ro.classList.toggle("err", !!NEW.err);
   if (NEW.err) ro.textContent = NEW.err;
-  else if (NEW.layout && NEW.props) ro.innerHTML = `Read your layout: <b>${NEW.props} props</b>${NEW.matrices.length ? `, including <b>${esc(NEW.matrices[0])}</b>` : ""}. Pick the ones to feature below.`;
+  else if (effLayout() && NEW.props) ro.innerHTML = `${NEW.layout && HOUSE.layout ? `A different layout, for this show only: <b>${esc(NEW.layout.name)}</b>, ` : "Your house: "}<b>${NEW.props} props</b>${NEW.matrices.length ? `, including <b>${esc(NEW.matrices[0])}</b>` : ""}. ${NEW.layout && HOUSE.layout ? '<button class="linkbtn" id="nfUseHouse">Use your house instead</button>' : "Click the layout to use a different one for this show."}`;
   const box = document.getElementById("nfProps"), keep = new Set([...box.querySelectorAll(".pk[aria-pressed=true]")].map(b => b.dataset.p));
   if (NEW.families.length) box.innerHTML = NEW.families.map(f => `<button class="pk" data-p="${esc(f.name)}" aria-pressed="${keep.has(f.name)}">${esc(f.name)}${f.n > 1 ? ` <span class="n">${f.n}</span>` : ""}</button>`).join("");
   refreshHandoffs();
 }
+document.getElementById("newReadout").addEventListener("click", async e => { if (!e.target.closest("#nfUseHouse")) return; NEW.layout = null; try { Object.assign(NEW, summarizeLayout(await HOUSE.layout.text())); } catch (err) { /* keep */ } renderNew(); });
 function addMoment(t = "", d = "") { const row = document.createElement("div"); row.className = "moment";
   row.innerHTML = `<input class="txt t" placeholder="1:10" aria-label="Time" value="${esc(t)}"><input class="txt" placeholder="Everything explodes into red and gold" aria-label="What happens" value="${esc(d)}"><button class="slot-x" aria-label="Remove this moment" title="Remove">${X_ICON}</button>`;
   document.getElementById("nfMoments").appendChild(row); }
 document.getElementById("nfAddMoment").onclick = () => { addMoment(); refreshHandoffs(); };
 document.getElementById("nfMoments").addEventListener("click", e => { const x = e.target.closest(".slot-x"); if (x) { x.parentElement.remove(); refreshHandoffs(); } });
 document.querySelector('[data-view="new"]').addEventListener("input", refreshHandoffs);
-document.querySelector('[data-view="new"]').addEventListener("click", e => { const b = e.target.closest(".pk"); if (!b) return; const group = b.parentElement;
+document.querySelector('[data-view="new"]').addEventListener("click", e => { const b = e.target.closest(".pk"); if (!b || b.closest("[data-goby]")) return; const group = b.parentElement;
   if (group.id === "nfColours") { const st = b.dataset.state === "use" ? "no" : b.dataset.state === "no" ? "" : "use";
     b.dataset.state = st; b.setAttribute("aria-pressed", String(st === "use")); b.classList.toggle("no", st === "no"); }
   else if (group.hasAttribute("data-single")) { const on = b.getAttribute("aria-pressed") !== "true"; group.querySelectorAll(".pk").forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", String(on)); }
@@ -2309,95 +2804,133 @@ document.querySelector('[data-view="new"]').addEventListener("click", e => { con
   refreshHandoffs(); });
 const listAnd = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 const songStem = () => NEW.song ? stemOf(NEW.song.name) : "the song";
-function newMessage() {
+function newAsks() {
   const val = id => document.getElementById(id).value.trim();
   const feel = [document.querySelector("#nfFeel .pk[aria-pressed=true]")?.textContent.toLowerCase(), val("nfFeelOwn")].filter(Boolean).join(", ");
   const use = [], no = []; document.querySelectorAll("#nfColours .pk").forEach(b => { if (b.dataset.state === "use") use.push(b.dataset.c); if (b.dataset.state === "no") no.push(b.dataset.c); });
   const props = [...document.querySelectorAll("#nfProps .pk[aria-pressed=true]")].map(b => b.dataset.p);
-  const moments = [...document.querySelectorAll("#nfMoments .moment")].map(r => [r.children[0].value.trim(), r.children[1].value.trim()]).filter(([, d]) => d);
-  const L = ["Use the lightorama-sequencer skill to build a new show.",
-    `Attached: my layout "${NEW.layout ? NEW.layout.name : "<layout>.lorprev"}" and the song "${NEW.song ? NEW.song.name : "<song>.mp3"}"${NEW.dur ? ` (about ${mss(NEW.dur)})` : ""}.`, "", "What I want:"];
-  L.push(`- Feel: ${feel || "your choice"}`);
-  if (use.length || no.length) L.push(`- Colours: ${use.length ? listAnd(use) : "your choice"}${no.length ? `. Never ${listAnd(no)}.` : ""}`);
-  if (props.length) L.push(`- Props to feature: ${listAnd(props)}`);
-  for (const [t, d] of moments) L.push(`- Big moment${t ? ` at ${t}` : ""}: ${d}`);
-  if (val("nfMust")) L.push(`- Must-haves: ${val("nfMust")}`);
-  if (val("nfAvoid")) L.push(`- Avoid: ${val("nfAvoid")}`);
-  L.push("", "Before you plan, tell me the tempo and the sections you hear, and wait for me to say they're right.",
-    `When it's built, look at the preview yourself. Then give me "${songStem()}.loredit", the preview .html and plan.json as downloads. This is v1.`);
-  return L.join("\n");
+  const moments = [...document.querySelectorAll("#nfMoments .moment")].map(r => ({ t: r.children[0].value.trim(), what: r.children[1].value.trim() })).filter(m => m.what);
+  const a = { feel, colors: use, never: no, props, moments, must: val("nfMust"), avoid: val("nfAvoid") };
+  if (NEW.dur) a.length = mss(NEW.dur);
+  return a; }
+const newCtx = () => ({ job: "new-show", show: songStem(), version: "", from: "", to: "v1", out: songStem() + ".loredit", asks: newAsks(), goby: NEW.goby });
+GOBY_CTX.new = { list: NEW.goby, onChange: () => refreshHandoffs() };
+const newCfg = () => Object.assign(bundleCfg({ id: "new", job: "new-show", title: `Send it to ${esc(aName())}`, sub: "The message fills in as you go.",
+    ctx: newCtx, files: async () => Object.assign(newCtx(), { song: NEW.song, layout: effLayout() }),
+    need: () => [["Your layout", !!effLayout()], ["The song", !!NEW.song]],
+    blocked: () => !effLayout() ? "Add your layout first." : !NEW.song ? "Add the song first." : !gobyReady(NEW.goby) ? "Wait for the video stills, or say what happens in each link." : "",
+    back: "When the show is ready, drop the zip here.", foot: "A new chat is best for a new show.",
+    onCopy: () => keepNewShowFiles(keyOf(songStem()), songStem(), effLayout(), NEW.song) }), { attach: "Attach the zip in a new chat" });
+
+// ------------------------------------------------------------------ more jobs: picked for your house, from jobs.json
+let JOB_OPEN = "";
+const JF = {};   // the answers typed into each job's form
+function fits(spec, prof) { if (!spec || !spec.fits) return true; if (!prof) return true; return (spec.fits.any || []).some(k => prof.has && prof.has[k]); }
+function fitText(spec, p) { if (!p || !spec.fits) return "";
+  if (spec.id === "picture") { const t = p.trees[0], m = p.matrices[0]; return t ? `Your ${t.name}, ${t.w} × ${t.h}` : m ? `Your ${m.name}, ${m.w} × ${m.h}` : ""; }
+  if (spec.id === "sing") return p.faces.length ? (p.faces.length > 1 ? `${p.faces.length} singing faces` : `Your ${p.faces[0].name} face`) : p.trees[0] ? `On your ${p.trees[0].name}` : p.matrices[0] ? `On your ${p.matrices[0].name}` : "";
+  return ""; }
+const AWAY_WHY = { picture: "Needs a pixel tree or a matrix. Your layout doesn't have one.", sing: "Needs a face prop, or a pixel tree or matrix to draw a face on." };
+const stepsHTML = (spec, done = [], next = "") => `<div class="steps">${spec.steps.map(s => `<span class="step${done.includes(s.id) ? " done" : s.stop ? " stop" : ""}">${esc(s.label)}</span>`).join("")}${next ? `<span class="step next">${esc(next)}</span>` : ""}</div>`;
+async function renderJobs() {
+  const el = document.getElementById("jobsMain"); if (!el || !MANIFEST) return;
+  const prof = HOUSE.profile, shows = await latestShows(), T = turns.all();
+  // pick up where you left off: something waiting on the assistant, or the newest show with notes not sent
+  let pick = "";
+  const waiting = Object.values(T).sort((a, b) => b.sent - a.sent)[0];
+  const withNotes = shows.find(r => !T[r.key.split("|")[0]] && openNoteCount(r.key.split("|")[0], r.version) > 0);
+  if (waiting) { const spec = jobOf(waiting.job);
+    pick = `<section class="pickup"><div class="tx"><b class="h">Waiting on ${esc(waiting.assistant || aName())}: ${esc(waiting.name)}</b>${spec ? stepsHTML(spec, [], "Bring back " + (waiting.next || "the show")) : ""}</div>
+      <button class="btn green" data-pick-wait="${esc(waiting.key)}">See where it is</button></section>`; }
+  else if (withNotes) { const k = withNotes.key.split("|")[0], n = openNoteCount(k, withNotes.version);
+    let done = []; try { if (withNotes.files.bookmark) { const b = JSON.parse(await withNotes.files.bookmark.text()); done = (b.steps || []).map(s => s.step); } } catch (e) { done = []; }
+    pick = `<section class="pickup"><div class="tx"><b class="h">Pick up where you left off: ${esc(withNotes.name)}</b>${stepsHTML(jobOf("fix-notes"), done, `Next: fix your ${n} note${n > 1 ? "s" : ""}`)}</div>
+      <button class="btn green" data-pick-open="${esc(withNotes.key)}">Fix my notes</button></section>`; }
+  const away = [];
+  const groups = MANIFEST.groups.filter(g => !g.hidden).map(g => {
+    const cards = JOB_LIST.filter(j => j.group === g.id).filter(j => { if (fits(j, prof)) return true; away.push(j); return false; });
+    if (!cards.length) return "";
+    return `<section class="jgroup"><h2>${esc(g.title)}</h2>${g.sub ? `<p>${esc(g.sub)}</p>` : ""}<div class="jcards">${cards.map(j => jobCardHTML(j, prof, shows)).join("")}</div></section>`; }).join("");
+  el.innerHTML = `${prof ? "" : `<div class="assist-note"><span>Add your layout in <button class="linkbtn" data-go="settings">Settings</button> once, and this page shows only the jobs your house can use.</span></div>`}${pick}${groups}
+    <p class="muted small legend-line"><span class="step stop">Gold steps</span> are where ${esc(aName())} stops and asks you first. Everything else runs on its own in the same chat.</p>
+    ${away.length ? `<details class="away"><summary>Not for your house (${away.length})</summary>${away.map(j => `<div class="away-row"><b>${esc(j.title)}</b><span>${esc(AWAY_WHY[j.id] || "Your layout doesn't have what it needs.")}</span></div>`).join("")}
+      <span class="muted small">Added a prop in S6? Replace your layout in Settings and these come back.</span></details>` : ""}`;
+  if (JOB_OPEN && JOB_BY_ID[JOB_OPEN] && JOB_BY_ID[JOB_OPEN].asks) { mountJob(JOB_OPEN); }
 }
-const newCfg = () => ({ id: "new", title: `Send it to ${esc(aName())}`, sub: "The message fills in as you go.", msg: newMessage, attach: "Attach these in a new chat",
-  need: () => [["Your layout", !!NEW.layout], ["The song", !!NEW.song]],
-  blocked: () => !NEW.layout ? "Add your layout to copy." : !NEW.song ? "Add the song to copy." : "",
-  files: () => [[NEW.layout ? NEW.layout.name : "Your layout (.lorprev)", NEW.layout ? "your layout · exported from S6's Previews panel" : "not added yet", !NEW.layout],
-    [NEW.song ? NEW.song.name : "The song", NEW.song ? "the song · usually in Documents\\Light-O-Rama\\Audio" : "not added yet", !NEW.song]],
-  expect: ["It tells you the tempo and sections it hears. Say they're right, or correct them.", "It builds and checks the show. That takes a few minutes.", "It gives you a .loredit, a preview and plan.json to download."],
-  back: "When the show is ready, drop the .loredit here.", foot: "A new chat is best for a new show.",
-  onCopy: text => { const key = keyOf(songStem()); keepNewShowFiles(key, songStem(), NEW.layout, NEW.song); turns.set(key, { name: songStem(), job: "new", version: "", next: "v1", file: songStem() + ".loredit", msg: text,
-    files: [NEW.layout && NEW.layout.name, NEW.song && NEW.song.name].filter(Boolean) }); WAIT_KEY = key; },
-  next: { label: "I've sent it", fn: () => showView("wait", keyOf(songStem())) } });
-
-// ------------------------------------------------------------------ other jobs
-function fillShowList() { recentsDB.all().then(list => { document.getElementById("showList").innerHTML = list.filter(x => !isPending(x)).sort((a, b) => b.opened - a.opened)
-  .map(r => `<option value="${esc((r.files.seq && r.files.seq.name) || r.version + ".loredit")}">`).join(""); }).catch(() => {}); }
-const jv = (id, d) => document.getElementById(id).value.trim() || d;
-const showFrom = id => { const v = jv(id, ""); return v ? (/\.loredit$/i.test(v) ? v : v + ".loredit") : ""; };
-const nextFile = f => { const s = stemOf(f), m = s.match(/^(.*?)[\s_-]*v(\d+)$/i); return m ? `${m[1]} v${+m[2] + 1}.loredit` : `${s} v2.loredit`; };
-const JOBS = {
-  reuse: { id: "reuse", blocked: () => !jv("jrFrom", "") ? "Say which show to start from." : !jv("jrSong", "") ? "Say which song." : "",
-    msg: () => { const song = jv("jrSong", "<new song>.mp3"), stem = stemOf(song);
-      return `Use the lightorama-sequencer skill. Start a new show from my old sequence "${showFrom("jrFrom") || "<old show>.loredit"}" with the song "${song}". Keep its props and setup, remove the old effects, and build new ones for this song.
-${jv("jrFeel", "") ? `Feel and colours: ${jv("jrFeel", "")}.\n` : ""}
-Before you plan, tell me the tempo and the sections you hear, and wait for me to say they're right. Then give me "${stem}.loredit", the preview .html and plan.json as downloads. This is v1.`; },
-    onCopy: text => { const stem = stemOf(jv("jrSong", "song")); turns.set(keyOf(stem), { name: stem, job: "reuse", version: "", next: "v1", file: stem + ".loredit", msg: text, files: [showFrom("jrFrom"), jv("jrSong", "")] }); },
-    next: { label: "I've sent it", fn: () => showView("wait", keyOf(stemOf(jv("jrSong", "song")))) } },
-  picture: { id: "picture", blocked: () => !jv("jpShow", "") ? "Say which show." : !jv("jpWhat", "") ? "Say what the picture should show." : "",
-    msg: () => { const show = showFrom("jpShow") || "<show>.loredit";
-      return `Use the lightorama-sequencer skill. Make an animated picture for my matrix${jv("jpMatrix", "") ? ` "${jv("jpMatrix", "")}"` : " (find it in my layout)"}: ${jv("jpWhat", "<what it shows>")}.
-Show me a preview image before you put it in. Then put it in "${show}"${jv("jpWhen", "") ? ` from ${jv("jpWhen", "")}` : ""}, as a new file called "${nextFile(show)}", and give it to me as a download.`; },
-    onCopy: text => { const show = showFrom("jpShow"), base = stemOf(show).replace(/[\s_-]*v\d+$/i, "");
-      turns.set(keyOf(base), { name: base, job: "picture", version: stemOf(show), next: stemOf(nextFile(show)).match(/v\d+$/)?.[0] || "", file: nextFile(show), msg: text, files: [show] }); },
-    next: { label: "I've sent it", fn: () => showView("wait", keyOf(stemOf(showFrom("jpShow")).replace(/[\s_-]*v\d+$/i, ""))) } },
-  sing: { id: "sing", blocked: () => !jv("jgShow", "") ? "Say which show." : !jv("jgSong", "") ? "Say which song." : !jv("jgWho", "") ? "Say who sings." : "",
-    msg: () => { const show = showFrom("jgShow") || "<show>.loredit", back = jv("jgBack", ""), lyrics = jv("jgLyrics", "");
-      return `Use the lightorama-sequencer skill. Make a character sing in "${show}": ${jv("jgWho", "<who sings>")}${jv("jgWhen", "") ? `, ${jv("jgWhen", "")}` : ""}.
-${back ? `The lead singer goes on ${jv("jgWho", "it")}, and the backing singers on ${back}.` : "Only the lead singer, not the backing singers."}
-The song "${jv("jgSong", "<song>.mp3")}" is attached${lyrics ? ", and the lyrics are below" : ""}.
-
-First show me a preview of the mouth movements (lor_lipsync.py preview) and wait for my OK. Then put it in "${show}" as a new file called "${nextFile(show)}", and give me that and the preview as downloads.${lyrics ? `
-
-Lyrics:
-${lyrics}` : ""}`; },
-    onCopy: text => { const show = showFrom("jgShow"), base = stemOf(show).replace(/[\s_-]*v\d+$/i, "");
-      turns.set(keyOf(base), { name: base, job: "sing", version: stemOf(show), next: stemOf(nextFile(show)).match(/v\d+$/)?.[0] || "", file: nextFile(show), msg: text, files: [show, jv("jgSong", "")] }); },
-    next: { label: "I've sent it", fn: () => showView("wait", keyOf(stemOf(showFrom("jgShow")).replace(/[\s_-]*v\d+$/i, ""))) } },
-  s6: { id: "s6", blocked: () => !jv("jsShow", "") ? "Say which show." : !jv("jsWhat", "") ? "Say what S6 did." : "",
-    msg: () => { const show = showFrom("jsShow") || "<show>.loredit";
-      return `Use the lightorama-sequencer skill. I played "${stemOf(show)}" in Light-O-Rama S6 and it looked different from the preview.
-${jv("jsWhen", "") ? `Around ${jv("jsWhen", "")}: in S6, ` : "In S6, "}${jv("jsWhat", "<what S6 did>")}.
-
-The sequence is attached. Explain in plain words what S6 is doing. If it can be fixed, make "${nextFile(show)}" as a new file and give it to me as a download.`; },
-    onCopy: text => { const show = showFrom("jsShow"), base = stemOf(show).replace(/[\s_-]*v\d+$/i, "");
-      turns.set(keyOf(base), { name: base, job: "s6", version: stemOf(show), next: "", file: nextFile(show), msg: text, files: [show] }); },
-    next: { label: "I've sent it", fn: () => showView("wait", keyOf(stemOf(showFrom("jsShow")).replace(/[\s_-]*v\d+$/i, ""))) } },
-  update: { id: "update", msg: () => `Replace the lightorama-sequencer skill with the attached lightorama-sequencer.zip, the newest version. Keep the whole folder (SKILL.md, scripts, assets, references).
-Then run its self-test and tell me in one line whether everything passed.` },
-};
-document.querySelector('[data-view="jobs"]').addEventListener("input", refreshHandoffs);
+function jobCardHTML(j, prof, shows) {
+  const open = JOB_OPEN === j.id && j.asks, fit = fitText(j, prof);
+  return `<div class="jcard${open ? " open" : ""}" id="job-${j.id}"><div class="top"><div><b>${esc(j.title)}</b><span>${esc(j.text)}</span></div>
+      ${open ? `<button class="btn sm" data-jclose="${j.id}">Close</button>` : `<button class="btn sm green" data-jstart="${j.id}">Start</button>`}</div>
+    ${fit ? `<span class="fit">${esc(fit)}</span>` : ""}${stepsHTML(j)}${open ? `<div class="jform" data-jform="${j.id}"></div>` : ""}</div>`; }
+function jobShowRec(id, shows) { const key = (JF[id] || {}).show; return shows.find(r => r.key === key) || null; }
+function askHTML(id, a, shows) {
+  const v = (JF[id] || {})[a.id], opt = a.optional ? ' <span class="muted">optional</span>' : "", fid = `jf-${id}-${a.id}`, prof = HOUSE.profile;
+  if (a.type === "show") return `<div class="f"><label for="${fid}">${esc(a.label)}</label>${shows.length ? `<select class="txt" id="${fid}" data-jf="${a.id}">${shows.map(r => `<option value="${esc(r.key)}"${r.key === v ? " selected" : ""}>${esc(r.name)} · ${esc(verLabel(r.version))}</option>`).join("")}</select>`
+    : `<p class="muted small">Open a show first (<button class="linkbtn" data-go="open">Open a show</button>), so the app has its files to send.</p>`}</div>`;
+  if (a.type === "shows") { const mine = (JF[id] || {}).show, others = shows.filter(r => r.key !== mine);
+    return `<div class="f"><label>${esc(a.label)}${opt}</label>${others.length ? `<div class="pks">${others.map(r => `<button class="pk" data-jf-multi="${a.id}" data-v="${esc(r.key)}" aria-pressed="${(v || []).includes(r.key)}">${esc(r.name)}</button>`).join("")}</div>` : '<p class="muted small">No other shows here yet.</p>'}</div>`; }
+  if (a.type === "go-by") return `<div class="f"><label>${esc(a.label)}</label>${gobyEditor("job-" + id, (JF[id].goby = JF[id].goby || []), () => refreshHandoffs())}</div>`;
+  if (a.type === "grid-prop" && prof && (prof.trees.length || prof.matrices.length)) { const opts = prof.trees.map(t => [`${t.name} (${t.w} × ${t.h})`, t.name]).concat(prof.matrices.map(m => [`${m.name} (${m.w} × ${m.h})`, m.name]));
+    return `<div class="f"><label for="${fid}">${esc(a.label)}</label><select class="txt" id="${fid}" data-jf="${a.id}">${opts.map(([l, n]) => `<option value="${esc(l)}"${l === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`; }
+  if (a.type === "face" && prof && (prof.faces.length || prof.trees.length || prof.matrices.length)) { const opts = prof.faces.map(f => `${f.name} (${f.mouths}-mouth face)`).concat(prof.trees.map(t => `A face drawn on ${t.name}`), prof.matrices.map(m => `A face drawn on ${m.name}`));
+    return `<div class="f"><label for="${fid}">${esc(a.label)}</label><select class="txt" id="${fid}" data-jf="${a.id}">${opts.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`; }
+  const ph = esc(a.placeholder || "");
+  return `<div class="f"><label for="${fid}">${esc(a.label)}${opt}</label>${a.type === "textarea" ? `<textarea class="txt" id="${fid}" data-jf="${a.id}" placeholder="${ph}">${esc(v || "")}</textarea>` : `<input class="txt" id="${fid}" data-jf="${a.id}" placeholder="${ph}" value="${esc(v || "")}">`}</div>`; }
+let JOB_SHOWS = [];
+async function mountJob(id) {
+  const spec = JOB_BY_ID[id], box = document.querySelector(`[data-jform="${id}"]`); if (!spec || !box) return;
+  JOB_SHOWS = await latestShows(); JF[id] = JF[id] || {};
+  const prof = HOUSE.profile;
+  for (const a of spec.asks) { if (JF[id][a.id] !== undefined) continue;   // the first choice of each list is picked until the user picks another
+    if (a.type === "show" && JOB_SHOWS[0]) JF[id].show = JOB_SHOWS[0].key;
+    if (a.type === "grid-prop" && prof) { const t = prof.trees[0] || prof.matrices[0]; if (t) JF[id][a.id] = `${t.name} (${t.w} × ${t.h})`; }
+    if (a.type === "face" && prof) { const f = prof.faces[0], t = prof.trees[0] || prof.matrices[0]; if (f) JF[id][a.id] = `${f.name} (${f.mouths}-mouth face)`; else if (t) JF[id][a.id] = `A face drawn on ${t.name}`; } }
+  box.innerHTML = `<div class="fields">${spec.asks.map(a => askHTML(id, a, JOB_SHOWS)).join("")}</div><div class="handoff" id="jho-${id}"></div>`;
+  document.getElementById("jho-" + id).innerHTML = handoffHTML(jobCfg(id));
+  if (spec.asks.some(a => a.type === "go-by")) renderGoby("job-" + id);
+  refreshHandoffs(); }
+function jobCtx(id) {
+  const spec = JOB_BY_ID[id], f = JF[id] || {}, r = JOB_SHOWS.find(x => x.key === f.show) || null, nx = nextOf(r ? r.version : "", r ? r.name : "");
+  const asks = {}; for (const a of spec.asks) if (a.type !== "go-by" && f[a.id] !== undefined && f[a.id] !== "") asks[a.id] = a.type === "show" ? (r ? r.name : "") : a.type === "shows" ? (f[a.id] || []).map(k => (JOB_SHOWS.find(x => x.key === k) || {}).name).filter(Boolean) : f[a.id];
+  return { job: id, show: r ? r.name : "my show", version: r ? r.version : "", from: nx.from, to: nx.to, out: nx.out, asks, goby: f.goby || [] }; }
+function jobCfg(id) {
+  const spec = JOB_BY_ID[id];
+  return bundleCfg({ id: "job-" + id, job: id, title: `Send it to ${esc(aName())}`, sub: spec.text, ctx: () => jobCtx(id),
+    files: async () => { const c = jobCtx(id), r = JOB_SHOWS.find(x => x.key === (JF[id] || {}).show) || { files: {} }, F = r.files || {};
+      const others = []; for (const k of (JF[id] || {}).against || []) { const o = JOB_SHOWS.find(x => x.key === k); if (o) others.push((o.files || {}).plan || (o.files || {}).seq); }
+      return Object.assign(c, { seq: F.seq, song: F.song, plan: F.plan, bookmark: F.bookmark, layout: F.layout, others: others.filter(Boolean) }); },
+    blocked: () => { const f = JF[id] || {}; if (spec.asks.some(a => a.type === "show") && !JOB_SHOWS.find(x => x.key === f.show)) return "Pick a show first.";
+      const miss = spec.asks.find(a => !a.optional && a.type !== "show" && a.type !== "shows" && (a.type === "go-by" ? !(f.goby || []).length : !String(f[a.id] || "").trim()));
+      if (miss) return `Fill in "${miss.label}" first.`; if (!gobyReady(f.goby || [])) return "Wait for the video stills, or say what happens in each link."; return ""; },
+    back: "When it's ready, drop the zip here.", foot: "The same chat as the show's last version works best." }); }
+document.getElementById("jobsMain").addEventListener("click", async e => {
+  const s = e.target.closest("[data-jstart]"), c = e.target.closest("[data-jclose]"), pw = e.target.closest("[data-pick-wait]"), po = e.target.closest("[data-pick-open]"), m = e.target.closest("[data-jf-multi]");
+  if (s) { const id = s.dataset.jstart, spec = JOB_BY_ID[id];
+    if (spec.form === "new") { showView("new"); return; }
+    if (spec.form === "player") { const r = (await latestShows())[0]; if (r) { Object.assign(PICKED, { seq: null, layout: null, song: null, photo: null, reply: null }, r.files); openFiles(r.files, true); toast("Leave notes with N as you watch, then press Send."); } else { showView("open"); toast("Open a show, leave notes with N, then press Send."); } return; }
+    JOB_OPEN = id; await renderJobs(); const el = document.getElementById("job-" + id); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+  if (c) { JOB_OPEN = ""; renderJobs(); return; }
+  if (pw) { showView("wait", pw.dataset.pickWait); return; }
+  if (po) { const r = (await latestShows()).find(x => x.key === po.dataset.pickOpen); if (r) { Object.assign(PICKED, { seq: null, layout: null, song: null, photo: null, reply: null }, r.files); openFiles(r.files, true); } return; }
+  if (m) { const id = m.closest("[data-jform]").dataset.jform, arr = new Set((JF[id] || {})[m.dataset.jfMulti] || []); if (arr.has(m.dataset.v)) arr.delete(m.dataset.v); else arr.add(m.dataset.v);
+    JF[id][m.dataset.jfMulti] = [...arr]; m.setAttribute("aria-pressed", String(arr.has(m.dataset.v))); refreshHandoffs(); } });
+const jobInput = e => { const f = e.target.closest("[data-jf]"); if (!f) return; const id = f.closest("[data-jform]").dataset.jform; (JF[id] = JF[id] || {})[f.dataset.jf] = f.value;
+  if (f.dataset.jf === "show" && JOB_BY_ID[id].asks.some(a => a.type === "shows")) mountJob(id); else refreshHandoffs(); };
+document.getElementById("jobsMain").addEventListener("input", jobInput);
+document.getElementById("jobsMain").addEventListener("change", jobInput);
 
 // ------------------------------------------------------------------ stuck in the chat
 const STUCK = [
   { q: "It doesn't seem to know about the add-on", p: "Common in a new chat, or after an update. Paste this. If it still can't find it, attach lightorama-sequencer.zip from your Downloads folder too.",
     m: "Use the lightorama-sequencer skill. If you can't find it, tell me, and I'll attach lightorama-sequencer.zip so you can install it again." },
-  { q: "It gave me text, but no files to download", p: "It sometimes describes the work instead of handing it over.",
-    m: "Please give me the files as downloads: the .loredit, the preview .html and plan.json (and notes-reply.json if I sent notes). I can't use them as text in the chat." },
+  { q: "It gave me text, but no zip to download", p: "It sometimes describes the work instead of handing it over.",
+    m: "Please give me the files as one zip to download: run lor_bundle.py pack on the bundle folder and give me the zip it makes. I can't use them as text in the chat." },
   { q: "It's taking a long time, or it stopped", p: "Big shows take a few minutes. If nothing has happened for ten minutes, nudge it.",
     m: "Please carry on where you left off. First tell me in one line which step you're on." },
   { q: "It changed things I didn't ask for", p: "Ask it to put them back. Your earlier version is safe: it always builds a new file.",
     m: "Please undo the changes I didn't ask for. Only change what my notes say, and keep everything else as it was in the version I sent you." },
-  { q: "It says it can't open my files or run code", p: "The add-on needs an assistant that can run code. Some chats or plans can't.",
-    m: "The lightorama-sequencer skill needs to run Python on my files. Can you do that in this chat? If not, tell me in plain words what I need to turn on, or which plan or app can." },
+  { q: "It says it can't open the zip, or run code", p: "The add-on needs an assistant that can run code. Some chats or plans can't.",
+    m: "The lightorama-sequencer skill needs to run Python on my files and open a zip. Can you do that in this chat? If not, tell me in plain words what I need to turn on, or which plan or app can." },
   { q: "A picture doesn't show on the matrix in S6", p: "The first time pictures are used, S6 may need one example. In S6, place one Picture effect by hand on the matrix, save, then paste this with that sequence attached.",
     m: "Use the lightorama-sequencer skill. Pictures don't show on my matrix in S6. I placed one Picture effect by hand on the matrix and saved; the sequence is attached. Run learn-template on it so pictures work from now on, then fix my show." },
 ];
@@ -2405,41 +2938,42 @@ function renderHelp() { document.getElementById("helpList").innerHTML = STUCK.ma
   <div class="body"><p>${esc(s.p)}</p><div data-ho-slot="stuck${i}"></div></div></details>`).join("");
   STUCK.forEach((s, i) => mountMsg("stuck" + i, { id: "stuck" + i, open: true, noPeek: true, msg: () => s.m })); }
 
-// ------------------------------------------------------------------ waiting on the assistant
+// ------------------------------------------------------------------ waiting on the assistant: the job's steps, from jobs.json
 let WAIT_KEY = "";
-const WAIT_STEPS = {
-  songCheck: () => ({ cls: "you", h: "You check the sections", who: "y", body: `<p>It tells you the tempo and the sections it hears. Play along in the app if you're unsure, then copy one of these into the chat:</p>
-    <div class="replies">${["Looks right. Go ahead and build it.", "Close, but one section starts at a different time: [say which, and when]. Fix that and go ahead.", "I'm not sure. Build it with what you heard, and I'll check it in the Papa Russ app."]
-      .map((r, i) => `<div class="reply-row"><span>${esc(r)}</span><button class="btn sm" data-reply="${i}">${COPY_ICON}Copy</button></div>`).join("")}</div>` }),
-};
 const WAIT_REPLIES = ["Looks right. Go ahead and build it.", "Close, but one section starts at a different time: [say which, and when]. Fix that and go ahead.", "I'm not sure. Build it with what you heard, and I'll check it in the Papa Russ app."];
+const STOP_WAIT = {   // what the user does at each stop, and replies to copy
+  tempo: { h: "You check the sections", p: "It tells you the tempo and the sections it hears. Play along in the app if you're unsure, then copy one of these into the chat:", r: WAIT_REPLIES },
+  idea: { h: "You OK the idea", p: "It tells you its idea for the show, scene by scene, or asks two or three quick questions.", r: ["Yes, that's it. Go ahead.", "Close. Change [what] and show me again."] },
+  "go-by": { h: "You OK what it borrows", p: "It says, one line per show, what it'll take from your shows to go by.", r: ["Yes, take those.", "Leave out [which], and take [what] instead."] },
+  borrow: { h: "You OK what it borrows", p: "It says what it'll take from the shows to go by, and where it goes in your show.", r: ["Yes, take those.", "Leave out [which], and take [what] instead."] },
+  ideas: { h: "You pick the ideas", p: "It suggests two or three changes, with times and props.", r: ["Do all of them.", "Do the first one only.", "Not quite. Try [what] instead."] },
+  what: { h: "You pick what to fix", p: "It lists what it found, worst first.", r: ["Fix all of those.", "Fix [which], and leave the rest."] },
+  look: { h: "You say yes, or what to change", p: "It shows you a preview first.", r: ["Looks great. Put it in.", "Close. Please make it [bigger / slower / brighter] and show me again."] },
+};
+const STEP_WAIT = { build: "A few minutes. It looks at its own preview before handing over.", preview: "It builds the preview and looks at it.", read: "It reads each note and the moment it's about.",
+  fix: "It may ask about a note it isn't sure of. Answer in your own words.", answers: "One short answer per note, for the app to show.", voices: "It separates the voice from the music and finds the words. A few minutes.",
+  study: "It studies the shows to go by: colors, moves, how busy they get.", compare: "It compares the show with itself and your other shows." };
 function renderWait(key) {
   WAIT_KEY = key; const t = turns.get(key), main = document.getElementById("waitMain");
-  document.getElementById("waitDropTitle").textContent = t && t.next ? `Drop ${t.next} here` : "Drop what it gave you here";
-  if (t) { document.getElementById("viewTitle").textContent = t.name; document.getElementById("viewSub").textContent = t.job === "new" || t.job === "reuse" ? "New show" : (t.version || ""); }
+  document.getElementById("waitDropTitle").textContent = t ? `Drop ${t.reply || t.next || "what it gave you"} here` : "Drop what it gave you here";
+  document.getElementById("waitDropHint").textContent = t && t.reply ? "The zip it gives you. It's usually in your Downloads folder." : "The .loredit, plus notes-reply.json if there is one. They're usually in your Downloads folder.";
+  if (t) { document.getElementById("viewTitle").textContent = t.name; document.getElementById("viewSub").textContent = isNewJob(t.job) ? "New show" : (t.version || ""); }
   if (!t) { document.getElementById("viewTitle").textContent = "Waiting"; document.getElementById("viewSub").textContent = "";
     main.innerHTML = `<h2>Nothing is waiting on ${esc(aName())}</h2><p class="lede">When you copy a message for the assistant, the show waits here until you bring the result back.</p>`;
     document.getElementById("waitCopyAgain").hidden = true; document.getElementById("waitForget").hidden = true; document.getElementById("waitOpenSent").hidden = true; return; }
-  const who = esc(t.assistant || aName()), A = `<span class="who-tag a">${who}</span>`;
+  const who = esc(t.assistant || aName()), A = `<span class="who-tag a">${who}</span>`, spec = jobOf(t.job);
+  const replies = r => `<div class="replies">${r.map(x => `<div class="reply-row"><span>${esc(x)}</span><button class="btn sm" data-reply-text="${esc(x)}">${COPY_ICON}Copy</button></div>`).join("")}</div>`;
   const steps = [{ cls: "done", dot: "✓", h: "You sent the message and files", body: `<p>${esc(whenAgo(t.sent))}${t.files && t.files.length ? ` · ${t.files.map(esc).join(", ")}` : ""}</p>` }];
-  if (t.job === "new" || t.job === "reuse") steps.push({ cls: "them", h: `It listens to the song${A}`, body: "<p>About a minute.</p>" }, WAIT_STEPS.songCheck(),
-    { cls: "them", h: `It builds the show and checks it${A}`, body: "<p>A few minutes. It looks at its own preview before handing over.</p>" },
-    { cls: "them", h: `It gives you the files${A}`, body: `<p>Download them; they usually land in your Downloads folder.</p><div class="files">${[[t.file, "the sequence for S6"], ["plan.json", "keep it: fixes go faster with it"], ["… preview.html", "optional: this app plays the .loredit itself"]].map(([n, w]) => `<div class="file">${FILE_ICON}<b>${esc(n)}</b><span>${w}</span></div>`).join("")}</div>` });
-  else if (t.job === "fix") steps.push({ cls: "them", h: `It works through your ${t.notes || ""} note${t.notes === 1 ? "" : "s"}${A}`, body: "<p>It may ask about one it isn't sure of. Answer in your own words.</p>" },
-    { cls: "them", h: `It gives you ${esc(t.next || "the next version")}${A}`, body: `<div class="files">${[[t.file, "the new version"]].concat(t.notes ? [["notes-reply.json", "its answer to each note"]] : []).map(([n, w]) => `<div class="file">${FILE_ICON}<b>${esc(n)}</b><span>${w}</span></div>`).join("")}</div>` });
-  else if (t.job === "picture") steps.push({ cls: "them", h: `It draws the picture${A}`, body: "<p>It shows you a preview image first.</p>" },
-    { cls: "you", h: "You say yes, or what to change", who: "y", body: `<div class="replies">${["Looks great. Put it in.", "Close. Please make it [bigger / slower / brighter] and show me again."].map((r, i) => `<div class="reply-row"><span>${esc(r)}</span><button class="btn sm" data-reply-text="${esc(r)}">${COPY_ICON}Copy</button></div>`).join("")}</div>` },
-    { cls: "them", h: `It gives you ${esc(t.file)}${A}`, body: "<p>Open it here to see the picture in the show.</p>" });
-  else if (t.job === "sing") steps.push({ cls: "them", h: `It listens for the singer${A}`, body: "<p>It separates the voice from the music and finds the words. A few minutes.</p>" },
-    { cls: "them", h: `It shows you the mouths moving${A}`, body: "<p>A preview page with the song: watch the mouths open and close with the words.</p>" },
-    { cls: "you", h: "You say yes, or what to change", who: "y", body: `<div class="replies">${["Looks great. Put it in.", "Close. The mouth should [close more between words / stay open on long notes / skip the backing singers]. Show me again."].map((r, i) => `<div class="reply-row"><span>${esc(r)}</span><button class="btn sm" data-reply-text="${esc(r)}">${COPY_ICON}Copy</button></div>`).join("")}</div>` },
-    { cls: "them", h: `It gives you ${esc(t.file)}${A}`, body: "<p>Open it here to see the face sing in the show.</p>" });
-  else if (t.job === "s6") steps.push({ cls: "them", h: `It explains what S6 is doing${A}`, body: "<p>If it can be fixed, it makes a new version.</p>" },
-    { cls: "them", h: `It gives you ${esc(t.file)}${A}`, body: "<p>Open it here, then play it in S6 again.</p>" });
+  for (const s of spec ? spec.steps : []) {
+    if (s.when === "go-by" && !t.goby) continue;
+    if (s.stop) { const w = STOP_WAIT[s.id] || { h: `You OK it: ${s.label.toLowerCase()}`, p: "", r: ["Yes, go ahead.", "Not quite: [what to change]."] };
+      steps.push({ cls: "you", h: w.h, who: "y", body: `${w.p ? `<p>${esc(w.p)}</p>` : ""}${replies(w.r)}` }); }
+    else steps.push({ cls: "them", h: `${esc(s.id === "fix" && t.notes ? `It fixes your ${t.notes} note${t.notes > 1 ? "s" : ""}` : s.label)}${A}`, body: `<p>${esc(STEP_WAIT[s.id] || "")}</p>` }); }
+  steps.push({ cls: "them", h: `It gives you ${esc(t.reply || t.file || "the new version")}${A}`, body: `<p>${t.reply ? "One zip to download. Drop it here and the app opens it with the right show." : "Download it; it usually lands in your Downloads folder."}</p>` });
   const nowAt = steps.findIndex(s => s.cls === "them"); if (nowAt > 0) steps[nowAt].cls += " now";   // the step that is probably happening now
   const whoCap = t.assistant ? who : esc(aTitle());
-  const headline = t.job === "fix" ? `${whoCap} is fixing your ${t.notes ? t.notes + " " : ""}note${t.notes === 1 ? "" : "s"}` : t.job === "picture" ? `${whoCap} is drawing your picture` : t.job === "sing" ? `${whoCap} is making your character sing`
-    : t.job === "s6" ? `${whoCap} is looking at what S6 did` : `${whoCap} is building ${esc(t.name)}`;
+  const headline = !spec ? `${whoCap} is working on ${esc(t.name)}` : isNewJob(t.job) ? `${whoCap} is building ${esc(t.name)}` : spec.id === "fix-notes" ? `${whoCap} is fixing your ${t.notes ? t.notes + " " : ""}note${t.notes === 1 ? "" : "s"}`
+    : spec.id === "picture" ? `${whoCap} is drawing your picture` : spec.id === "sing" ? `${whoCap} is making your character sing` : spec.id === "s6-different" ? `${whoCap} is looking at what S6 did` : `${whoCap} is on it: ${esc(spec.title.replace(/…$/, "").toLowerCase())}`;
   main.innerHTML = `<span class="turn theirs">${whoCap}'s turn</span><h2>${headline}</h2>
     <p class="lede">Here's what happens in the chat. You can close the app: the show waits under Your shows until you bring the new version back.</p>
     <ol class="tl">${steps.map((s, i) => `<li class="${s.cls}"><span class="dot">${s.dot || i + 1}</span><b class="h">${s.h}${s.who === "y" ? '<span class="who-tag y">You</span>' : ""}</b><div class="body">${s.body}</div></li>`).join("")}</ol>`;
@@ -2494,11 +3028,36 @@ async function reviewAnswer(id, ok) {
   if (!ok) { seek(Number(n.t) || 0); openNote(); noteText.value = `Still not right: ${n.text} `; noteText.focus(); noteText.setSelectionRange(noteText.value.length, noteText.value.length); }
 }
 
+// ------------------------------------------------------------------ backup: your house, shows, shows you like and notes in one file
+async function saveBackup() {
+  const E = [], all = await recentsDB.all().catch(() => []), meta = { backup: 1, app: APP_VERSION, made: new Date().toISOString(), records: [], local: {} };
+  for (const r of all) { const rec = Object.assign({}, r, { files: {} }), dir = "files/" + fileSafe(r.key).replace(/\|/g, "_") + "/";
+    for (const [k, f] of Object.entries(r.files || {})) if (f && f.name) { rec.files[k] = dir + k + "/" + f.name; E.push({ name: rec.files[k], data: f }); }
+    if (r.house) { rec.house = Object.assign({}, r.house); for (const k of ["layout", "photo"]) if (r.house[k]) { rec.house[k] = dir + k + "/" + r.house[k].name; E.push({ name: rec.house[k], data: r.house[k] }); } }
+    if (r.item) { rec.item = Object.assign({}, r.item); if (r.item.file) { rec.item.file = dir + "file/" + r.item.file.name; E.push({ name: rec.item.file, data: r.item.file }); }
+      if (r.item.layoutFile) { rec.item.layoutFile = dir + "layout/" + r.item.layoutFile.name; E.push({ name: rec.item.layoutFile, data: r.item.layoutFile }); }
+      if (r.item.stills) { rec.item.stills = r.item.stills.map((s, k) => { const n = `${dir}stills/${String(k + 1).padStart(3, "0")}.jpg`; E.push({ name: n, data: s.blob }); return { t: s.t, blob: n }; }); } }
+    meta.records.push(rec); }
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(lor-notes:|pr-)/.test(k)) meta.local[k] = localStorage.getItem(k); }
+  E.unshift({ name: "backup.json", data: JSON.stringify(meta, null, 1) });
+  const blob = await zipBlob(E), name = `Papa Russ backup ${new Date().toISOString().slice(0, 10)}.zip`; download(blob, name); toast(`Saved ${name} (${sizeMB(blob.size)}).`); }
+async function restoreBackup(entries) {
+  const get = n => (entries.find(e => e.name === n) || {}).file || null, meta = JSON.parse(await get("backup.json").text());
+  if (!confirm(`Load this backup from ${String(meta.made || "").slice(0, 10)}? It adds its house, shows and notes to this browser, replacing ones with the same name.`)) return;
+  const asFile = p => { const f = p && get(p); return f || null; };
+  for (const rec of meta.records || []) { const r = Object.assign({}, rec, { files: {} });
+    for (const [k, p] of Object.entries(rec.files || {})) { const f = asFile(p); if (f) r.files[k] = f; }
+    if (rec.house) { r.house = Object.assign({}, rec.house, { layout: asFile(rec.house.layout), photo: asFile(rec.house.photo) }); }
+    if (rec.item) { r.item = Object.assign({}, rec.item, { file: asFile(rec.item.file), layoutFile: asFile(rec.item.layoutFile) });
+      if (rec.item.stills) r.item.stills = rec.item.stills.map(s => ({ t: s.t, blob: asFile(s.blob) })).filter(s => s.blob); }
+    await recentsDB.put(r); }
+  for (const [k, v] of Object.entries(meta.local || {})) { try { localStorage.setItem(k, v); } catch (e) { /* full */ } }
+  ASSIST = kv.get("pr-assistant", ASSIST); await loadHouse(); applyAssistant(); toast("Backup loaded."); }
+
 function renderViewCards() {
   document.querySelectorAll(".handoff .av").forEach(a => { if (!a.innerHTML.trim() || a.textContent === "__BUBBLE__") a.innerHTML = BUBBLE; });
   document.getElementById("newCard").innerHTML = handoffHTML(newCfg());
-  for (const k of ["reuse", "picture", "sing", "s6", "update"]) mountMsg(k, JOBS[k], false);
-  renderHelp(); refreshHandoffs();
+  renderHelp(); if (VIEW === "jobs") renderJobs(); refreshHandoffs();
 }
 
 // ------------------------------------------------------------------ the demo show: a little house, drawn here (no files needed)
@@ -2543,7 +3102,11 @@ Object.defineProperty(window, "SHOW", { get: () => SHOW });
 if (SHOW) setupShow(SHOW, EMBED_BG.startsWith("__") ? "" : EMBED_BG);
 else if (!document.body.classList.contains("snap")) { document.getElementById("showTitle").textContent = "Papa Russ Light Co."; goHome(); showView("home"); renderSlots(); }
 for (let i = 0; i < 1; i++) addMoment();
-renderNew(); applyAssistant();
+renderNew(); applyAssistant(); loadHouse();
+if (!SHOW && !document.body.classList.contains("snap") && APP_VERSION) {
+  if (!usedBefore() && kv.get("pr-seen-version", null) == null) kv.set("pr-seen-version", APP_VERSION);   // a brand-new user: no list of old updates
+  else if (missedVersions().length) setTimeout(() => { if (document.body.classList.contains("home") && VIEW === "home" && [...document.querySelectorAll(".dlg-back")].every(d => d.hidden)) openNews(false); }, 700);
+}
 </script>
 </body>
 </html>

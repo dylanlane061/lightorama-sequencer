@@ -8,6 +8,8 @@ the output on the show.
 
     python make_test_fixture.py out.loredit
     python make_test_fixture.py out.loredit --faces          # plus a 4-mouth singing face (7 props)
+    python make_test_fixture.py out.loredit --house          # plus a 16x50 mega tree, 2 arches and a roofline
+    python make_test_fixture.py --xlights out.xsq            # a synthetic xLights sequence + xlights_rgbeffects.xml
     python make_test_fixture.py --vocal-song sung.wav        # a synthetic sung song (+ .lyrics.txt, .truth.json)
 """
 import json
@@ -100,6 +102,132 @@ def with_faces(xml: str) -> str:
     return xml.replace("  </SequenceProps>", "".join(seq) + "  </SequenceProps>")
 
 
+HOUSE_PARTS = [  # name, StringType, shape xml, Parm1/Parm2/Parm3
+    ("Mega Tree", "RGB", '<shape ShapeName="Tree 360" OffsetX="0.6" OffsetY="0.1" ScaleX="0.2" ScaleY="0.5" Radians="0" />', (16, 50, 0)),
+    ("Arch 1", "", '<shape ShapeName="Arch" OffsetX="-0.6" OffsetY="-0.7" ScaleX="0.1" ScaleY="0.1" Radians="0" />', (1, 20, 0)),
+    ("Arch 2", "", '<shape ShapeName="Arch" OffsetX="-0.3" OffsetY="-0.7" ScaleX="0.1" ScaleY="0.1" Radians="0" />', (1, 20, 0)),
+    ("Roofline", "RGB", '<shape ShapeName="Lines-Connected"><point x="-0.9" y="0.6" /><point x="0" y="0.9" /><point x="0.9" y="0.6" /></shape>', (1, 100, 0)),
+]
+
+
+def with_house(xml: str) -> str:
+    props, seq = [], []
+    for k, (name, st, shape, (p1, p2, p3)) in enumerate(HOUSE_PARTS):
+        pid = f"00000000-0000-4000-8000-0000000004{k:02d}"
+        rid = f"00000000-0000-4000-8000-0000000005{k:02d}"
+        pixel = st == "RGB"
+        grid = f"Regular,{10 + k},1,{min(p1 * p2 * 3, 510)},0," if pixel else f"Regular,3,{k + 1},{k + 1},0,Red"
+        kind = f'DeviceType="DMX" StringType="RGB"' if pixel else 'DeviceType="LOR" TraditionalType="Single Color"'
+        rows = (f'      <MotionRowDefaults>\n        <MotionRowDefault id="{rid}" name="Effects 01" />\n      </MotionRowDefaults>\n'
+                if pixel else "")
+        props.append(f'    <PropClass id="{pid}" Name="{name}" {kind} ChannelGrid="{grid}" BulbShape="Circle" '
+                     f'Parm1="{p1}" Parm2="{p2}" Parm3="{p3}" MaxChannels="{p1 * p2 * 3 if pixel else 1}" MasterPropId="">\n'
+                     f'      {shape}\n{rows}    </PropClass>\n')
+        seq.append(f'    <SeqProp id="{pid}" name="{name}" EnablePixelChannels="0" OverlayMotionRows="{int(pixel)}">\n'
+                   + (f'      <track id="{rid}" name="Effects 01" />\n' if pixel else '      <channel row="0" col="0" color="0" />\n')
+                   + '    </SeqProp>\n')
+    xml = xml.replace("  </PreviewClass>", "".join(props) + "  </PreviewClass>")
+    return xml.replace("  </SequenceProps>", "".join(seq) + "  </SequenceProps>")
+
+
+XSQ = """<?xml version="1.0" encoding="UTF-8"?>
+<xsequence BaseChannel="0" ChanCtrlBasic="0" ChanCtrlColor="0" FixedPointTiming="1" ModelBlending="true">
+  <head>
+    <version>2024.20</version>
+    <author>Test</author>
+    <song>Wizards Test</song>
+    <artist>Synthetic</artist>
+    <sequenceTiming>25 ms</sequenceTiming>
+    <sequenceType>Media</sequenceType>
+    <mediaFile>C:\\Shows\\Wizards Test.mp3</mediaFile>
+    <sequenceDuration>20.000</sequenceDuration>
+  </head>
+  <nextid>9</nextid>
+  <Jukebox/>
+  <ColorPalettes>
+    <ColorPalette>C_BUTTON_Palette1=#FF0000,C_BUTTON_Palette2=#FFFFFF,C_BUTTON_Palette3=#00FF00,C_BUTTON_Palette4=#0000FF,C_BUTTON_Palette5=#FFFF00,C_BUTTON_Palette6=#000000,C_BUTTON_Palette7=#00FFFF,C_BUTTON_Palette8=#FF00FF,C_CHECKBOX_Palette1=1,C_CHECKBOX_Palette2=1</ColorPalette>
+    <ColorPalette>C_BUTTON_Palette1=Active=TRUE|Id=ID_BUTTON_Palette1|Values=x=0.000^c=#0000FF;x=1.000^c=#FFFFFF|,C_BUTTON_Palette2=#FFFFFF,C_BUTTON_Palette3=#00FF00,C_BUTTON_Palette4=#0000FF,C_BUTTON_Palette5=#FFFF00,C_BUTTON_Palette6=#000000,C_BUTTON_Palette7=#00FFFF,C_BUTTON_Palette8=#FF00FF,C_CHECKBOX_Palette1=1</ColorPalette>
+    <ColorPalette>C_BUTTON_Palette1=#FFFFFF,C_BUTTON_Palette2=#FF0000,C_CHECKBOX_Palette1=1,C_SLIDER_Brightness=100</ColorPalette>
+  </ColorPalettes>
+  <EffectDB>
+    <Effect>E_CHOICE_Bars_Direction=Left,E_SLIDER_Bars_BarCount=3,E_TEXTCTRL_Bars_Cycles=2.0</Effect>
+    <Effect>E_CHOICE_Spirals_Direction=Right,E_SLIDER_Spirals_Count=4,E_TEXTCTRL_Spirals_Movement=2.5</Effect>
+    <Effect>E_CHECKBOX_On_Shimmer=0,E_TEXTCTRL_Eff_On_End=100,E_TEXTCTRL_Eff_On_Start=100</Effect>
+    <Effect>E_CHECKBOX_On_Shimmer=1,E_TEXTCTRL_Eff_On_End=100,E_TEXTCTRL_Eff_On_Start=100</Effect>
+  </EffectDB>
+  <DisplayElements>
+    <Element collapsed="0" type="timing" name="Beats" visible="1" active="1"/>
+    <Element collapsed="0" type="model" name="Mega Tree" visible="1"/>
+    <Element collapsed="0" type="model" name="All Arches" visible="1"/>
+    <Element collapsed="0" type="model" name="Roof Line" visible="1"/>
+    <Element collapsed="0" type="model" name="Big Matrix" visible="1"/>
+  </DisplayElements>
+  <ElementEffects>
+    <Element type="timing" name="Beats">
+      <EffectLayer>
+__BEATS__
+      </EffectLayer>
+    </Element>
+    <Element type="model" name="Mega Tree">
+      <EffectLayer>
+        <Effect ref="1" name="Spirals" id="1" startTime="0" endTime="8000" palette="0"/>
+__HITS__
+        <Effect ref="2" name="On" id="3" startTime="15000" endTime="16000" palette="2"/>
+      </EffectLayer>
+      <EffectLayer>
+        <Effect ref="3" name="On" id="4" startTime="12000" endTime="14000" palette="2"/>
+      </EffectLayer>
+    </Element>
+    <Element type="model" name="All Arches">
+      <EffectLayer>
+        <Effect ref="0" name="Bars" id="5" startTime="2000" endTime="10000" palette="0"/>
+        <Effect ref="2" name="On" id="6" startTime="15000" endTime="16000" palette="2"/>
+      </EffectLayer>
+    </Element>
+    <Element type="model" name="Roof Line">
+      <EffectLayer>
+        <Effect ref="0" name="Bars" id="7" startTime="8000" endTime="14000" palette="1"/>
+        <Effect ref="2" name="On" id="8" startTime="15000" endTime="16000" palette="2"/>
+      </EffectLayer>
+    </Element>
+    <Element type="model" name="Big Matrix">
+      <EffectLayer>
+        <Effect ref="2" name="On" startTime="15000" endTime="16000" palette="2"/>
+      </EffectLayer>
+    </Element>
+  </ElementEffects>
+</xsequence>
+"""
+
+RGBEFFECTS = """<?xml version="1.0" encoding="UTF-8"?>
+<xrgb>
+  <models>
+    <model DisplayAs="Tree 360" StringType="RGB Nodes" parm1="16" parm2="50" parm3="1" name="Mega Tree" StartChannel="1"/>
+    <model DisplayAs="Arches" StringType="RGB Nodes" parm1="6" parm2="25" parm3="1" name="Arch 1" StartChannel="2401"/>
+    <model DisplayAs="Arches" StringType="RGB Nodes" parm1="6" parm2="25" parm3="1" name="Arch 2" StartChannel="2851"/>
+    <model DisplayAs="Poly Line" StringType="RGB Nodes" parm1="1" parm2="200" parm3="1" name="Roof Line" StartChannel="3301"/>
+    <model DisplayAs="Horiz Matrix" StringType="RGB Nodes" parm1="20" parm2="40" parm3="1" name="Big Matrix" StartChannel="3901"/>
+    <model DisplayAs="Custom" StringType="RGB Nodes" parm1="10" parm2="10" name="Singing Pumpkin" StartChannel="6301">
+      <faceInfo CustomColors="0" Name="Default" Type="NodeRange" Mouth-AI="1-5" Mouth-E="6-9" Mouth-O="10-12" Mouth-rest="13-15"/>
+    </model>
+  </models>
+  <modelGroups>
+    <modelGroup name="All Arches" models="Arch 1,Arch 2" layout="minimalGrid"/>
+  </modelGroups>
+</xrgb>
+"""
+
+
+def xlights(out: Path) -> None:
+    """A SYNTHETIC xLights sequence and layout, shaped like the real files in Tesla's public light-show
+    examples (same elements and attributes), with the effects a house show uses."""
+    beats = "\n".join(f'        <Effect label="" startTime="{t}" endTime="{t + 500}"></Effect>' for t in range(0, 20000, 500))
+    hits = "\n".join(f'        <Effect ref="3" name="On" id="2" startTime="{t}" endTime="{t + 200}" palette="1"/>'
+                     for t in range(8000, 12000, 500))
+    out.write_text(XSQ.replace("__BEATS__", beats).replace("__HITS__", hits), encoding="utf-8")
+    (out.parent / "xlights_rgbeffects.xml").write_text(RGBEFFECTS, encoding="utf-8")
+
+
 # a sung song: (syllable, vowel mouth, seconds held); None = a breath between lines
 SONG = [[("Jin", "AI", .28), ("gle", "AI", .26), ("bells", "E", .55), ("jin", "AI", .28), ("gle", "AI", .26), ("bells", "E", .62)],
         [("jin", "AI", .26), ("gle", "AI", .24), ("all", "O", .3), ("the", "AI", .2), ("way", "E", .9)],
@@ -183,6 +311,11 @@ def vocal_song(path: Path, sr=22050, repeats=1, centre_lead=False, vocal_gain=1.
 
 
 if __name__ == "__main__":
+    if "--xlights" in sys.argv:
+        out = Path(sys.argv[sys.argv.index("--xlights") + 1])
+        xlights(out)
+        print(f"wrote {out} and {out.parent / 'xlights_rgbeffects.xml'}")
+        sys.exit(0)
     if "--vocal-song" in sys.argv:
         out = Path(sys.argv[sys.argv.index("--vocal-song") + 1])
         vocal_song(out)
@@ -191,5 +324,6 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     out = Path(args[0] if args else "synthetic_test.loredit")
     xml = with_faces(XML) if "--faces" in sys.argv else XML
+    xml = with_house(xml) if "--house" in sys.argv else xml
     out.write_bytes(xml.replace("\n", "\r\n").encode("utf-8"))
     print(f"wrote {out}")

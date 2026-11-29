@@ -13,15 +13,19 @@ For a new working session, human or agent. Read this after `SKILL.md`.
 
 | What | Where |
 | --- | --- |
-| Skill manual | `SKILL.md` (agents), `ONBOARDING.md` (installing), `README.md` (people) |
+| Skill manual | `SKILL.md` (agents: rules, setup, how work arrives, the job list), `jobs/*.md` (one guide per job), `ONBOARDING.md` (installing), `README.md` (people) |
+| Jobs | `jobs.json`: every job's guide, group, which houses it fits, what goes in its zip, its form fields and steps (`stop` = the assistant asks first). `build_app.py` puts it into the app and fails if a job has no guide or no app message (`JOB_MSG` in the viewer template). Add a job in all three places |
+| Bundles | `scripts/lor_bundle.py` (open, start, step, pack) and the app's `buildBundle()` / `readReturnZip()`: the zip out (`job.json`, `house/`, `show/` with the `show.json` bookmark, `go-by/`, `others/`) and the zip back (`show/`). Change both together |
+| House profile | `lor_layout.py profile` and the app's `houseProfile()` (families, trees and matrices with sizes, faces). `PROP_FAMILIES` is shared with `lor_plan.py`. `check_app_reader.py` compares the two |
+| Shows to go by | `scripts/lor_goby.py` (study S6 / xLights / video stills, map, lift), `jobs/go-by.md`; the app's go-by editor pulls video stills in the browser. xLights format checked against Tesla's public light-show examples; `make_test_fixture.py --xlights` makes a house-style test file |
 | Scripts | `scripts/` (`lor_plan.py` compiles show plans; `lor_show.py` builds the viewer) |
 | Viewer | `assets/viewer_template.html` (review notes: N key; db when published as a Claude artifact). Holiday theme: light and clean, pine sidebar, Christmas colors; the show stage stays dark. `?snap=1` must stay a bare stage (snapshots use it) |
 | Website | `docs/index.html`, served by GitHub Pages from `main` `/docs` |
 | Standalone app | the viewer template with no show embedded. `python scripts/build_app.py` copies it to `docs/app/index.html` (selftest fails if you forget). Its JS show reader mirrors `lor_layout.py` + `lor_show.py`'s Builder: change both, then run `check_app_reader.py` |
 | Singing faces | `scripts/lor_lipsync.py` (voice → mouth tracks → face props or a pixel character; `separate` wraps the optional Demucs / karaoke / Whisper tools), `assets/lipsync_preview_template.html` (the `preview` page), `references/singing_faces.md`. Measure changes with `scripts/check_lipsync.py` (synthetic sung songs with known syllable times) and keep the doc's table in sync |
-| Assistant hand-offs | the app never calls an AI: it shows a hand-off card (message to paste, files, what happens, the way back). The messages are in the viewer template's "assistant hand-offs" section; `SKILL.md` Workflow 5 says how the skill answers each one, including `notes-reply.json`. Change both together |
+| Assistant hand-offs | the app never calls an AI: it shows a hand-off card (save the zip, copy the message, paste and attach, the way back). The messages are `JOB_MSG` in the viewer template; the job guides say how the skill answers each one, including `notes-reply.json`. Messages from app versions before 1.5 (no zip) are mapped to jobs in `SKILL.md` |
 | Releases | `.github/workflows/release.yml` + `release-notes/<tag>.md` + `release-notes/index.json` (built into the app and site by `build_app.py`) |
-| App settings | the Settings view in the viewer template: assistant and setup state, add-on version (`pr-assistant.addon` in localStorage), What's new from the built-in changelog |
+| App settings | the Settings view: your house (layout, photo, profile), what you like, your shows and Shows you like (IndexedDB "papa-russ", keys `house|main` and `goby|…` beside the show versions), backup save/load (one zip), the assistant and add-on version. What's new is the version button in the sidebar: a modal that opens by itself the first time the app opens after an update (`pr-seen-version`). The assistant chip sits in the header only while setup isn't done |
 
 ## Releasing
 
@@ -29,8 +33,8 @@ For a new working session, human or agent. Read this after `SKILL.md`.
    and add the version to the top of `release-notes/index.json` with its date and a short
    headline. Run `python scripts/build_app.py`: it writes the release history into
    `assets/changelog.json` (shipped with the skill), `docs/changelog.json` (the website's
-   "Fresh from the workshop" section) and the app (Settings → What's new, and the "new
-   add-on version" reminder, which compares the version the user set up with the newest).
+   "Fresh from the workshop" section) and the app (the version button's What's new, and the
+   "new add-on version" reminder, which compares the version the user set up with the newest).
 2. Push a tag `vX.Y.Z`, or run the Release workflow by hand with that tag.
    - Claude sessions can't push tags or edit releases. Run the workflow through the API:
      `gh api -X POST repos/dylanlane061/lightorama-sequencer/actions/workflows/release.yml/dispatches -f ref=main -f 'inputs[tag]=vX.Y.Z'`
