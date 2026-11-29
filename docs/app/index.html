@@ -850,7 +850,7 @@
   .loader.out { opacity: 0; transition: opacity .25s ease-in; }
   /* Profile, take two: For every show leads; house and assistant share a row; what you like spans it */
   .pgroup.lead .group-head { display: flex; flex-direction: column; gap: 4px; }
-  .pgroup.lead h2.group { font-size: 26px; }
+  .pgroup.lead h2.group { font-size: 21px; }
   .prow-top { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 18px; align-items: stretch; }
   .pgroup:not(.lead) h2.group { font-size: 18px; color: var(--ink-muted); }
   .pgroup:not(.lead) .set-card { background: transparent; }
@@ -859,6 +859,25 @@
   #setLikesBody textarea.txt { min-height: 96px; }
   @media (max-width: 1000px) { .prow-top, #setLikesBody { grid-template-columns: minmax(0, 1fr); } }
   body.home.has-show .viewname .sub { display: none; }
+  /* pages opened from the show: the top bar stays the show's; the page has its own title and a close button */
+  #backToShow { display: none !important; }
+  body.home.has-show .showname { display: flex; } body.home.has-show .viewname { display: none; }
+  body.home:not(.has-show) .viewname { display: none; }
+  .pagehead { max-width: 1720px; margin: 0 auto 26px; display: flex; align-items: flex-start; gap: 16px; }
+  .pagehead > div { flex: 1; } .pagehead h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; } .pagehead p { margin: 4px 0 0; color: var(--ink-faint); }
+  .pageclose { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink-muted); cursor: pointer; }
+  .pageclose:hover { color: var(--ink); background: var(--surface-sunken); } .pageclose svg { width: 16px; height: 16px; }
+  body[data-view="home"] .pagehead, body[data-view="wait"] .pagehead { display: none; }
+  body:not([data-view="settings"]) .pagehead { max-width: 1140px; }
+  .pgroup.lead .group-head { margin-top: 0; }
+  /* the page you're on is marked in the top bar */
+  .appbar [data-nav][aria-current="page"] { background: var(--surface-sunken); border-color: var(--line-strong); color: var(--ink); box-shadow: inset 0 -2px 0 var(--gold); }
+  /* a bigger mark, set apart from the show */
+  .brand svg, body:not(.home) .brand svg { width: 28px; height: 34px; }
+  .brand b { font-size: 16.5px; } .brand i { font-size: 12.5px; }
+  .side, body:not(.home) .side { padding-left: 18px; }
+  .side::after { content: ""; width: 1px; height: 28px; background: var(--line-strong); margin-left: 8px; }
+  .pgroup.lead .group-head h2, .pgroup.lead .group-head p { margin: 0; }
 </style>
 </head>
 <body class="booting">
@@ -881,7 +900,6 @@
   <svg class="drift" viewBox="0 0 224 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 C 30 20, 56 28, 82 31 S 132 14, 162 24 S 208 28, 224 20 V72 H0z" fill="#ffffff"/><path d="M0 50 C 40 38, 72 48, 112 44 S 182 38, 224 46 V72 H0z" fill="#e8f0f4"/></svg>
 </nav>
 <header class="appbar">
-  <button class="btn ghost" id="backToShow"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="backToShowLbl">Back to the show</span></button>
   <div class="viewname"><h1 id="viewTitle">Your shows</h1><span class="sub" id="viewSub"></span></div>
   <div class="showname" id="showname"><button class="picker" id="showPick" aria-haspopup="menu" aria-expanded="false" aria-controls="pickMenu"><span id="showTitle">Papa Russ Light Co.</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="menu" id="pickMenu" role="menu" hidden></div><span class="sub" id="previewName"></span><button class="status" id="showTurn" hidden aria-haspopup="menu" aria-expanded="false"></button>
     <div class="menu wmenu" id="waitMenu" role="menu" hidden>
@@ -898,7 +916,9 @@
   <button class="btn ghost" data-go="settings" data-nav="settings"><svg class="i" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-5 6.2-5s5.4 1.8 6.2 5"/></svg><span class="lbl">Profile</span><span class="badge" id="setBadge" hidden>New</span></button>
   <span id="navBadge" hidden></span><button id="barOpen" hidden></button><button id="openShowBtn" hidden></button>
 </header>
-<section id="start" aria-labelledby="viewTitle" hidden>
+<section id="start" aria-labelledby="pageTitle" hidden>
+  <div class="pagehead"><div><h1 id="pageTitle"></h1><p id="pageSub"></p></div>
+    <button class="pageclose" id="pageClose" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
   <!-- home: your shows, and ways to start -->
   <div class="view" data-view="home">
     <div class="welcome">
@@ -2975,6 +2995,7 @@ function showView(name, focus) {
   if (!document.querySelector(`.view[data-view="${name}"]`)) name = "home";
   VIEW = name; document.body.dataset.view = name; markNav(name === "wait" ? "home" : name);
   const [title, sub] = VIEW_TITLES[name]; document.getElementById("viewTitle").textContent = title;
+  document.getElementById("pageTitle").textContent = title; document.getElementById("pageSub").textContent = typeof sub === "function" ? sub() : sub;
   document.getElementById("viewSub").textContent = typeof sub === "function" ? sub() : sub;
   document.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== name; });
   if (name === "home") { renderRecents(); renderHomeStarts(); if (typeof renderWelcomeShows === "function") renderWelcomeShows(); }
@@ -3438,9 +3459,12 @@ document.getElementById("wshowList").addEventListener("click", e => { const b = 
 
 // back to the show you were watching, from Profile, New show or anywhere else
 function backToShow() { if (!SHOW) return; document.body.classList.remove("home"); startEl.hidden = true; markNav(""); setTimeout(() => { if (typeof refreshView === "function") refreshView(); frame(); }, 0); }
-document.getElementById("backToShow").onclick = backToShow;
 function markHasShow() { const real = !!SHOW; document.body.classList.toggle("has-show", real);
-  if (real) document.getElementById("backToShowLbl").textContent = `Back to ${SHOW.meta.name}`; }
+  const c = document.getElementById("pageClose"); if (c) { c.hidden = !real; if (real) c.title = c.ariaLabel = `Close and go back to ${SHOW.meta.name}`; } }
+
+document.getElementById("pageClose").onclick = backToShow;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("home") && document.body.classList.contains("has-show")
+  && !document.querySelector(".dlg-back:not([hidden]), .drawer-back:not([hidden]), .menu:not([hidden])") && !e.target.closest("input, textarea, select")) backToShow(); });
 // ------------------------------------------------------------------ stage view: Fit shows the lights whole, Fill crops to them; zoom on top
 const VIEWPREF = (() => { try { return JSON.parse(localStorage.getItem("pr-stage-view")) || {}; } catch (e) { return {}; } })();
 let FIT = VIEWPREF.fit === "fill" ? "fill" : "fit", ZOOM = Math.min(3, Math.max(1, +VIEWPREF.zoom || 1)), LBOX = null;
