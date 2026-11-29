@@ -2737,7 +2737,7 @@ function gobyItemHTML(g, i) {
     ${g.kind === "video" ? `<div class="stills" data-gb-stills="${i}"></div>` : ""}
     ${g.kind === "file" && /\.xsq$/i.test(g.file ? g.file.name : "") && !g.layoutFile ? `<p class="muted small">From xLights? Add their <b>xlights_rgbeffects.xml</b> too if you have it: <label class="linkbtn" for="gobyLayoutPick" data-gb-layout="${i}">add it</label>. Without it, kinds of props are guessed from names.</p>` : ""}
     <label class="f"><span>${ask}</span><textarea class="txt" data-gb-f="notes" placeholder="${g.kind === "link" ? "1:20 the tree spirals up from the bottom, red then white" : "The tree hits on every drum, and how dark it goes before the big part"}">${esc(g.notes || "")}</textarea></label>
-    ${g.kind !== "show" ? `<label class="keep"><input type="checkbox" data-gb-f="keep"${g.keep !== false ? " checked" : ""}> Keep it in Settings under Shows you like, to pick again for another show</label>` : ""}</div>`; }
+    ${g.kind !== "show" ? `<label class="keep"><input type="checkbox" data-gb-f="keep"${g.keep !== false ? " checked" : ""}> Keep it in your Profile under Shows you like, to pick again for another show</label>` : ""}</div>`; }
 let GOBY_TARGET = "";
 document.addEventListener("click", async e => {
   const box = e.target.closest("[data-goby]"); if (!box) return; const name = box.dataset.goby, ctx = GOBY_CTX[name]; if (!ctx) return;
@@ -2890,7 +2890,7 @@ document.addEventListener("click", async e => { const b = e.target.closest("[dat
 // ------------------------------------------------------------------ home views
 let VIEW = "home";
 const VIEW_TITLES = { home: ["Welcome", ""], open: ["Open a show", ""], new: ["Make a new show", () => `${aTitle()} builds it from what you say here`],
-  wait: ["Waiting on your assistant", ""], jobs: ["More jobs", () => HOUSE.layout ? `Picked for your house, ${HOUSE.layout.name}` : `Other things ${aName()} can do for your shows`], help: ["Stuck in the chat?", ""],
+  wait: ["Waiting on your assistant", ""], jobs: ["Ask for something else", () => HOUSE.layout ? `Picked for your house, ${HOUSE.layout.name}` : `Other things ${aName()} can do for your shows`], help: ["Stuck in the chat?", ""],
   settings: ["Profile", "Things for every show, and your shows"] };
 function markNav(name) { document.querySelectorAll("[data-nav]").forEach(b => { if (b.dataset.nav === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }); }
 function showView(name, focus) {
@@ -2953,7 +2953,7 @@ async function addNewFiles(list) {
     if (n.endsWith(".lorprev") || (n.endsWith(".loredit") && (newPickFor === "layout" || !effLayout()))) {
       NEW.err = "";
       try { const text = await f.text(); Object.assign(NEW, summarizeLayout(text));
-        if (!HOUSE.layout) { await setHouseLayout(f); toast("Saved as your house layout. Change it any time in Settings."); } else NEW.layout = f; }
+        if (!HOUSE.layout) { await setHouseLayout(f); toast("Saved as your house layout. Change it any time in your Profile."); } else NEW.layout = f; }
       catch (err) { NEW.err = err.message; NEW.families = []; NEW.props = 0; }
     } else if (/\.(mp3|wav|m4a|ogg|aac|flac)$/.test(n) || (f.type || "").startsWith("audio/")) {
       NEW.song = f; NEW.dur = 0;
@@ -3040,7 +3040,7 @@ async function renderJobs() {
   el.innerHTML = `${prof ? "" : `<div class="assist-note"><span>Add your layout in <button class="linkbtn" data-go="settings">Settings</button> once, and this page shows only the jobs your house can use.</span></div>`}${pick}${groups}
     <p class="muted small legend-line"><span class="step stop">Gold steps</span> are where ${esc(aName())} stops and asks you first. Everything else runs on its own in the same chat.</p>
     ${away.length ? `<details class="away"><summary>Not for your house (${away.length})</summary>${away.map(j => `<div class="away-row"><b>${esc(j.title)}</b><span>${esc(AWAY_WHY[j.id] || "Your layout doesn't have what it needs.")}</span></div>`).join("")}
-      <span class="muted small">Added a prop in S6? Replace your layout in Settings and these come back.</span></details>` : ""}`;
+      <span class="muted small">Added a prop in S6? Replace your layout in your Profile and these come back.</span></details>` : ""}`;
   if (JOB_OPEN && JOB_BY_ID[JOB_OPEN] && JOB_BY_ID[JOB_OPEN].asks) { mountJob(JOB_OPEN); }
 }
 function jobCardHTML(j, prof, shows) {
