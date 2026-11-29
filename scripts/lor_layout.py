@@ -23,6 +23,7 @@ judge a show, but not a pixel-exact copy of S6's preview.
 
     python lor_layout.py inspect file.lorprev|file.loredit
     python lor_layout.py draw file.lorprev out.png      # lights drawn over the photo
+    python lor_layout.py profile file.lorprev [out.json] # what the house has (the app computes the same)
 """
 from __future__ import annotations
 
@@ -30,6 +31,7 @@ import base64
 import io
 import json
 import math
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -43,6 +45,26 @@ COLOR_NAMES = {
     "gold": (255, 180, 0), "aqua": (0, 255, 255), "cyan": (0, 255, 255), "magenta": (255, 0, 255),
 }
 MAX_DRAWN_NODES = 600
+FACE_WORDS = ("face", "mouth", "eyes", "singing")
+# (alias, name keywords): first match wins. Plan drafts and `lor_plan.py targets` use these aliases,
+# and the house profile counts props by them. The app's JS profile has the same list: keep both in step.
+PROP_FAMILIES = [
+    ("faces", FACE_WORDS),
+    ("mega_trees", ("tree 16x", "tree 32x", "mega", "rgb tree")),
+    ("matrix", ("matrix",)),
+    ("windows", ("window", "frame")),
+    ("rooflines", ("roof", "eave", "gutter", "outline", "vertical")),
+    ("arches", ("arch",)),
+    ("canes", ("cane",)),
+    ("stars", ("star",)),
+    ("snowflakes", ("snowflake", "spinner", "mandala")),
+    ("mini_trees", ("mini tree", "minitree", "mini-tree")),
+    ("bushes", ("bush", "shrub", "hedge")),
+    ("stakes", ("stake", "firestick")),
+    ("floods", ("flood",)),
+    ("columns", ("column", "pillar", "post")),
+    ("curtains", ("curtain", "icicle")),
+]
 # LOR's tree box reaches above the apex: in the LOR compact layouts the tree's own star
 # topper sits ~20% below the box top, so strands run from y=-1 up to y=+0.6.
 TREE_APEX_SPAN = 1.6   # per prop; huge custom props are thinned for drawing only
@@ -391,6 +413,83 @@ def flatten_group(layout, gid, seen=None) -> list[str]:
     return out
 
 
+# --------------------------------------------------------------------------- house profile
+def family_of(name: str) -> str:
+    n = (name or "").lower()
+    return next((c for c, words in PROP_FAMILIES if any(w in n for w in words)), "other")
+
+
+def grid_size(pc) -> tuple[int, int] | None:
+    """(width, height) of a tree or matrix effect buffer. Matrices follow lor_helper.matrix_size, the
+    size pictures are drawn at; trees are strands around by lights up."""
+    sh = pc.find("shape")
+    s = (sh.get("ShapeName", "") if sh is not None else "").lower()
+    parms = _parms(pc)
+    if len(parms) < 2 or parms[0] <= 0 or parms[1] <= 0:
+        return None
+    strings, nodes = parms[0], parms[1]
+    folds = parms[2] if len(parms) > 2 and not s.startswith("tree 360 spiral") else 0
+    per = folds + 1
+    strands, length = strings * per, max(nodes // per, 1)
+    if s.startswith("tree"):
+        return strands, length
+    if s.startswith("matrix"):
+        return (strands, length) if "vertical" in s else (length, strands)
+    return None
+
+
+def find_faces(names: list[str]) -> list[dict]:
+    """Faces by the name part before "Mouth"/"Lips" (as lor_lipsync.py groups them): name, parts, mouths."""
+    out = []
+    for n in names:
+        if not re.search(r"mouth|lips", n, re.I):
+            continue
+        pre = re.split(r"mouth|lips", n, maxsplit=1, flags=re.I)[0].strip(" -_")
+        face = next((f for f in out if f["prefix"] == pre), None)
+        if face is None:
+            face = {"prefix": pre, "name": pre or "Face", "mouths": 0,
+                    "parts": sum(1 for m in names if m.startswith(pre)) if pre else 0}
+            out.append(face)
+        face["mouths"] += 1
+    for f in out:
+        if not f["prefix"]:
+            f["parts"] = f["mouths"]
+        del f["prefix"]
+    return out
+
+
+def house_profile(preview) -> dict:
+    """What a house has, for choosing jobs and for the assistant: prop families, pixel trees and
+    matrices with their sizes, and singing faces. Mirrored by houseProfile() in the app."""
+    pcs = [pc for pc in preview.iter("PropClass") if pc.get("id")]
+    names = [pc.get("Name") or "" for pc in pcs]
+    fam: dict[str, dict] = {}
+    trees, matrices = [], []
+    for pc, name in zip(pcs, names):
+        f = family_of(name)
+        kind = kind_of(pc)
+        e = fam.setdefault(f, {"family": f, "props": 0, "pixel": 0})
+        e["props"] += 1
+        e["pixel"] += kind == "pixel"
+        size = grid_size(pc) if kind == "pixel" else None
+        if size:
+            sh = pc.find("shape")
+            shape = (sh.get("ShapeName", "") if sh is not None else "")
+            item = {"name": name, "w": size[0], "h": size[1], "shape": shape}
+            if shape.lower().startswith("tree") or "tree" in name.lower():
+                trees.append(item)
+            else:
+                matrices.append(item)
+    faces = find_faces(names)
+    order = [c for c, _ in PROP_FAMILIES] + ["other"]
+    families = sorted(fam.values(), key=lambda e: order.index(e["family"]))
+    return {"layout": preview.get("Name") or "", "props": len(pcs), "groups": len(list(preview.iter("PropGroup"))),
+            "pixel_props": sum(1 for pc in pcs if kind_of(pc) == "pixel"),
+            "families": families, "trees": trees, "matrices": matrices, "faces": faces,
+            "has": {"pixel_tree": bool(trees), "matrix": bool(matrices), "faces": bool(faces),
+                    "pixels": any(kind_of(pc) == "pixel" for pc in pcs)}}
+
+
 # --------------------------------------------------------------------------- CLI
 def _draw(path: Path, out: Path):
     from PIL import Image, ImageDraw
@@ -428,11 +527,18 @@ def _inspect(path: Path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3 or sys.argv[1] not in ("inspect", "draw", "json"):
+    if len(sys.argv) < 3 or sys.argv[1] not in ("inspect", "draw", "json", "profile"):
         sys.exit(__doc__)
     cmd, src = sys.argv[1], Path(sys.argv[2])
     if cmd == "inspect":
         _inspect(src)
+    elif cmd == "profile":
+        text = json.dumps(house_profile(load_preview(src)), indent=1)
+        if len(sys.argv) > 3:
+            Path(sys.argv[3]).write_text(text + "\n", encoding="utf-8")
+            print(f"wrote {sys.argv[3]}")
+        else:
+            print(text)
     elif cmd == "draw":
         _draw(src, Path(sys.argv[3] if len(sys.argv) > 3 else "layout.png"))
     else:

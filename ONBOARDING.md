@@ -20,8 +20,8 @@ downloads the newest release; past versions are on the [Releases page](https://g
 
 - **ChatGPT:** in the desktop app, open **Skills** in the sidebar and add this skill from
   the zip or folder. Or attach `lightorama-sequencer.zip` in a chat and ask:
-  *"Install this as a skill. Keep the whole folder (SKILL.md, scripts, assets,
-  references)."* Menus change, so if you can't find it, ask ChatGPT how to install a
+  *"Install this as a skill. Keep the whole folder (SKILL.md, jobs.json, jobs, scripts,
+  assets, references)."* Menus change, so if you can't find it, ask ChatGPT how to install a
   skill from a zip.
 - **Codex:** put the `lightorama-sequencer` folder in your skills folder, or ask Codex to
   install it with its built-in skill installer.

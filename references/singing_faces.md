@@ -94,7 +94,7 @@ python $S/lor_lipsync.py render song.mouth.json --character tree --size 16x50 --
     --out art/singing_tree.gif --sheet art/singing_tree_mouths.png
 ```
 
-Then build the viewer and look at snapshots on sung lines (Workflow 1, step 3). Channel
+Then build the viewer and look at snapshots on sung lines (`jobs/new-show.md`, step 5). Channel
 effects are exact in the viewer, so the face there is what S6 will play.
 
 ### Inputs, best first

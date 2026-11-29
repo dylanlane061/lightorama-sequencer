@@ -64,6 +64,64 @@ def lipsync(work):
     return f"{out.split(': ', 1)[1]}; lines within {err * 1000:.0f} ms"
 
 
+def house(work):
+    run(HERE / "make_test_fixture.py", "house.loredit", "--house", "--faces", cwd=work)
+    run(HERE / "lor_layout.py", "profile", "house.loredit", "house.profile.json", cwd=work)
+    import json
+    prof = json.loads((work / "house.profile.json").read_text())
+    tree = prof["trees"][0]
+    if (tree["w"], tree["h"]) != (16, 50) or not prof["has"]["faces"] or not prof["has"]["matrix"]:
+        raise RuntimeError(f"profile read wrong: {prof['has']}, tree {tree}")
+    return f"{prof['props']} props, tree {tree['w']}x{tree['h']}, {len(prof['faces'])} face"
+
+
+def goby(work):
+    run(HERE / "make_test_fixture.py", "--xlights", "wiz.xsq", cwd=work)
+    run(HERE / "lor_goby.py", "study", "wiz.xsq", "--out", "wiz.style.json", cwd=work)
+    out = subprocess.run([PY, str(HERE / "lor_goby.py"), "map", "wiz.xsq", "--to", "house.loredit"], cwd=work,
+                         capture_output=True, text=True, check=True).stdout
+    if "your Mega Tree 16x50" not in out:
+        raise RuntimeError("map didn't pair their mega tree with yours")
+    import json
+    card = json.loads((work / "wiz.style.json").read_text())
+    if card["families"]["mega_trees"]["effects"][0] != "spirals" or card["hits_on"].get("Beats") != 1.0:
+        raise RuntimeError("the xLights style card is wrong")
+    run(HERE / "lor_goby.py", "lift", "house.loredit", "--from", "0", "--to", "5s", "--into", "house.loredit",
+        "--at", "30s", "--out", "lifted.loredit", "--force", cwd=work)
+    run(HERE / "lor_helper.py", "validate", "lifted.loredit", cwd=work)
+    return f"{len(card['props'])} xLights props studied, a move lifted"
+
+
+def bundle(work):
+    import shutil as sh
+    import zipfile
+    b = work / "bundle"
+    sh.rmtree(b, ignore_errors=True)
+    run(HERE / "lor_bundle.py", "start", "bundle", "--job", "fix-notes", "--seq", "show.loredit", "--song", "song.wav",
+        "--show", "Test", cwd=work)
+    out = run(HERE / "lor_bundle.py", "open", "bundle", cwd=work)
+    if "lor_bundle.py pack" not in out:
+        raise RuntimeError("open didn't say how to hand back")
+    run(HERE / "lor_bundle.py", "step", "bundle", "--done", "read", "--set", "tempo=120", cwd=work)
+    (b / "out").mkdir()
+    sh.copyfile(work / "show.loredit", b / "out" / "Test v2.loredit")
+    run(HERE / "lor_bundle.py", "pack", "bundle", cwd=work)
+    names = zipfile.ZipFile(work / "Test v2 - for the app.zip").namelist()
+    if "show/Test v2.loredit" not in names or "show/show.json" not in names:
+        raise RuntimeError(f"reply zip holds {names}")
+    return f"reply zip: {', '.join(names)}"
+
+
+def jobs_check():
+    sys.path.insert(0, str(HERE))
+    import build_app
+    probs = build_app.jobs_problems()
+    if probs:
+        raise RuntimeError("; ".join(probs))
+    import json
+    return f"{len(json.loads(build_app.JOBS.read_text())['jobs'])} jobs"
+
+
 def main():
     print(f"Python {sys.version.split()[0]} at {PY}")
     for mod in ("lxml", "PIL", "numpy"):
@@ -122,6 +180,10 @@ def main():
                                                             "song.analysis.json", "--out", "motif.gif", cwd=work))
     step("lor_plan variety check", lambda: run(HERE / "lor_plan.py", "variety", "plan.json", cwd=work))
     step("lor_lipsync singing face (lyrics -> 4 mouths)", lambda: lipsync(work))
+    step("house profile (layout -> what it has)", lambda: house(work))
+    step("shows to go by (xLights + S6 study, map, lift)", lambda: goby(work))
+    step("bundle round trip (open, step, pack)", lambda: bundle(work))
+    step("jobs.json: guides and app messages", lambda: jobs_check())
     step("standalone app up to date", lambda: run(HERE / "build_app.py", "--check", cwd=work))
     if any(r[0].startswith("playwright") and r[1] == "PASS" for r in results):
         step("app reads shows like lor_show", lambda: run(HERE / "check_app_reader.py", "show.loredit", cwd=work), required=False)

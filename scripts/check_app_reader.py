@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """check_app_reader.py: check that the app's in-browser show reader (JavaScript, inside
-assets/viewer_template.html) reads a sequence exactly like lor_show.py does.
+assets/viewer_template.html) reads a sequence exactly like lor_show.py does, and that its
+house profile (what More jobs is picked by) matches lor_layout.py profile.
 
     python check_app_reader.py show.loredit [--preview X.lorprev] [--chrome PATH]
 
@@ -12,6 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lor_layout  # noqa: E402
 import lor_show  # noqa: E402
 
 
@@ -51,7 +53,9 @@ def main(argv=None):
         page = browser.new_page()
         page.goto(lor_show.TEMPLATE.resolve().as_uri() + "?snap=1")
         got = page.evaluate("async ([s, p]) => (await ShowReader.build(s, p)).show", [seq, prev])
+        got_profile = page.evaluate("t => houseProfile(t)", prev or seq)
         browser.close()
+    want_profile = lor_layout.house_profile(lor_layout.load_preview(Path(a.preview or a.sequence)))
     for pic in (want.get("pictures") or {}).values():      # frames are re-encoded PNGs: compare counts only
         pic["frames"] = len(pic["frames"])
     for pic in (got.get("pictures") or {}).values():
@@ -59,10 +63,11 @@ def main(argv=None):
     want["meta"].pop("bgSize", None), got["meta"].pop("bgSize", None)   # Python may not know the photo size
     diffs = []
     compare(want, got, "show", diffs)
+    compare(want_profile, got_profile, "profile", diffs)
     if diffs:
         print("DIFFERENT:\n  " + "\n  ".join(diffs))
         return 1
-    print(f"IDENTICAL: {len(got['props'])} props, {len(got['channels'])} channel rows, {len(got['motion'])} motion targets")
+    print(f"IDENTICAL: {len(got['props'])} props, {len(got['channels'])} channel rows, {len(got['motion'])} motion targets; same house profile")
     return 0
 
 

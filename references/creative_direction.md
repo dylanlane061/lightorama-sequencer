@@ -1,8 +1,9 @@
 # Creative direction: what Papa Russ and Dylan want
 
 These are the preferences behind the Polar Express / Hot Chocolate show, gathered over
-four versions of feedback. Treat them as defaults for every show. The user's own
-direction for a song always wins.
+four versions of feedback. They are the starting style for a house whose "What you like"
+(in the app's Settings, sent as `house/house.json` "likes") is empty. What a house says it
+likes wins over this page, and the user's own direction for a song always wins.
 
 For a wider vocabulary of techniques (patterns for each moment in the music, the whole
 yard, each kind of prop), see `show_patterns.md`. This page says what *this* family likes;
@@ -17,7 +18,7 @@ that page says what's possible.
 2. **Change a few things per pass.** The user reviews a version, picks two or three
    areas, and you fix those. Don't redesign everything each time.
 3. **Review in the viewer.** Build with `--version` and `--scenes` so notes left with
-   the N key say where they are, and read the notes back next pass (SKILL.md Workflow 4).
+   the N key say where they are, and read the notes back next pass (`jobs/fix-notes.md`).
 4. **Give the whole show a story** (for the medley: a train ride that leaves the
    station, speeds up, slows into the station, cocoa, fireworks, goodnight). Every
    choice follows it: speeds, colours, what the tree shows.

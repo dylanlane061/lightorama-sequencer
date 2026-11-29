@@ -45,11 +45,15 @@ the app's home screen.
 ```
 lightorama-sequencer/
   SKILL.md                    the agent's operating manual (Agent Skills format: ChatGPT, Codex, Claude)
+  jobs.json                   every job the app offers and the skill does (steps, where it stops to ask)
+  jobs/                       one guide per job: new-show, fix-notes, change, more-like, variety, picture, sing, ...
   AGENTS.md                   short pointer to SKILL.md for agents that look for AGENTS.md
   ONBOARDING.md               how to install it in ChatGPT / Codex / Claude, and how to ask for a show
   README.md                   this file
   requirements.txt            Python packages
   scripts/
+    lor_bundle.py             opens the zip the app sends with each job, packs the zip back
+    lor_goby.py               shows to go by: studies S6 and xLights shows and video stills, borrows moves
     lor_new.py                new empty sequence for your layout + song
     lor_audio.py              finds beats, bars, sections and loud hits in the song
     lor_plan.py               show plan -> sequence (and an automatic first draft)
@@ -61,7 +65,7 @@ lightorama-sequencer/
     lor_scenes_santa.py       the rock-and-roll Santa scenes (used by lor_pixelart.py)
     lor_motifs.py             catalog of Christmas pixel-art motifs, animated to the song at any size
     lor_lipsync.py            singing faces: voice + lyrics -> mouth shapes on face props or a pixel character
-    lor_layout.py             reads the layout (where every light is)
+    lor_layout.py             reads the layout (where every light is) and what the house has
     check_lipsync.py          scores the singing faces against synthetic test songs
     selftest.py               checks the setup and builds a tiny test show
     make_test_fixture.py      tiny fake sequence for testing
@@ -114,6 +118,9 @@ lightorama-sequencer/
 - Your original files are never changed. New files are written, and every edit leaves a
   backup in `_lor_backups/` next to the sequence.
 - Close the sequence in S6 before the agent edits it.
+- **Shows to go by:** pick shows you'd like a new show to feel like: your own, a friend's
+  S6 `.loredit` or xLights `.xsq` (with their `xlights_rgbeffects.xml` if you have it), a
+  video, or a link. They're studied for that one show only, and what you like always wins.
 - Singing faces stay dark unless you ask for them. Ask, and the agent lines the mouth up
   with the lyrics (give it the lyrics, and a vocals-only copy of the song if you have one).
 - First time you use pictures on a matrix: open the result in S6 and check the picture

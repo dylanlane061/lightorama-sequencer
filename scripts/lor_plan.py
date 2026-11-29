@@ -71,7 +71,7 @@ PALETTES = {
     "halloween": ["orange", "purple", "green"],
     "party": ["magenta", "cyan", "gold", "blue"],
 }
-FACE_WORDS = ("face", "mouth", "eyes", "singing")
+FACE_WORDS = L.FACE_WORDS
 
 
 def t_of(x) -> float:
@@ -500,23 +500,7 @@ def cmd_compile(args):
 
 
 # --------------------------------------------------------------------------- targets / draft
-CATEGORIES = [  # (alias, name keywords) - first match wins; used for drafts and `targets`
-    ("faces", FACE_WORDS),
-    ("mega_trees", ("tree 16x", "tree 32x", "mega", "rgb tree")),
-    ("matrix", ("matrix",)),
-    ("windows", ("window", "frame")),
-    ("rooflines", ("roof", "eave", "gutter", "outline", "vertical")),
-    ("arches", ("arch",)),
-    ("canes", ("cane",)),
-    ("stars", ("star",)),
-    ("snowflakes", ("snowflake", "spinner", "mandala")),
-    ("mini_trees", ("mini tree", "minitree", "mini-tree")),
-    ("bushes", ("bush", "shrub", "hedge")),
-    ("stakes", ("stake", "firestick")),
-    ("floods", ("flood",)),
-    ("columns", ("column", "pillar", "post")),
-    ("curtains", ("curtain", "icicle")),
-]
+CATEGORIES = L.PROP_FAMILIES  # (alias, name keywords) - first match wins; used for drafts, `targets` and house profiles
 
 
 def categorize(show: Show):
