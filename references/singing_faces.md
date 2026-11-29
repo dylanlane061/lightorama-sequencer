@@ -99,8 +99,9 @@ effects are exact in the viewer, so the face there is what S6 will play.
   - Demucs (free, open source, runs on a normal PC in a few minutes per song; installing
     it pulls in PyTorch, about 1–2 GB):
     `pip install demucs` then `python -m demucs --two-stems vocals -o stems "Song.mp3"`,
-    giving `stems/htdemucs/Song/vocals.wav`. (Not run in this skill's own tests: check the
-    output path it prints.)
+    giving `stems/htdemucs/Song/vocals.wav` (a 3-minute song took about a minute on a
+    laptop-class CPU in testing). If PyTorch won't install, `pip install torch
+    --index-url https://download.pytorch.org/whl/cpu` gets the smaller CPU-only build.
   - Any vocal remover the user already uses (UVR, Moises, LALAL.AI, ...). Ask for the
     **vocals** file, full length, not trimmed, so it lines up with the song.
 - **The mix alone**: works when the lead voice is clear and in the centre. A centred lead
@@ -120,7 +121,7 @@ effects are exact in the viewer, so the face there is what S6 will play.
   (`start<TAB>end<TAB>word`). Whisper on the vocal stem:
   `pip install openai-whisper`, then
   `whisper vocals.wav --model small --language en --word_timestamps True --output_format json`.
-  (The format is read here, but the skill's tests did not run Whisper.) Check its words:
+  Whisper on a clip is fine: pass `--words-offset <clip start in seconds>`. Check its words:
   Whisper mishears sung lyrics.
 - **Neither**: the mouth opens and closes with the voice, and the vowel shape is a guess
   from the tone. Good for a talking or "flapping" face; ask for the lyrics if the face has

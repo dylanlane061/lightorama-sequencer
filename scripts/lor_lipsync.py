@@ -562,6 +562,9 @@ def cmd_make(args) -> int:
     notes, lines_report, cues = [], [], []
     if args.words:
         words = load_words(Path(args.words))
+        for w in words:                          # timings from a clip: shift to song time
+            w["start"] += args.words_offset
+            w["end"] += args.words_offset
         src = f"word timings ({Path(args.words).name})"
         for w in words:
             if not (t0 <= w["start"] < t1):
@@ -1107,6 +1110,8 @@ def main(argv=None) -> int:
     s.add_argument("--vocals", help="isolated vocal stem (WAV/MP3), lined up with the song")
     s.add_argument("--lyrics", help="lyrics as sung, one line per sung line; [m:ss.cc] stamps pin lines")
     s.add_argument("--words", help="word timings: Whisper/WhisperX JSON or Audacity labels")
+    s.add_argument("--words-offset", type=float, default=0.0,
+                   help="seconds to add to the word times (when Whisper ran on a clip starting there)")
     s.add_argument("--keep-parens", action="store_true", help="sing the (parenthesised) backing lines too")
     s.add_argument("--start"), s.add_argument("--end")
     s.add_argument("--seed", type=int, default=7, help="for the eye blinks")
