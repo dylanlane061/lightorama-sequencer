@@ -307,7 +307,9 @@ def cmd_build(args):
         show["meta"]["scenes"] = [{"start": float(x["start"]), "end": float(x["end"]), "name": str(x["name"])}
                                   for x in json.loads(Path(args.scenes).read_text(encoding="utf-8"))]
     payload = json.dumps(show, separators=(",", ":")).replace("<", "\\u003c")
-    html = (html.replace("/*__SHOW__*/null", payload)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from build_app import fill_release              # release history for the app's Settings screen
+    html = (fill_release(html).replace("/*__SHOW__*/null", payload)
                 .replace("__BG__", (("data:image/jpeg;base64," if args.background else "data:image/png;base64,") + bg) if bg else "")
                 .replace("__AUDIO__", audio)
                 .replace("__TITLE__", (show["meta"]["name"] or "LOR show").replace("<", "").replace("&", "and")))

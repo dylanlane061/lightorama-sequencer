@@ -398,6 +398,41 @@
   .pick button[aria-pressed="true"] { border: 2px solid var(--pine); background: var(--pine-soft); padding: 11px; }
   .pick b { font: 700 15.5px var(--font-body); }
   .pick span { font-size: 13px; color: var(--ink-muted); }
+  /* settings */
+  .settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 22px; align-items: start; }
+  .settings > .col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  .set-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: var(--shadow); min-width: 0; }
+  .set-card h2 { font: 700 19px/1.25 var(--font-display); margin: 0 0 4px; }
+  .set-card > p { margin: 0 0 14px; color: var(--ink-muted); }
+  .set-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--line); }
+  .set-row:first-of-type { border-top: 0; }
+  .set-row .k { flex: 1; min-width: 180px; }
+  .set-row .k b { display: block; }
+  .set-row .k span { color: var(--ink-muted); font-size: 14px; }
+  .set-state { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; padding: 3px 11px; border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); }
+  .set-state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .set-state.ok { background: var(--pine-soft); color: var(--pine-dk); }
+  .set-state.warn { background: var(--gold-soft); color: var(--gold-ink); }
+  .set-update { margin-top: 6px; border-radius: 12px; border: 2px solid var(--gold); background: var(--gold-soft); padding: 14px 16px; }
+  .set-update b { font: 700 16px/1.3 var(--font-display); }
+  .set-update p { margin: 4px 0 10px; color: #5a4a2a; }
+  .set-update .handoff { margin-top: 10px; }
+  .rel { border-top: 1px solid var(--line); padding: 14px 0 4px; }
+  .rel:first-of-type { border-top: 0; padding-top: 4px; }
+  .rel summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: baseline; }
+  .rel summary::-webkit-details-marker { display: none; }
+  .rel .ver { font: 700 15px/1.2 var(--font-display); color: var(--pine-dk); background: var(--pine-soft); border-radius: var(--radius-pill); padding: 2px 10px; }
+  .rel .hl { font-weight: 700; }
+  .rel .when { color: var(--ink-muted); font-size: 13.5px; white-space: nowrap; }
+  .rel .new { font-size: 12px; font-weight: 700; background: var(--gold); color: #3b2700; border-radius: var(--radius-pill); padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+  .rel .sum { grid-column: 1 / -1; color: var(--ink-muted); margin: 2px 0 0; }
+  .rel .more { grid-column: 1 / -1; color: var(--pine-dk); font-weight: 700; font-size: 14px; }
+  .rel[open] .more { display: none; }
+  .rel .notes h3 { font: 700 15.5px/1.3 var(--font-display); margin: 14px 0 4px; }
+  .rel .notes ul { margin: 0; padding-left: 20px; }
+  .rel .notes li { margin: 3px 0; }
+  .rel .notes code { font-family: var(--font-mono); font-size: 13px; background: var(--surface-sunken); padding: 0 4px; border-radius: 4px; }
+  @media (max-width: 980px) { .settings { grid-template-columns: 1fr; } }
   .done-card { padding: 12px 14px; border-radius: 10px; background: var(--pine-soft); border: 1px solid var(--pine-line); font-size: 14.5px; }
   .fail-card { padding: 12px 14px; border-radius: 10px; background: var(--berry-soft); border: 1px solid #f0c4c7; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; }
   .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 99px;
@@ -568,6 +603,7 @@
     <button class="nav" data-go="jobs" data-nav="jobs" title="More jobs"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="5.5" height="5.5" rx="1.3"/><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.3"/><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.3"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.3"/></svg><span>More jobs</span></button>
     <div class="navsep" aria-hidden="true"></div>
     <button class="nav" data-go="help" data-nav="help" title="Stuck in the chat?"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M8 7.8a2 2 0 1 1 2.6 1.9c-.5.2-.6.6-.6 1.1v.4M10 13.6v.1"/></svg><span>Stuck in the chat?</span></button>
+    <button class="nav" data-go="settings" data-nav="settings" title="Settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.6v2.1M10 15.3v2.1M2.6 10h2.1M15.3 10h2.1M4.8 4.8l1.5 1.5M13.7 13.7l1.5 1.5M15.2 4.8l-1.5 1.5M6.3 13.7l-1.5 1.5"/></svg><span>Settings</span><span class="badge" id="setBadge" hidden>New</span></button>
   </div>
   <span class="spacer"></span>
   <button class="asst" id="asstChip"><b><span class="d" aria-hidden="true"></span><span id="asstLbl">Set up your assistant</span></b><span class="s" id="asstSub">One time, about five minutes</span></button>
@@ -732,6 +768,43 @@
         <p class="muted small">Download the newest zip, start a new chat, attach it, and paste this.</p>
         <div class="row-actions"><a class="btn sm" href="https://github.com/dylanlane061/lightorama-sequencer/releases/latest/download/lightorama-sequencer.zip" target="_blank" rel="noopener">Download the newest add-on</a><a class="btn sm ghost" href="https://github.com/dylanlane061/lightorama-sequencer/releases/latest" target="_blank" rel="noopener">What's new</a></div>
         <div data-ho-slot="update"></div></div>
+    </div>
+  </div>
+
+  <!-- settings: your assistant, add-on updates, what's new -->
+  <div class="view" data-view="settings" hidden>
+    <div class="settings">
+      <div class="col">
+        <section class="set-card" aria-labelledby="setAsstH">
+          <h2 id="setAsstH">Your AI assistant</h2>
+          <p>The app writes every message for the assistant you pick here.</p>
+          <div class="set-row"><div class="k"><b id="setAsstName">No assistant yet</b><span id="setAsstNote">Pick ChatGPT, Claude or Codex and connect it once.</span></div>
+            <span class="set-state" id="setAsstState">Not set up</span></div>
+          <div class="set-row"><div class="k"><b>Add-on</b><span id="setAddonNote">The skill your assistant uses to build shows.</span></div>
+            <span class="set-state" id="setAddonState">Unknown</span></div>
+          <div class="row-actions"><button class="btn green" data-setup id="setSetupBtn">Set it up</button>
+            <a class="btn" href="https://github.com/dylanlane061/lightorama-sequencer/releases/latest/download/lightorama-sequencer.zip" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the add-on</a></div>
+          <div class="set-update" id="setUpdate" hidden>
+            <b>A new version of the add-on is out</b>
+            <p id="setUpdateWhy">Give it to <span class="a-name">your assistant</span> so it can use what's new. Download the newest zip, start a new chat, attach it, and paste this.</p>
+            <div class="handoff mini"><div data-ho-slot="setUpdate"></div></div>
+            <div class="row-actions" style="margin-top:10px"><button class="btn sm" id="setUpdated">It said everything passed</button></div>
+          </div>
+        </section>
+        <section class="set-card" aria-labelledby="setAboutH">
+          <h2 id="setAboutH">About</h2>
+          <div class="set-row"><div class="k"><b>Papa Russ Light Co.</b><span id="setVersion">The show builder for Light-O-Rama S6.</span></div></div>
+          <div class="set-row"><div class="k"><b>Your files stay yours</b><span>Shows open in this browser and are never uploaded to us. Notes and your choices are saved in this browser only.</span></div></div>
+          <div class="row-actions"><a class="btn sm" href="https://dylanlane061.github.io/lightorama-sequencer/" target="_blank" rel="noopener">Website</a>
+            <a class="btn sm" href="https://github.com/dylanlane061/lightorama-sequencer/releases/latest/download/papa-russ.html" target="_blank" rel="noopener">Offline app</a>
+            <a class="btn sm ghost" href="https://github.com/dylanlane061/lightorama-sequencer/blob/main/ONBOARDING.md" target="_blank" rel="noopener">Setup guide</a></div>
+        </section>
+      </div>
+      <section class="set-card" aria-labelledby="setNewsH">
+        <h2 id="setNewsH">What's new</h2>
+        <p>Every version, newest first. The app online is always the newest; the add-on updates when you give your assistant the new zip.</p>
+        <div id="setNews"></div>
+      </section>
     </div>
   </div>
 
@@ -2026,7 +2099,10 @@ Then run its self-test and tell me in one line whether everything passed.`,
 
 Then run its self-test (python scripts/selftest.py) and tell me in one line whether everything passed.`,
 };
-function setAssistant(name, ready) { ASSIST = { name, ready: !!ready }; kv.set("pr-assistant", ASSIST); applyAssistant(); }
+function setAssistant(name, ready) {
+  const same = ASSIST && ASSIST.name === name;
+  ASSIST = { name, ready: !!ready, addon: ready ? (APP_VERSION || "") : (same && ASSIST.addon) || "" };
+  kv.set("pr-assistant", ASSIST); applyAssistant(); }
 function openSetup() { setPlaying(false); document.getElementById("setupDone").hidden = true; document.getElementById("setupFail").hidden = true; renderSetup(); setupDlg.hidden = false; }
 function closeSetup() { setupDlg.hidden = true; }
 function renderSetup() {
@@ -2043,7 +2119,7 @@ document.getElementById("setupBad").onclick = () => { document.getElementById("s
 document.getElementById("setupClose").onclick = closeSetup;
 setupDlg.addEventListener("click", e => { if (e.target === setupDlg) closeSetup(); });
 setupDlg.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); closeSetup(); } });
-document.getElementById("asstChip").onclick = openSetup;
+document.getElementById("asstChip").onclick = () => { if (ASSIST && ASSIST.ready) { if (!document.body.classList.contains("home")) goHome(); showView("settings"); } else openSetup(); };
 
 function applyAssistant() {
   document.querySelectorAll(".a-name").forEach(s => { s.textContent = aName(); });
@@ -2051,18 +2127,67 @@ function applyAssistant() {
   const chip = document.getElementById("asstChip"), ready = !!(ASSIST && ASSIST.ready);
   chip.classList.toggle("ready", ready);
   document.getElementById("asstLbl").textContent = ready ? `${ASSIST.name} is set up` : "Set up your assistant";
-  document.getElementById("asstSub").textContent = ready ? "Change assistant" : "One time, about five minutes";
-  chip.title = ready ? `${ASSIST.name} is set up. Click to change.` : "Connect your AI assistant";
+  document.getElementById("asstSub").textContent = ready ? (addonBehind() ? "New add-on version out" : "Settings") : "One time, about five minutes";
+  chip.title = ready ? `${ASSIST.name} is set up. Open Settings.` : "Connect your AI assistant";
   document.getElementById("setupBanner").hidden = ready;
   updateSend();
   if (document.body.classList.contains("home")) { const sub = VIEW_TITLES[VIEW] && VIEW_TITLES[VIEW][1]; if (typeof sub === "function") document.getElementById("viewSub").textContent = sub(); }
   renderViewCards();
+  renderSettings();
 }
+
+// ------------------------------------------------------------------ settings: assistant, add-on version, what's new
+const CHANGELOG = /*__CHANGELOG__*/[];                     // filled in by build_app.py from release-notes/
+const APP_VERSION = CHANGELOG.length ? CHANGELOG[0].version : "";
+const relIndex = v => CHANGELOG.findIndex(r => r.version === v);
+function addonBehind() { return !!(ASSIST && ASSIST.ready && APP_VERSION && ASSIST.addon !== APP_VERSION); }
+function niceDate(d) { const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); }
+function mdInline(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>"); }
+function mdBlock(md) {
+  const out = []; let list = false;
+  for (const raw of String(md || "").split("\n")) { const line = raw.trimEnd(), li = line.match(/^\s*[-*] (.*)/);
+    if (li) { if (!list) { out.push("<ul>"); list = true; } out.push(`<li>${mdInline(li[1])}</li>`); continue; }
+    if (list) { out.push("</ul>"); list = false; }
+    const h = line.match(/^#{1,4} (.*)/);
+    if (h) out.push(`<h3>${mdInline(h[1])}</h3>`); else if (line.trim()) out.push(`<p>${mdInline(line)}</p>`); }
+  if (list) out.push("</ul>");
+  return out.join(""); }
+function unseenCount() { const seen = kv.get("pr-seen-version", null);
+  if (!APP_VERSION) return 0;
+  if (seen == null) return (ASSIST || Object.keys(turns.all()).length) ? 1 : 0;   // used the app before this screen existed
+  const i = relIndex(seen); return i < 0 ? CHANGELOG.length : i; }
+function renderSettings() {
+  const badge = document.getElementById("setBadge"); if (!badge) return;
+  const unseen = unseenCount(); badge.hidden = !(unseen || addonBehind()); badge.textContent = addonBehind() ? "Update" : "New";
+  const ready = !!(ASSIST && ASSIST.ready);
+  document.getElementById("setAsstName").textContent = ASSIST ? ASSIST.name : "No assistant yet";
+  document.getElementById("setAsstNote").textContent = ready ? `Messages are written for ${ASSIST.name}. Switch any time with Change assistant.`
+    : ASSIST ? `You picked ${ASSIST.name}. Finish the one-time setup so the app knows it works.` : "Pick ChatGPT, Claude or Codex and connect it once.";
+  const st = document.getElementById("setAsstState"); st.textContent = ready ? "Set up" : "Not set up"; st.className = "set-state" + (ready ? " ok" : " warn");
+  document.getElementById("setSetupBtn").textContent = ready ? "Change assistant" : ASSIST ? "Finish setup" : "Set it up";
+  const as = document.getElementById("setAddonState"), behind = addonBehind();
+  as.textContent = !ready ? "Not installed" : behind ? (ASSIST.addon ? `${ASSIST.addon}, update out` : "Update out") : APP_VERSION || "Installed";
+  as.className = "set-state" + (!ready ? "" : behind ? " warn" : " ok");
+  document.getElementById("setAddonNote").textContent = !APP_VERSION ? "The skill your assistant uses to build shows."
+    : behind ? `The newest is ${APP_VERSION}. ${ASSIST.addon ? `${ASSIST.name} has ${ASSIST.addon}.` : `${ASSIST.name} probably has an older one.`}` : ready ? `${ASSIST.name} has the newest version, ${APP_VERSION}.` : `The newest version is ${APP_VERSION}.`;
+  document.getElementById("setUpdate").hidden = !behind;
+  if (behind) mountMsg("setUpdate", { id: "setUpdate", open: false, msg: () => JOBS.update.msg() }, true);
+  document.getElementById("setVersion").textContent = APP_VERSION ? `Version ${APP_VERSION.replace(/^v/, "")}, the show builder for Light-O-Rama S6.` : "The show builder for Light-O-Rama S6.";
+  const seen = kv.get("pr-seen-version", null), seenAt = seen == null ? 1 : relIndex(seen);
+  document.getElementById("setNews").innerHTML = CHANGELOG.length ? CHANGELOG.map((r, i) => `
+    <details class="rel"${i === 0 ? " open" : ""}><summary><span class="ver">${esc(r.version)}</span>
+      <span class="hl">${esc(r.headline || "")}${(seenAt < 0 || i < seenAt) ? '<span class="new">New</span>' : ""}</span><span class="when">${esc(niceDate(r.date))}</span>
+      ${r.summary ? `<p class="sum">${mdInline(r.summary)}</p>` : ""}<span class="more">See what's in it</span></summary>
+      <div class="notes">${mdBlock(r.body)}</div></details>`).join("")
+    : '<p class="muted">The release history is in the app online: <a href="https://dylanlane061.github.io/lightorama-sequencer/#latest" target="_blank" rel="noopener">see what\'s new</a>.</p>';
+  refreshHandoffs(); }
+document.getElementById("setUpdated").onclick = () => { if (ASSIST) { ASSIST.addon = APP_VERSION; kv.set("pr-assistant", ASSIST); } applyAssistant(); toast("Noted: your assistant has the newest add-on."); };
 
 // ------------------------------------------------------------------ home views
 let VIEW = "home";
 const VIEW_TITLES = { home: ["Your shows", ""], open: ["Open a show", ""], new: ["Make a new show", () => `${aTitle()} builds it from what you say here`],
-  wait: ["Waiting", ""], jobs: ["More jobs", () => `Other things ${aName()} can do for your shows`], help: ["Stuck in the chat?", ""] };
+  wait: ["Waiting", ""], jobs: ["More jobs", () => `Other things ${aName()} can do for your shows`], help: ["Stuck in the chat?", ""],
+  settings: ["Settings", "Your assistant, the add-on and what's new"] };
 function markNav(name) { document.querySelectorAll(".side [data-nav]").forEach(b => { if (b.dataset.nav === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }); }
 function showView(name, focus) {
   if (!document.querySelector(`.view[data-view="${name}"]`)) name = "home";
@@ -2073,6 +2198,7 @@ function showView(name, focus) {
   if (name === "home") renderRecents();
   if (name === "jobs") { fillShowList(); if (focus) { const el = document.getElementById("job-" + focus); if (el) setTimeout(() => el.scrollIntoView({ block: "start", behavior: "smooth" }), 30); } }
   if (name === "wait") renderWait(focus || WAIT_KEY);
+  if (name === "settings") { renderSettings(); if (APP_VERSION) kv.set("pr-seen-version", APP_VERSION); document.getElementById("setBadge").hidden = !addonBehind(); }
   startEl.scrollTop = 0; window.scrollTo(0, 0);
 }
 

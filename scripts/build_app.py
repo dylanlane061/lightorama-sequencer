@@ -3,25 +3,58 @@
 
 The viewer template is also the app: with no show embedded it opens on a start screen
 and reads .loredit / .lorprev files right in the browser. This copies it with the
-title filled in.
+title filled in and the release history built in (Settings, What's new).
 
-    python build_app.py                    # writes docs/app/index.html (the hosted app)
+The release history comes from release-notes/index.json (version, date, headline) and
+release-notes/<version>.md (the text). It is written to assets/changelog.json (shipped with
+the skill, so previews have it too) and docs/changelog.json (the website's What's new page).
+
+    python build_app.py                    # writes docs/app/index.html and both changelog.json files
     python build_app.py --out papa-russ.html
-    python build_app.py --check            # exit 1 if docs/app/index.html is out of date
+    python build_app.py --check            # exit 1 if anything generated is out of date
 """
 import argparse
+import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "assets" / "viewer_template.html"
 HOSTED = ROOT / "docs" / "app" / "index.html"
+NOTES = ROOT / "release-notes"
+SKILL_LOG = ROOT / "assets" / "changelog.json"
+SITE_LOG = ROOT / "docs" / "changelog.json"
+
+
+def changelog() -> list:
+    """Every release, newest first: {version, date, headline, summary, body}."""
+    index = NOTES / "index.json"
+    if not index.exists():                      # an installed skill has no release-notes/: use the shipped copy
+        return json.loads(SKILL_LOG.read_text(encoding="utf-8")) if SKILL_LOG.exists() else []
+    out = []
+    for rel in json.loads(index.read_text(encoding="utf-8")):
+        md = (NOTES / f"{rel['version']}.md").read_text(encoding="utf-8").strip()
+        first, _, rest = md.partition("\n")
+        summary = "" if first.startswith("#") else first.strip()
+        out.append({**rel, "summary": summary, "body": (rest if summary else md).strip()})
+    return out
+
+
+def log_json() -> str:
+    return json.dumps(changelog(), indent=1, ensure_ascii=False) + "\n"
+
+
+def fill_release(html: str) -> str:
+    """Put the release history (newest first, so also the current version) into a page built from the template."""
+    log = changelog()
+    data = json.dumps(log, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return html.replace("/*__CHANGELOG__*/[]", data, 1)
 
 
 def render() -> str:
     html = TEMPLATE.read_text(encoding="utf-8")
     html = html.replace("<title>__TITLE__ · Papa Russ Light Co.</title>", "<title>Papa Russ Light Co.</title>", 1)
-    return html.replace("__TITLE__", "Papa Russ Light Co.")
+    return fill_release(html.replace("__TITLE__", "Papa Russ Light Co."))
 
 
 def main(argv=None):
@@ -33,11 +66,17 @@ def main(argv=None):
         if not HOSTED.exists():
             print("no docs/app/index.html here (the release zip leaves docs out): nothing to check")
             return 0
-        if HOSTED.read_text(encoding="utf-8") != render():
-            print("docs/app/index.html is out of date: run python scripts/build_app.py")
+        stale = [str(f.relative_to(ROOT)) for f, want in ((HOSTED, render()), (SKILL_LOG, log_json()), (SITE_LOG, log_json()))
+                 if not f.exists() or f.read_text(encoding="utf-8") != want]
+        if stale:
+            print(f"{', '.join(stale)} out of date: run python scripts/build_app.py")
             return 1
         print("docs/app/index.html matches the viewer template")
         return 0
+    if (NOTES / "index.json").exists():
+        for f in (SKILL_LOG, SITE_LOG):
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(log_json(), encoding="utf-8")
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(render(), encoding="utf-8")
     print(f"wrote {a.out}")

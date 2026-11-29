@@ -19,11 +19,17 @@ For a new working session, human or agent. Read this after `SKILL.md`.
 | Website | `docs/index.html`, served by GitHub Pages from `main` `/docs` |
 | Standalone app | the viewer template with no show embedded. `python scripts/build_app.py` copies it to `docs/app/index.html` (selftest fails if you forget). Its JS show reader mirrors `lor_layout.py` + `lor_show.py`'s Builder: change both, then run `check_app_reader.py` |
 | Assistant hand-offs | the app never calls an AI: it shows a hand-off card (message to paste, files, what happens, the way back). The messages are in the viewer template's "assistant hand-offs" section; `SKILL.md` Workflow 5 says how the skill answers each one, including `notes-reply.json`. Change both together |
-| Releases | `.github/workflows/release.yml` + `release-notes/<tag>.md` |
+| Releases | `.github/workflows/release.yml` + `release-notes/<tag>.md` + `release-notes/index.json` (built into the app and site by `build_app.py`) |
+| App settings | the Settings view in the viewer template: assistant and setup state, add-on version (`pr-assistant.addon` in localStorage), What's new from the built-in changelog |
 
 ## Releasing
 
-1. Write `release-notes/vX.Y.Z.md`: it becomes the release text the website shows.
+1. Write `release-notes/vX.Y.Z.md` (first line: a one-sentence summary; then `###` sections)
+   and add the version to the top of `release-notes/index.json` with its date and a short
+   headline. Run `python scripts/build_app.py`: it writes the release history into
+   `assets/changelog.json` (shipped with the skill), `docs/changelog.json` (the website's
+   "Fresh from the workshop" section) and the app (Settings → What's new, and the "new
+   add-on version" reminder, which compares the version the user set up with the newest).
 2. Push a tag `vX.Y.Z`, or run the Release workflow by hand with that tag.
    - Claude sessions can't push tags or edit releases. Run the workflow through the API:
      `gh api -X POST repos/dylanlane061/lightorama-sequencer/actions/workflows/release.yml/dispatches -f ref=main -f 'inputs[tag]=vX.Y.Z'`
