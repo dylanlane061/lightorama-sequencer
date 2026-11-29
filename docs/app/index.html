@@ -816,6 +816,20 @@
   .wshow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin-bottom: 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; text-align: left; }
   .wshow:hover { background: var(--surface-sunken); } .wshow b { flex: 1; } .wshow span:not(.turn) { color: var(--ink-faint); font-size: 13.5px; }
   .wshow .turn { font-size: 12.5px; padding: 2px 9px; border-radius: 99px; }
+  /* Profile: full-width sections, top to bottom; cards share a row when there's room and grow with the window */
+  .view[data-view="settings"] { max-width: 1720px; }
+  .settings { display: flex; flex-direction: column; gap: 40px; align-items: stretch; }
+  .pgroup { display: flex; flex-direction: column; gap: 14px; }
+  .pgroup + .pgroup { border-top: 1px solid var(--line); padding-top: 32px; }
+  .pgroup h2.group { font-size: 20px; color: var(--ink); font-weight: 650; margin: 0; }
+  .pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 18px; align-items: start; }
+  /* What's new: a dark header, a thin string of bulb colors on top */
+  .news-top { background: var(--card); color: var(--ink); border-bottom: 1px solid var(--line); position: relative; }
+  .news-top::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #E5534B 0 25%, #63C77E 25% 50%, #F4B443 50% 75%, #7FB0EE 75%); }
+  .news-top h2 { color: var(--ink); } .news-top p { color: var(--ink-muted); }
+  .news-top .btn { background: var(--surface-sunken); border-color: var(--line-strong); color: var(--ink); }
+  /* back to the show you were watching */
+  #backToShow { display: none; max-width: 300px; } #backToShow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } body.home.has-show #backToShow { display: inline-flex; }
 </style>
 </head>
 <body>
@@ -838,6 +852,7 @@
   <svg class="drift" viewBox="0 0 224 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 C 30 20, 56 28, 82 31 S 132 14, 162 24 S 208 28, 224 20 V72 H0z" fill="#ffffff"/><path d="M0 50 C 40 38, 72 48, 112 44 S 182 38, 224 46 V72 H0z" fill="#e8f0f4"/></svg>
 </nav>
 <header class="appbar">
+  <button class="btn ghost" id="backToShow"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="backToShowLbl">Back to the show</span></button>
   <div class="viewname"><h1 id="viewTitle">Your shows</h1><span class="sub" id="viewSub"></span></div>
   <div class="showname" id="showname"><button class="picker" id="showPick" aria-haspopup="menu" aria-expanded="false" aria-controls="pickMenu"><span id="showTitle">Papa Russ Light Co.</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="menu" id="pickMenu" role="menu" hidden></div><span class="sub" id="previewName"></span><button class="status" id="showTurn" hidden aria-haspopup="menu" aria-expanded="false"></button>
     <div class="menu wmenu" id="waitMenu" role="menu" hidden>
@@ -1000,11 +1015,24 @@
   <!-- settings: your house, what you like, your shows; your assistant -->
   <div class="view" data-view="settings" hidden>
     <div class="settings">
-      <div class="col">
+      <section class="pgroup" aria-label="Your shows">
+        <div class="group-row"><h2 class="group">Your shows</h2><button class="btn sm green" data-go="new"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>New show</button></div>
+        <div id="recents"></div>
+        <div class="pgrid">
+        <section class="set-card" aria-labelledby="setShowsH">
+          <h2 id="setShowsH">Shows and songs</h2>
+          <p>Each show keeps its song and every version, so fixing one or going by it never asks for files again.</p>
+          <div id="setShowsBody"></div>
+          <p class="muted small" id="setStore" style="margin:12px 0 0"></p>
+        </section>
+        </div>
+      </section>
+      <section class="pgroup" aria-label="For every show">
         <h2 class="group">For every show</h2>
+        <div class="pgrid">
         <section class="set-card" aria-labelledby="setHouseH">
           <div class="dlg-head"><div><h2 id="setHouseH">Your house</h2><p class="muted">Added once, used by every job.</p></div>
-            <div class="row-actions" style="margin:0"><button class="btn sm" id="backupSave">Save a backup</button><label class="btn sm" for="backupPick">Load a backup</label></div></div>
+            </div>
           <input type="file" id="housePhotoPick" accept="image/*" hidden><input type="file" id="houseLayoutPick" accept=".lorprev,.loredit" hidden><input type="file" id="backupPick" accept=".zip" hidden>
           <div id="setHouseBody" style="margin-top:14px"></div>
         </section>
@@ -1029,25 +1057,21 @@
             <div class="row-actions" style="margin-top:10px"><button class="btn sm" id="setUpdated">It said everything passed</button></div>
           </div>
         </section>
-      </div>
-      <div class="col">
-        <div class="group-row"><h2 class="group">Your shows</h2><button class="btn sm green" data-go="new"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>New show</button></div>
-        <div id="recents"></div>
-        <section class="set-card" aria-labelledby="setShowsH">
-          <h2 id="setShowsH">Shows and songs</h2>
-          <p>Each show keeps its song and every version, so fixing one or going by it never asks for files again.</p>
-          <div id="setShowsBody"></div>
-          <p class="muted small" id="setStore" style="margin:12px 0 0"></p>
-        </section>
+        </div>
+      </section>
+      <section class="pgroup" aria-label="Backup and app">
+        <h2 class="group">Backup and app</h2>
+        <div class="pgrid">
         <section class="set-card" aria-labelledby="setAboutH">
-          <h2 id="setAboutH">About</h2>
+          <div class="dlg-head"><h2 id="setAboutH">About</h2><div class="row-actions" style="margin:0"><button class="btn sm" id="backupSave">Save a backup</button><label class="btn sm" for="backupPick">Load a backup</label></div></div>
           <div class="set-row"><div class="k"><b>Papa Russ Light Co.</b><span id="setVersion">The show builder for Light-O-Rama S6.</span></div><button class="btn sm" id="setNews">What's new</button></div>
           <div class="set-row"><div class="k"><b>Your files stay yours</b><span>Shows, your house and notes are kept in this browser only. The app never uploads them; you attach the zip in the chat yourself.</span></div></div>
           <div class="row-actions"><a class="btn sm" href="https://dylanlane061.github.io/lightorama-sequencer/" target="_blank" rel="noopener">Website</a>
             <a class="btn sm" href="https://github.com/dylanlane061/lightorama-sequencer/releases/latest/download/papa-russ.html" target="_blank" rel="noopener">Offline app</a>
             <a class="btn sm ghost" href="https://github.com/dylanlane061/lightorama-sequencer/blob/main/ONBOARDING.md" target="_blank" rel="noopener">Setup guide</a></div>
         </section>
-      </div>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -1178,7 +1202,7 @@
     <div class="news-addon" id="newsAddon" hidden><div><b id="newsAddonTxt"></b><p>Give it the new one so it can do what's below. One message and one file, about two minutes.</p></div>
       <button class="btn sm green" id="newsUpdate">Update the add-on</button></div>
     <div id="newsList"></div>
-    <div class="news-foot"><button class="linkbtn" id="newsAll">See every version</button><span>Open this again any time from the version number in the sidebar.</span><button class="btn red" id="newsOk">Got it</button></div>
+    <div class="news-foot"><button class="linkbtn" id="newsAll">See every version</button><span>Open this again any time from Profile, under About.</span><button class="btn red" id="newsOk">Got it</button></div>
   </div>
 </div>
 <div class="drawer-back" id="ssBack" hidden><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="ssTitle">
@@ -2060,7 +2084,7 @@ function updateSend() {
 }
 
 let readyDone = false;
-function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; document.body.classList.remove("is-opening"); setTimeout(() => { if (typeof refreshView === "function") { refreshView(); noteArrival(); lightsOn(); } }, 0);
+function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; document.body.classList.remove("is-opening"); if (typeof markHasShow === "function") markHasShow(); setTimeout(() => { if (typeof refreshView === "function") { refreshView(); noteArrival(); lightsOn(); } }, 0);
   SCENES = SHOW.meta.scenes || []; VERSION = SHOW.meta.version || ""; SHOW_KEY = SHOW.meta.showKey || "show";
   SOLO.clear(); HILITE = -1; setPlaying(false);
   document.title = `${SHOW.meta.name} · Papa Russ Light Co.`; document.getElementById("showTitle").textContent = SHOW.meta.name;
@@ -3368,6 +3392,12 @@ async function renderWelcomeShows() { const box = document.getElementById("wshow
   box._list = list; }
 document.getElementById("wshowList").addEventListener("click", e => { const b = e.target.closest("[data-wkey]"); if (!b) return;
   const r = (document.getElementById("wshows")._list || []).find(x => x.key === b.dataset.wkey); if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } });
+
+// back to the show you were watching, from Profile, New show or anywhere else
+function backToShow() { if (!SHOW) return; document.body.classList.remove("home"); startEl.hidden = true; markNav(""); setTimeout(() => { if (typeof refreshView === "function") refreshView(); frame(); }, 0); }
+document.getElementById("backToShow").onclick = backToShow;
+function markHasShow() { const real = !!SHOW; document.body.classList.toggle("has-show", real);
+  if (real) document.getElementById("backToShowLbl").textContent = `Back to ${SHOW.meta.name}`; }
 // ------------------------------------------------------------------ stage view: Fit shows the lights whole, Fill crops to them; zoom on top
 const VIEWPREF = (() => { try { return JSON.parse(localStorage.getItem("pr-stage-view")) || {}; } catch (e) { return {}; } })();
 let FIT = VIEWPREF.fit === "fill" ? "fill" : "fit", ZOOM = Math.min(3, Math.max(1, +VIEWPREF.zoom || 1)), LBOX = null;
@@ -3409,32 +3439,32 @@ function noteArrival() { if (!SHOW || SHOW_KEY === "demo") return; const k = "pr
   document.getElementById("landedTx").innerHTML = `<b>${esc(v)} is here.</b> ${done ? `${esc(aName())} answered ${done} note${done > 1 ? "s" : ""}. See them in Notes.` : `${esc(aName())} sent the new version.`}`;
   const el = document.getElementById("landed"); el.hidden = false; clearTimeout(noteArrival.t); noteArrival.t = setTimeout(() => { el.hidden = true; }, 9000); }
 // ------------------------------------------------------------------ Showroom: show picker, ask menu, show settings, open your last show
-function toggleMenu(btn, menu, open) { open = open ?? menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", open); if (open) (menu.querySelector("button") || menu).focus(); }
+function toggleMenuOf(btn, menu, open) { open = open ?? menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", open); if (open) (menu.querySelector("button") || menu).focus(); }
 async function showsList() { try { return (await recentsDB.all()).filter(x => !isPending(x)).sort((a, b) => b.opened - a.opened); } catch (e) { return []; } }
 const pickBtn = document.getElementById("showPick"), pickMenu = document.getElementById("pickMenu");
-pickBtn.onclick = async () => { if (!pickMenu.hidden) return toggleMenu(pickBtn, pickMenu, false);
+pickBtn.onclick = async () => { if (!pickMenu.hidden) return toggleMenuOf(pickBtn, pickMenu, false);
   const seen = new Set(), list = (await showsList()).filter(r => { const k = r.key.split("|")[0]; if (seen.has(k)) return false; seen.add(k); return true; });
   pickMenu._list = list;
   pickMenu.innerHTML = list.slice(0, 8).map(r => `<button role="menuitem" data-pick="${esc(r.key)}"><b>${esc(r.name || r.key.split("|")[0])}</b><span>${esc(r.version || "")}</span></button>`).join("")
     + (list.length ? "<hr>" : "") + `<button role="menuitem" data-go="open"><b>Open a show file…</b></button><button role="menuitem" data-demo><b>Watch the demo show</b></button>`;
-  toggleMenu(pickBtn, pickMenu, true); };
-pickMenu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; toggleMenu(pickBtn, pickMenu, false);
+  toggleMenuOf(pickBtn, pickMenu, true); };
+pickMenu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; toggleMenuOf(pickBtn, pickMenu, false);
   if (b.dataset.demo) { document.getElementById("demoBtn").click(); return; }
   const r = (pickMenu._list || []).find(x => x.key === b.dataset.pick); if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } });
 const askBtn = document.getElementById("askBtn"), askMenu = document.getElementById("askMenu");
-askBtn.onclick = () => { const p = HOUSE.profile; askMenu.querySelectorAll("[data-job]").forEach(b => { const spec = jobOf(b.dataset.job); b.hidden = !!(spec && !fits(spec, p)); }); toggleMenu(askBtn, askMenu); };
-askMenu.addEventListener("click", e => { const b = e.target.closest("[data-ask]"); toggleMenu(askBtn, askMenu, false); if (b) openAsk(b.dataset.ask, b.querySelector("b").textContent); });
-document.addEventListener("click", e => { if (!e.target.closest(".showname")) toggleMenu(pickBtn, pickMenu, false); if (!e.target.closest(".askwrap") && !askMenu.hidden) toggleMenu(askBtn, askMenu, false); }, true);
-document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!pickMenu.hidden) toggleMenu(pickBtn, pickMenu, false), pickBtn.focus(); if (!askMenu.hidden) toggleMenu(askBtn, askMenu, false), askBtn.focus(); if (!waitMenu.hidden) toggleMenu(turnChip, waitMenu, false), turnChip.focus(); if (!ssBack.hidden) ssBack.hidden = true; } });
+askBtn.onclick = () => { const p = HOUSE.profile; askMenu.querySelectorAll("[data-job]").forEach(b => { const spec = jobOf(b.dataset.job); b.hidden = !!(spec && !fits(spec, p)); }); toggleMenuOf(askBtn, askMenu); };
+askMenu.addEventListener("click", e => { const b = e.target.closest("[data-ask]"); toggleMenuOf(askBtn, askMenu, false); if (b) openAsk(b.dataset.ask, b.querySelector("b").textContent); });
+document.addEventListener("click", e => { if (!e.target.closest(".showname")) toggleMenuOf(pickBtn, pickMenu, false); if (!e.target.closest(".askwrap") && !askMenu.hidden) toggleMenuOf(askBtn, askMenu, false); }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!pickMenu.hidden) toggleMenuOf(pickBtn, pickMenu, false), pickBtn.focus(); if (!askMenu.hidden) toggleMenuOf(askBtn, askMenu, false), askBtn.focus(); if (!waitMenu.hidden) toggleMenuOf(turnChip, waitMenu, false), turnChip.focus(); if (!ssBack.hidden) ssBack.hidden = true; } });
 const turnChip = document.getElementById("showTurn"), waitMenu = document.getElementById("waitMenu");
 turnChip.onclick = e => { e.stopPropagation(); const t = turns.get(SHOW_KEY); if (!t) return;
   document.getElementById("waitMenuHead").textContent = `Sent ${whenAgo(t.sent)}. When ${t.next || "the new version"} is ready, ${t.assistant || aName()} gives you a zip.`;
-  waitMenu.querySelector('[data-wm="copy"]').hidden = !t.msg; toggleMenu(turnChip, waitMenu); };
-waitMenu.addEventListener("click", async e => { const b = e.target.closest("button"); if (!b) return; toggleMenu(turnChip, waitMenu, false); const t = turns.get(SHOW_KEY);
+  waitMenu.querySelector('[data-wm="copy"]').hidden = !t.msg; toggleMenuOf(turnChip, waitMenu); };
+waitMenu.addEventListener("click", async e => { const b = e.target.closest("button"); if (!b) return; toggleMenuOf(turnChip, waitMenu, false); const t = turns.get(SHOW_KEY);
   if (b.dataset.wm === "zip") { WAIT_KEY = SHOW_KEY; document.getElementById("backPick").click(); }
   if (b.dataset.wm === "copy" && t) toast(await copyText(t.msg) ? "Copied. Paste it in the same chat." : "Copy was blocked here.");
   if (b.dataset.wm === "forget") { turns.clear(SHOW_KEY); updateSend(); renderNotes && renderNotes(); toast("Okay, it's your turn again."); } });
-document.addEventListener("click", e => { if (!waitMenu.hidden && !e.target.closest("#waitMenu")) toggleMenu(turnChip, waitMenu, false); }, true);
+document.addEventListener("click", e => { if (!waitMenu.hidden && !e.target.closest("#waitMenu")) toggleMenuOf(turnChip, waitMenu, false); }, true);
 const ssBack = document.getElementById("ssBack");
 document.getElementById("ssClose").onclick = () => { ssBack.hidden = true; };
 ssBack.addEventListener("click", e => { if (e.target === ssBack) ssBack.hidden = true; });
@@ -3461,7 +3491,7 @@ document.getElementById("showSetBtn").onclick = async () => { if (!SHOW) return;
     if (e.target.id === "ssEdit") { ssBack.hidden = true; document.getElementById("sendBtn").click(); const w = document.getElementById("wish"); if (w) { w.placeholder = "What should change from what you first asked for? A different feel, other colors, a prop to feature…"; w.focus(); } return; }
     if (v) { const r = vers.find(x => x.key === v.dataset.ver); ssBack.hidden = true; if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } return; }
     if (e.target.id === "ssForget" && confirm(`Forget ${SHOW.meta.name} and all its versions in this browser?`)) {
-      for (const r of vers) { try { await recentsDB.del(r.key); } catch (err) { /* ignore */ } } turns.clear(base); ssBack.hidden = true; goHome(); showView("home"); } }; };
+      for (const r of vers) { try { await recentsDB.del(r.key); } catch (err) { /* ignore */ } } turns.clear(base); ssBack.hidden = true; document.body.classList.remove("has-show"); goHome(); showView("home"); } }; };
 async function openLastShow() { const r = (await showsList())[0]; document.body.classList.remove("booting"); if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } else renderWelcomeShows(); }
 // ------------------------------------------------------------------ start
 Object.defineProperty(window, "SHOW", { get: () => SHOW });
