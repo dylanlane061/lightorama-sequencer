@@ -3309,7 +3309,7 @@ async function openLastShow() { const r = (await showsList())[0]; if (r) { Objec
 // ------------------------------------------------------------------ start
 Object.defineProperty(window, "SHOW", { get: () => SHOW });
 if (SHOW) setupShow(SHOW, EMBED_BG.startsWith("__") ? "" : EMBED_BG);
-else if (!document.body.classList.contains("snap")) { document.getElementById("showTitle").textContent = "Papa Russ Light Co."; goHome(); showView("home"); renderSlots(); openLastShow(); }
+else if (!document.body.classList.contains("snap")) { document.getElementById("showTitle").textContent = "Papa Russ Light Co."; goHome(); showView("home"); renderSlots(); if (location.hash === "#demo") document.getElementById("demoBtn").click(); else openLastShow(); }
 for (let i = 0; i < 1; i++) addMoment();
 renderNew(); applyAssistant(); loadHouse();
 if (!SHOW && !document.body.classList.contains("snap") && APP_VERSION) {
