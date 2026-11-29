@@ -809,8 +809,6 @@
   .note.ask { border-color: var(--pine-line); }
   .note .askttl { font-size: 12.5px; font-weight: 650; color: var(--gold); }
   .note .txt { white-space: pre-line; }
-  .opening { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; gap: 12px; background: rgba(6,8,12,.86); color: var(--ink-muted); font-weight: 550; }
-  body.is-opening .opening { display: flex; } body.is-opening .opening .chase i { animation-iteration-count: infinite; }
   body.booting #start, body.booting main { visibility: hidden; }
   .wshows { width: 100%; text-align: left; margin-top: 18px; } .wshows h3 { font-size: 14px; color: var(--ink-faint); font-weight: 600; margin: 0 0 8px; }
   .wshow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin-bottom: 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; text-align: left; }
@@ -830,9 +828,29 @@
   .news-top .btn { background: var(--surface-sunken); border-color: var(--line-strong); color: var(--ink); }
   /* back to the show you were watching */
   #backToShow { display: none; max-width: 300px; } #backToShow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } body.home.has-show #backToShow { display: inline-flex; }
+  /* loading screen */
+  .loader { position: fixed; left: 0; right: 0; top: var(--bar-h); bottom: 0; z-index: 25; display: none; place-items: center;
+    background: radial-gradient(70% 60% at 50% 42%, #1A1712 0%, var(--bg) 70%); }
+  body.booting .loader, body.is-opening .loader { display: grid; animation: loaderIn .25s ease-out; }
+  .loader-in { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 0 16px; }
+  .strand { position: relative; width: 560px; height: 110px; max-width: calc(100vw - 32px); margin-bottom: 18px; }
+  .strand .wire { position: absolute; left: 0; top: 0; width: 100%; height: 60px; }
+  .lbulb { position: absolute; width: 20px; height: 34px; transform-origin: 50% 0; animation: sway 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.35s); }
+  .lbulb span { position: absolute; inset: 0; }
+  .lbulb .lit { opacity: 0; will-change: opacity; animation: chaseOn 1.8s ease-in-out infinite; animation-delay: calc(var(--i) * .2s); }
+  .lbulb .halo { position: absolute; left: 50%; top: 62%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, transparent) 0%, transparent 65%); }
+  .loader h2 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.01em; color: var(--ink); }
+  .loader p { margin: 0; color: var(--ink-faint); font-size: 14.5px; }
+  @keyframes chaseOn { 0%, 100% { opacity: 0; } 18%, 46% { opacity: 1; } 70% { opacity: .15; } }
+  @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  @keyframes loaderIn { from { opacity: 0; } }
+  body.booting .appbar .viewname, body.booting .appbar .showname, body.booting #backToShow { visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) { .lbulb, .lbulb .lit { animation: none; } .lbulb .lit { opacity: 1; } }
+  .loader.out { opacity: 0; transition: opacity .25s ease-in; }
 </style>
 </head>
-<body>
+<body class="booting">
 <nav class="side" aria-label="Papa Russ">
   <a class="brand" href="https://dylanlane061.github.io/lightorama-sequencer/" title="Papa Russ website" target="_blank" rel="noopener">
     <svg viewBox="0 0 30 36" aria-hidden="true"><path d="M15 2.5c6.5 6.6 9.7 12 9.7 17.3a9.7 9.7 0 0 1-19.4 0C5.3 14.5 8.5 9.1 15 2.5z" fill="#f6c453"/><path d="M15 9c3.2 3.7 4.8 6.9 4.8 10" stroke="#fff6d8" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/><rect x="10" y="29" width="10" height="5" rx="1.6" fill="#cfe6d8"/></svg>
@@ -1085,7 +1103,6 @@
   <div class="theatre">
     <div id="stagewrap">
       <canvas id="stage" aria-label="The house, lit by the show"></canvas>
-      <div class="opening" id="opening" aria-live="polite"><span class="chase" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="openingTx">Opening the show…</span></div>
       <div class="stage-hint">Click lights on the house to tag which props you mean</div>
       <div class="viewctl" role="group" aria-label="Stage size">
         <button data-fit="fit" aria-pressed="true" title="Show the whole house">Fit</button><button data-fit="fill" aria-pressed="false" title="Fill the stage with the lights">Fill</button>
@@ -1209,6 +1226,13 @@
   <header><div><span class="muted">Show settings</span><h2 id="ssTitle"></h2><span class="muted small">Only this show. Things for every show are in your Profile.</span></div>
     <button class="btn icon ghost" id="ssClose" aria-label="Close"><svg class="i" viewBox="0 0 14 14" aria-hidden="true"><path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></header>
   <div class="body" id="ssBody"></div></aside></div>
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader-in">
+    <div class="strand" aria-hidden="true"><svg class="wire" viewBox="0 0 560 60" width="560" height="60"><polyline points="0,14.0 8,15.5 16,17.0 24,18.6 32,20.1 40,21.6 48,23.0 56,24.5 64,25.9 72,27.4 80,28.8 88,30.1 96,31.4 104,32.7 112,34.0 120,35.2 128,36.4 136,37.5 144,38.6 152,39.6 160,40.6 168,41.5 176,42.4 184,43.2 192,43.9 200,44.6 208,45.3 216,45.8 224,46.3 232,46.8 240,47.1 248,47.5 256,47.7 264,47.9 272,48.0 280,48.0 288,48.0 296,47.9 304,47.7 312,47.5 320,47.1 328,46.8 336,46.3 344,45.8 352,45.3 360,44.6 368,43.9 376,43.2 384,42.4 392,41.5 400,40.6 408,39.6 416,38.6 424,37.5 432,36.4 440,35.2 448,34.0 456,32.7 464,31.4 472,30.1 480,28.8 488,27.4 496,25.9 504,24.5 512,23.0 520,21.6 528,20.1 536,18.6 544,17.0 552,15.5 560,14.0" fill="none" stroke="#4A463F" stroke-width="1.6"/></svg><div class="lbulb" style="left:21.1px;top:17.9px;--c:#E5534B;--i:0"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#E5534B" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#E5534B" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:83.3px;top:29.0px;--c:#63C77E;--i:1"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#63C77E" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#63C77E" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:145.6px;top:38.0px;--c:#F4B443;--i:2"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#F4B443" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#F4B443" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:207.8px;top:43.9px;--c:#7FB0EE;--i:3"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#7FB0EE" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#7FB0EE" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:270.0px;top:46.0px;--c:#FFE3B8;--i:4"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#FFE3B8" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#FFE3B8" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:332.2px;top:43.9px;--c:#E5534B;--i:5"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#E5534B" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#E5534B" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:394.4px;top:38.0px;--c:#63C77E;--i:6"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#63C77E" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#63C77E" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:456.7px;top:29.0px;--c:#F4B443;--i:7"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#F4B443" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#F4B443" opacity="1"/></svg><i class="halo"></i></span></div><div class="lbulb" style="left:518.9px;top:17.9px;--c:#7FB0EE;--i:8"><span class="dim"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#7FB0EE" opacity="0.22"/></svg></span><span class="lit"><svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="1.5" fill="#4A463F"/><path d="M10 33c7-5 7.5-15.5 0-25c-7.5 9.5-7 20 0 25z" fill="#7FB0EE" opacity="1"/></svg><i class="halo"></i></span></div></div>
+    <h2 id="loaderTitle">Opening your show</h2>
+    <p id="loaderSub">Getting the lights ready…</p>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="landed" id="landed" role="status" hidden><span class="chase" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="landedTx"></span><button class="btn icon ghost sm" id="landedX" aria-label="Dismiss"><svg class="i" viewBox="0 0 14 14" aria-hidden="true"><path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
 <audio id="au" preload="auto" data-src="__AUDIO__"></audio>
@@ -1219,7 +1243,7 @@
 let SHOW = /*__SHOW__*/null;
 const EMBED_BG = "__BG__";
 const Q = new URLSearchParams(location.search);
-if (Q.get("snap")) document.body.classList.add("snap");
+if (Q.get("snap")) { document.body.classList.add("snap"); document.body.classList.remove("booting"); }
 
 // ------------------------------------------------------------------ show reader
 // A JavaScript port of scripts/lor_layout.py and the Builder in scripts/lor_show.py, so the
@@ -2084,7 +2108,7 @@ function updateSend() {
 }
 
 let readyDone = false;
-function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; document.body.classList.remove("is-opening"); if (typeof markHasShow === "function") markHasShow(); setTimeout(() => { if (typeof refreshView === "function") { refreshView(); noteArrival(); lightsOn(); } }, 0);
+function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; hideLoader(); if (typeof markHasShow === "function") markHasShow(); setTimeout(() => { if (typeof refreshView === "function") { refreshView(); noteArrival(); lightsOn(); } }, 0);
   SCENES = SHOW.meta.scenes || []; VERSION = SHOW.meta.version || ""; SHOW_KEY = SHOW.meta.showKey || "show";
   SOLO.clear(); HILITE = -1; setPlaying(false);
   document.title = `${SHOW.meta.name} · Papa Russ Light Co.`; document.getElementById("showTitle").textContent = SHOW.meta.name;
@@ -3378,10 +3402,22 @@ function sendGoby() { const out = [], missing = [];
     for (const g of n.goby || []) { if (g.kind === "link") out.push(Object.assign({}, g)); else missing.push(g.name); } }
   return { goby: out, missing }; }
 
+
+let LOADER_T0 = 0;
+function hideLoader() {   // at least a moment on screen, then fade, so a quick open doesn't flash
+  const wait = Math.max(0, 550 - (performance.now() - LOADER_T0));
+  setTimeout(() => { const el = document.getElementById("loader"); el.classList.add("out");
+    setTimeout(() => { document.body.classList.remove("is-opening", "booting"); el.classList.remove("out"); }, 260); }, wait); }
+// the loading screen: a strand of bulbs that chase while a show is read. Only opacity and transform animate,
+// so the browser keeps it moving even while the page is busy reading a big show.
+function setLoader(name) { const pretty = String(name || "").replace(/[\s_-]*v(\d+)$/i, " · v$1");
+  document.getElementById("loaderTitle").textContent = pretty ? `Opening ${pretty}` : "Opening your show";
+  document.getElementById("loaderSub").textContent = "Getting the lights ready…";
+  try { if (name) localStorage.setItem("pr-last-show", name); } catch (e) { /* fine */ } }
 // opening a show: change screens at once and say so; the reading happens after the screen has changed
 function showOpening(name) { setPlaying(false); closeNote(); if (typeof closeAsk === "function") closeAsk();
   document.body.classList.remove("home", "booting"); startEl.hidden = true; markNav("");
-  document.body.classList.add("is-opening"); document.getElementById("openingTx").textContent = `Opening ${name.replace(/[\s_-]*v(\d+)$/i, " v$1")}…`;
+  document.body.classList.add("is-opening"); setLoader(name); LOADER_T0 = performance.now();
   document.getElementById("showTitle").textContent = name.replace(/[\s_-]*v\d+$/i, ""); document.getElementById("previewName").textContent = ""; document.getElementById("showTurn").hidden = true; }
 
 async function renderWelcomeShows() { const box = document.getElementById("wshows"); if (!box) return;
@@ -3495,8 +3531,10 @@ document.getElementById("showSetBtn").onclick = async () => { if (!SHOW) return;
 async function openLastShow() { const r = (await showsList())[0]; document.body.classList.remove("booting"); if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } else renderWelcomeShows(); }
 // ------------------------------------------------------------------ start
 Object.defineProperty(window, "SHOW", { get: () => SHOW });
+LOADER_T0 = performance.now();
+if (document.body.classList.contains("snap") || (!SHOW && location.hash === "#demo")) document.body.classList.remove("booting");
 if (SHOW) setupShow(SHOW, EMBED_BG.startsWith("__") ? "" : EMBED_BG);
-else if (!document.body.classList.contains("snap")) { document.getElementById("showTitle").textContent = "Papa Russ Light Co."; goHome(); showView("home"); renderSlots(); if (location.hash === "#demo") document.getElementById("demoBtn").click(); else { document.body.classList.add("booting"); openLastShow(); } }
+else if (!document.body.classList.contains("snap")) { document.getElementById("showTitle").textContent = "Papa Russ Light Co."; goHome(); showView("home"); renderSlots(); if (location.hash === "#demo") document.getElementById("demoBtn").click(); else { document.body.classList.add("booting"); let last = ""; try { last = localStorage.getItem("pr-last-show") || ""; } catch (e) { /* fine */ } setLoader(last); openLastShow(); } }
 for (let i = 0; i < 1; i++) addMoment();
 renderNew(); applyAssistant(); loadHouse();
 if (!SHOW && !document.body.classList.contains("snap") && APP_VERSION) {
