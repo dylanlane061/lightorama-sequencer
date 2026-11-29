@@ -768,7 +768,9 @@
   .prow { gap: 10px; }
   .ho-steps.one .ho-msg .row-actions [data-ho] { display: none; }
   .ho-steps.one .ho-msg { margin-top: 10px; }
-  .ho-steps.one { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) !important; display: grid; }
+  .ho-dlg .ho-steps.one { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) !important; display: grid; }
+  .ho-steps.one [data-both] { width: 100%; justify-content: center; }
+  .handoff.flat .ho-steps.one { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .ho-steps.one .ho-msg .ho-block { display: none; }
   .ho-steps.one [data-both] { white-space: normal; height: auto; min-height: 46px; padding: 10px 18px; text-align: left; }
   /* a new version arrives: four bulbs chase once, then the message rests */
@@ -780,6 +782,25 @@
   @keyframes chase { 0%, 100% { background: #3A3630; box-shadow: none; } 30%, 60% { background: var(--c); box-shadow: 0 0 8px var(--c); } }
   @keyframes landIn { from { opacity: 0; transform: translate(-50%, -8px); } }
   @media (prefers-reduced-motion: reduce) { .landed, .chase i { animation: none; } .chase i { background: var(--c); } }
+  .wmenu { left: auto; min-width: 320px; }
+  .wm-head { margin: 4px 10px 8px; color: var(--ink-muted); font-size: 13.5px; }
+  .ss-h { display: flex; align-items: baseline; justify-content: space-between; }
+  .drawer .row > span.k { flex: 0 0 110px; color: var(--ink-faint); }
+  .drawer .row > span.k + span { flex: 1; }
+  .sentnote { margin: 0 0 10px; color: var(--ink-faint); font-size: 13.5px; text-align: center; }
+  .welcome { max-width: 760px; margin: 6vh auto 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .welcome h2 { font-size: 32px; letter-spacing: -.02em; margin: 6px 0 0; }
+  .wbulb { width: 34px; height: 42px; filter: drop-shadow(0 0 14px rgba(244,180,67,.7)); }
+  .wcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; margin-top: 18px; }
+  .wcard { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; padding: 18px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--card); cursor: pointer; color: var(--ink); }
+  .wcard b { font-size: 16px; } .wcard span { color: var(--ink-faint); font-size: 14px; }
+  .wcard:hover { border-color: #4A463F; background: var(--surface-sunken); }
+  .wcard.main { border-color: var(--pine-line); background: var(--pine-soft); }
+  .wconnect { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 12px 16px; border-radius: 12px; border: 1px dashed var(--line-strong); background: none; color: var(--ink-muted); cursor: pointer; text-align: left; }
+  .wconnect span:nth-child(2) { flex: 1; } .wconnect b { color: var(--gold); }
+  .wconnect .d { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+  body.asst-ready .wconnect, body.home[data-view="home"] #asstChip { display: none !important; }
+  @media (max-width: 700px) { .wcards { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -803,7 +824,14 @@
 </nav>
 <header class="appbar">
   <div class="viewname"><h1 id="viewTitle">Your shows</h1><span class="sub" id="viewSub"></span></div>
-  <div class="showname" id="showname"><button class="picker" id="showPick" aria-haspopup="menu" aria-expanded="false" aria-controls="pickMenu"><span id="showTitle">Papa Russ Light Co.</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="menu" id="pickMenu" role="menu" hidden></div><span class="sub" id="previewName"></span><button class="status" id="showTurn" hidden></button></div>
+  <div class="showname" id="showname"><button class="picker" id="showPick" aria-haspopup="menu" aria-expanded="false" aria-controls="pickMenu"><span id="showTitle">Papa Russ Light Co.</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="menu" id="pickMenu" role="menu" hidden></div><span class="sub" id="previewName"></span><button class="status" id="showTurn" hidden aria-haspopup="menu" aria-expanded="false"></button>
+    <div class="menu wmenu" id="waitMenu" role="menu" hidden>
+      <p class="wm-head" id="waitMenuHead"></p>
+      <button role="menuitem" data-wm="zip"><b>Choose the zip it sent back</b><span>Or drop it anywhere on the app</span></button>
+      <button role="menuitem" data-wm="copy"><b>Copy the message again</b><span>If it didn't paste the first time</span></button>
+      <button role="menuitem" data-go="help"><b>Stuck in the chat?</b><span>A message for each problem</span></button>
+      <hr><button role="menuitem" data-wm="forget"><b>I didn't send it</b><span>It's your turn again</span></button>
+    </div></div>
   <span class="grow"></span>
   <button class="asst-chip" id="asstChip" hidden><span class="d" aria-hidden="true"></span><span class="lbl">Your AI assistant isn't connected yet</span><b>Set it up</b></button>
   <button class="btn ghost" id="showSetBtn"><svg class="i" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h12M4 14h12"/><circle cx="8" cy="6" r="2" fill="var(--card)"/><circle cx="13" cy="14" r="2" fill="var(--card)"/></svg><span class="lbl">Show settings</span></button>
@@ -814,7 +842,19 @@
 <section id="start" aria-labelledby="viewTitle" hidden>
   <!-- home: your shows, and ways to start -->
   <div class="view" data-view="home">
-    <div class="home-grid">
+    <div class="welcome">
+      <svg class="wbulb" viewBox="0 0 30 36" aria-hidden="true"><path d="M15 2.5c6.5 6.6 9.7 12 9.7 17.3a9.7 9.7 0 0 1-19.4 0C5.3 14.5 8.5 9.1 15 2.5z" fill="#F4B443"/><rect x="10" y="29" width="10" height="5" rx="1.6" fill="#5C5850"/></svg>
+      <h2>Let's light up your house</h2>
+      <p class="muted">Make a show from a song, open one you already have, or watch the demo first.</p>
+      <div class="wcards">
+        <button class="wcard main" data-go="new"><b>New show</b><span>A song and a few words about what you want</span></button>
+        <button class="wcard" data-go="open"><b>Open a show</b><span>A .loredit or a zip from your assistant</span></button>
+        <button class="wcard" id="demoBtn"><b>Watch the demo</b><span>A made-up house, no files needed</span></button>
+      </div>
+      <button class="wconnect" data-setup id="welcomeSetup"><span class="d" aria-hidden="true"></span><span>Connect your AI assistant once, so it can build your shows.</span><b>Set it up</b></button>
+      <p class="muted small">Got files back from your assistant? Drop them anywhere on this page.</p>
+    </div>
+    <div class="home-grid" hidden>
       <div>
         <div class="dropstrip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 19h16"/></svg>
           <span><b>Got files back from <span class="a-name">your assistant</span>?</b> Drop them anywhere on this page. The app opens them with the right show.</span></div>
@@ -831,7 +871,7 @@
           <span><b>Make a character sing</b><span>A face or the tree mouths the words</span></span></button>
         <button class="start" data-go="jobs" data-job="s6-different"><span class="ill"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="20" rx="2.5" fill="#fff" stroke="#134a32" stroke-width="2"/><path d="M15 33h10M20 28v5" stroke="#134a32" stroke-width="2" stroke-linecap="round"/><path d="M10 22l5-6 4 4 3-3 6 5" fill="none" stroke="#c62f38" stroke-width="2" stroke-linejoin="round"/></svg></span>
           <span><b>It looked different in S6</b><span>Tell <span class="a-name">your assistant</span> what S6 did</span></span></button>
-        <p class="home-links">No show yet? <button class="linkbtn" id="demoBtn">Try the demo show</button>, no files needed.</p>
+        
       </div>
     </div>
   </div>
@@ -1068,6 +1108,7 @@
     <section class="pane" data-pane="effects" role="tabpanel" hidden><div id="legend"></div></section>
     <section class="pane about" data-pane="about" role="tabpanel" hidden><div id="notes"></div></section>
     <div class="sendbar">
+      <p class="sentnote" id="sentNote" hidden></p>
       <div class="askwrap"><button class="btn ghost askbtn" id="askBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="askMenu">Ask&nbsp;<span class="a-name">your assistant</span>&nbsp;for something else<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m3 7.5 3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
         <div class="menu up" id="askMenu" role="menu" hidden>
           <button role="menuitem" data-go="jobs" data-job="more-like"><b>Make it more like…</b><span>Borrow a look from a show you like</span></button>
@@ -1705,6 +1746,7 @@ function draw() {
   for (let i = 0; i < N; i++) {
     const j = i * 3; let r = COL[j], g = COL[j + 1], b = COL[j + 2]; const d = DIMF[i];
     if (SOLO.size && !SOLO.has(PROP_OF[i])) r = g = b = 0;
+    if (SWEEP) { const k = SWEEP.k(PX[i]); if (k > 0) { r = Math.max(r, 255 * k); g = Math.max(g, 196 * k); b = Math.max(b, 120 * k); } }
     if (r + g + b < 6) { if (opt.unlit) { lctx.fillStyle = "rgba(150,168,198,0.30)"; lctx.fillRect(PX[i] - 0.8, PY[i] - 0.8, 1.6, 1.6); } continue; }
     r = Math.min(255, r * d) | 0; g = Math.min(255, g * d) | 0; b = Math.min(255, b * d) | 0;
     lctx.fillStyle = `rgb(${r},${g},${b})`; const R = RAD[i]; lctx.fillRect(PX[i] - R, PY[i] - R, R * 2, R * 2);
@@ -1995,11 +2037,12 @@ function updateSend() {
   chip.hidden = false; chip.className = "status " + (t ? "theirs" : "yours");
   chip.textContent = t ? `With ${t.assistant || aName()}` : "Your turn";
   chip.title = t ? "See what was sent and how to bring it back" : ""; document.body.classList.toggle("waiting", !!t);
-  if (t) chip.textContent = `${t.assistant || aName()} is making ${t.next || "the next version"}`;
+  if (t) { const who = t.assistant || aName(); chip.textContent = `${who[0].toUpperCase() + who.slice(1)} is making ${t.next || "the next version"}`; }
+  const sn = document.getElementById("sentNote"); if (sn) { sn.hidden = !t; sn.textContent = t ? `${t.notes ? "Your notes went" : "Your message went"} to ${t.assistant || aName()}. New notes wait for the next round.` : ""; }
 }
 
 let readyDone = false;
-function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; setTimeout(() => { if (typeof refreshView === "function") { refreshView(); noteArrival(); } }, 0);
+function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; setTimeout(() => { if (typeof refreshView === "function") { refreshView(); noteArrival(); lightsOn(); } }, 0);
   SCENES = SHOW.meta.scenes || []; VERSION = SHOW.meta.version || ""; SHOW_KEY = SHOW.meta.showKey || "show";
   SOLO.clear(); HILITE = -1; setPlaying(false);
   document.title = `${SHOW.meta.name} · Papa Russ Light Co.`; document.getElementById("showTitle").textContent = SHOW.meta.name;
@@ -2150,7 +2193,7 @@ const recentsDB = (() => {
   return { all: () => tx("readonly", st => st.getAll()), put: v => tx("readwrite", st => st.put(v)), del: k => tx("readwrite", st => st.delete(k)) };
 })();
 // Earlier files for a show: its recent versions, or the layout and song kept when a new show was sent to the assistant.
-const isPending = r => /^(files|house|goby)\|/.test(r.key);   // kept files that aren't a show version: a sent new show, your house, shows you like
+const isPending = r => /^(files|house|goby|brief)\|/.test(r.key);   // kept files that aren't a show version: a sent new show, your house, shows you like
 async function savedFilesFor(showKey) {
   let all = []; try { all = await recentsDB.all(); } catch (e) { return {}; }
   const mine = all.filter(r => r.key === "files|" + showKey || r.key.startsWith(showKey + "|")).sort((a, b) => b.opened - a.opened), out = {};
@@ -2373,7 +2416,7 @@ function applyAssistant() {
   document.querySelectorAll(".a-name").forEach(s => { s.textContent = aName(); });
   document.querySelectorAll(".a-cap").forEach(s => { s.textContent = aTitle(); });
   const ready = !!(ASSIST && ASSIST.ready), chip = document.getElementById("asstChip");
-  chip.hidden = ready || document.body.classList.contains("snap");
+  chip.hidden = ready || document.body.classList.contains("snap"); document.body.classList.toggle("asst-ready", ready);
   chip.querySelector(".lbl").textContent = ASSIST ? `${ASSIST.name} isn't connected yet` : "Your AI assistant isn't connected yet";
   updateSend();
   if (document.body.classList.contains("home")) { const sub = VIEW_TITLES[VIEW] && VIEW_TITLES[VIEW][1]; if (typeof sub === "function") document.getElementById("viewSub").textContent = sub(); }
@@ -2823,6 +2866,8 @@ function bundleCfg(o) {   // a hand-off card that saves the zip, copies the mess
     blocked: o.blocked,
     make: async () => buildBundle(await o.files()),
     onCopy: text => { const c = o.ctx(), key = keyOf(c.show);
+      if (c.job === "new-show") recentsDB.put({ key: "brief|" + key, name: c.show, version: "", opened: 0, files: {}, asks: c.asks || {},
+        goby: (c.goby || []).map(g => ({ name: g.name || "", kind: g.kind || g.type || "" })) }).catch(() => {});
       turns.set(key, { name: c.show, job: c.job, version: c.version || "", next: c.to || "", file: c.out || "", reply: `${fileSafe(c.show)}${c.to ? " " + c.to : ""} - for the app.zip`,
         goby: !!(c.goby && c.goby.length), notes: (c.notes || []).length, msg: text, files: [zipNameFor(c.show, c.from)] });
       WAIT_KEY = key; if (o.onCopy) o.onCopy(); updateSend(); },
@@ -2844,7 +2889,7 @@ document.addEventListener("click", async e => { const b = e.target.closest("[dat
 
 // ------------------------------------------------------------------ home views
 let VIEW = "home";
-const VIEW_TITLES = { home: ["Your shows", ""], open: ["Open a show", ""], new: ["Make a new show", () => `${aTitle()} builds it from what you say here`],
+const VIEW_TITLES = { home: ["Welcome", ""], open: ["Open a show", ""], new: ["Make a new show", () => `${aTitle()} builds it from what you say here`],
   wait: ["Waiting on your assistant", ""], jobs: ["More jobs", () => HOUSE.layout ? `Picked for your house, ${HOUSE.layout.name}` : `Other things ${aName()} can do for your shows`], help: ["Stuck in the chat?", ""],
   settings: ["Profile", "Things for every show, and your shows"] };
 function markNav(name) { document.querySelectorAll("[data-nav]").forEach(b => { if (b.dataset.nav === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }); }
@@ -3262,6 +3307,16 @@ stagewrap.querySelector(".viewctl").addEventListener("click", e => { const b = e
 new ResizeObserver(() => applyView()).observe(stagewrap);
 function refreshView() { LBOX = lightsBox(); applyView(); }
 
+
+// lights on: when a version opens, a warm wave runs across the house once, left to right, then the show takes over
+let SWEEP = null;
+function lightsOn() { if (document.body.classList.contains("snap") || !W || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const t0 = performance.now(), dur = 1300, band = W * .22;
+  const step = () => { const p = (performance.now() - t0) / dur; if (p >= 1.25 || playing) { SWEEP = null; frame(); return; }
+    const x = -band + p * (W + band * 2);
+    SWEEP = { k: px => { const d = x - px; return d < 0 ? 0 : d < band ? (1 - d / band) * .85 : Math.max(0, .18 - (d - band) / W * .4) * Math.max(0, 1 - (p - 1) * 4); } };
+    frame(); requestAnimationFrame(step); };
+  requestAnimationFrame(step); }
 // a newer version of a show you've watched before: say so, once
 document.getElementById("landedX").onclick = () => { document.getElementById("landed").hidden = true; };
 function noteArrival() { if (!SHOW || SHOW_KEY === "demo") return; const k = "pr-seen-ver:" + SHOW_KEY, num = v => +((String(v).match(/v(\d+)$/i) || [])[1] || 1);
@@ -3287,8 +3342,16 @@ const askBtn = document.getElementById("askBtn"), askMenu = document.getElementB
 askBtn.onclick = () => { const p = HOUSE.profile; askMenu.querySelectorAll("[data-job]").forEach(b => { const spec = jobOf(b.dataset.job); b.hidden = !!(spec && !fits(spec, p)); }); toggleMenu(askBtn, askMenu); };
 askMenu.addEventListener("click", () => toggleMenu(askBtn, askMenu, false));
 document.addEventListener("click", e => { if (!e.target.closest(".showname")) toggleMenu(pickBtn, pickMenu, false); if (!e.target.closest(".askwrap") && !askMenu.hidden) toggleMenu(askBtn, askMenu, false); }, true);
-document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!pickMenu.hidden) toggleMenu(pickBtn, pickMenu, false), pickBtn.focus(); if (!askMenu.hidden) toggleMenu(askBtn, askMenu, false), askBtn.focus(); if (!ssBack.hidden) ssBack.hidden = true; } });
-document.getElementById("showTurn").onclick = () => { if (turns.get(SHOW_KEY)) { goHome(); showView("wait", SHOW_KEY); } };
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!pickMenu.hidden) toggleMenu(pickBtn, pickMenu, false), pickBtn.focus(); if (!askMenu.hidden) toggleMenu(askBtn, askMenu, false), askBtn.focus(); if (!waitMenu.hidden) toggleMenu(turnChip, waitMenu, false), turnChip.focus(); if (!ssBack.hidden) ssBack.hidden = true; } });
+const turnChip = document.getElementById("showTurn"), waitMenu = document.getElementById("waitMenu");
+turnChip.onclick = e => { e.stopPropagation(); const t = turns.get(SHOW_KEY); if (!t) return;
+  document.getElementById("waitMenuHead").textContent = `Sent ${whenAgo(t.sent)}. When ${t.next || "the new version"} is ready, ${t.assistant || aName()} gives you a zip.`;
+  waitMenu.querySelector('[data-wm="copy"]').hidden = !t.msg; toggleMenu(turnChip, waitMenu); };
+waitMenu.addEventListener("click", async e => { const b = e.target.closest("button"); if (!b) return; toggleMenu(turnChip, waitMenu, false); const t = turns.get(SHOW_KEY);
+  if (b.dataset.wm === "zip") { WAIT_KEY = SHOW_KEY; document.getElementById("backPick").click(); }
+  if (b.dataset.wm === "copy" && t) toast(await copyText(t.msg) ? "Copied. Paste it in the same chat." : "Copy was blocked here.");
+  if (b.dataset.wm === "forget") { turns.clear(SHOW_KEY); updateSend(); renderNotes && renderNotes(); toast("Okay, it's your turn again."); } });
+document.addEventListener("click", e => { if (!waitMenu.hidden && !e.target.closest("#waitMenu")) toggleMenu(turnChip, waitMenu, false); }, true);
 const ssBack = document.getElementById("ssBack");
 document.getElementById("ssClose").onclick = () => { ssBack.hidden = true; };
 ssBack.addEventListener("click", e => { if (e.target === ssBack) ssBack.hidden = true; });
@@ -3296,12 +3359,23 @@ document.getElementById("showSetBtn").onclick = async () => { if (!SHOW) return;
   const base = SHOW_KEY, vers = (await showsList()).filter(r => r.key.split("|")[0] === base), F = CURRENT.files || {};
   document.getElementById("ssTitle").textContent = SHOW.meta.name;
   const song = F.song ? esc(F.song.name || F.song) : "No music";
+  let brief = null; try { brief = (await recentsDB.all()).find(r => r.key === "brief|" + base); } catch (e) { /* none */ }
+  const A = (brief && brief.asks) || {}, list = v => Array.isArray(v) ? v.join(", ") : v;
+  const rows = [["Feel", A.feel], ["Colors", list(A.colors)], ["Never", list(A.never)], ["Feature", list(A.props)],
+    ["Big moments", (A.moments || []).map(m => (m.t ? m.t + " " : "") + m.what).join("; ")], ["Must have", A.must], ["Leave out", A.avoid]].filter(([, v]) => v && String(v).trim());
+  const briefRows = rows.length ? rows.map(([k, v]) => `<div class="row"><span class="k">${k}</span><span>${esc(v)}</span></div>`).join("")
+    : '<div class="row"><span class="muted">Not kept for this show. Shows made from now on remember it.</span></div>';
+  const gobyRows = brief && (brief.goby || []).length ? brief.goby.map(g => `<div class="row"><span>${esc(g.name)}</span><span class="muted small">${esc(g.kind)}</span></div>`).join("")
+    : '<div class="row"><span class="muted">None. Add some in your next send with "Make it more like…".</span></div>';
   document.getElementById("ssBody").innerHTML = `<div><b>Song</b><div class="row"><span>${song}</span></div><p class="muted small">A show is built to its song. For a different song, make a new show.</p></div>
     <div><b>Layout</b><div class="row"><span>${esc(SHOW.meta.preview || "Your house")}</span></div><p class="muted small">Your house layout is set in your Profile.</p></div>
+    <div><div class="ss-h"><b>What you asked for</b><button class="linkbtn" id="ssEdit">Change it</button></div><p class="muted small">From when you made it. Changes go with your next send.</p>${briefRows}</div>
+    <div><b>Shows to go by</b>${gobyRows}</div>
     <div><b>Versions</b>${vers.map(r => `<div class="row"><span>${esc(r.version || "")}</span>${r.version === VERSION ? '<span class="muted small">Watching</span>' : `<button class="btn sm" data-ver="${esc(r.key)}">Watch</button>`}</div>`).join("") || '<div class="row"><span class="muted">Only this version so far.</span></div>'}</div>
     <div style="border-top:1px solid var(--line);padding-top:14px"><button class="btn danger" id="ssForget">Forget this show</button></div>`;
   ssBack.hidden = false; document.getElementById("ssClose").focus();
   document.getElementById("ssBody").onclick = async e => { const v = e.target.closest("[data-ver]");
+    if (e.target.id === "ssEdit") { ssBack.hidden = true; document.getElementById("sendBtn").click(); const w = document.getElementById("wish"); if (w) { w.placeholder = "What should change from what you first asked for? A different feel, other colors, a prop to feature…"; w.focus(); } return; }
     if (v) { const r = vers.find(x => x.key === v.dataset.ver); ssBack.hidden = true; if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } return; }
     if (e.target.id === "ssForget" && confirm(`Forget ${SHOW.meta.name} and all its versions in this browser?`)) {
       for (const r of vers) { try { await recentsDB.del(r.key); } catch (err) { /* ignore */ } } turns.clear(base); ssBack.hidden = true; goHome(); showView("home"); } }; };
