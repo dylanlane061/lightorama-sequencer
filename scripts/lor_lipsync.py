@@ -41,7 +41,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import random
 import re
 import shutil
@@ -157,7 +156,7 @@ def voice_features(song: Path, vocals: Path | None) -> dict:
     y = load_stereo(src)
     mono_src = bool(np.allclose(y[0], y[1], atol=1e-4))
     fmax_bin = int(4000 / (SR / NFFT)) + 1
-    mags, sims = [], []
+    mags = []
     chunk = 4000
     fl, fr = _frames(y[0]), _frames(y[1])
     for i in range(0, len(fl), chunk):
