@@ -752,6 +752,25 @@
   .drawer .row > span:first-child { flex: 1; }
   .btn.danger { background: transparent; border-color: #5A2A27; color: #F59D96; }
   @media (prefers-reduced-motion: reduce) { body.waiting .brand svg { animation: none; } }
+
+  /* Showroom, phase 3: the stage fills its room, with Fit / Fill and zoom */
+  #stagewrap { display: block; background: var(--stage); padding: 0; }
+  #stage { position: absolute; max-width: none; max-height: none; border-radius: 0; background: transparent; }
+  .viewctl { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 2px; padding: 3px; background: rgba(27,26,23,.82); border: 1px solid var(--line-strong); border-radius: 10px; backdrop-filter: blur(6px); z-index: 2; }
+  .viewctl button { min-width: 34px; height: 30px; padding: 0 9px; border: 0; border-radius: 7px; background: none; color: var(--ink-muted); cursor: pointer; font-weight: 600; font-size: 13px; }
+  .viewctl button:hover { color: var(--ink); background: var(--surface-sunken); }
+  .viewctl button[aria-pressed="true"] { background: var(--surface-sunken); color: var(--ink); }
+  .viewctl .sep { width: 1px; height: 18px; background: var(--line-strong); margin: 0 4px; }
+  #zoomLbl { min-width: 42px; text-align: center; font-size: 12.5px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+  body.snap .viewctl { display: none; }
+  .litdot { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); flex: none; transition: background-color .12s, box-shadow .12s; }
+  .prow.lit .litdot { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+  .prow { gap: 10px; }
+  .ho-steps.one .ho-msg .row-actions [data-ho] { display: none; }
+  .ho-steps.one .ho-msg { margin-top: 10px; }
+  .ho-steps.one { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) !important; display: grid; }
+  .ho-steps.one .ho-msg .ho-block { display: none; }
+  .ho-steps.one [data-both] { white-space: normal; height: auto; min-height: 46px; padding: 10px 18px; text-align: left; }
 </style>
 </head>
 <body>
@@ -978,6 +997,10 @@
     <div id="stagewrap">
       <canvas id="stage" aria-label="The house, lit by the show"></canvas>
       <div class="stage-hint">Click lights on the house to tag which props you mean</div>
+      <div class="viewctl" role="group" aria-label="Stage size">
+        <button data-fit="fit" aria-pressed="true" title="Show the whole house">Fit</button><button data-fit="fill" aria-pressed="false" title="Fill the stage with the lights">Fill</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button data-zoom="-1" aria-label="Zoom out">−</button><span id="zoomLbl" aria-live="polite">100%</span><button data-zoom="1" aria-label="Zoom in">+</button></div>
     </div>
     <div class="transport">
       <div class="controls">
@@ -1666,7 +1689,7 @@ function renderAt(tSec) {
 // ------------------------------------------------------------------ drawing
 const opt = { unlit: true, glow: true, bg: 0.22 };
 function draw() {
-  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.fillStyle = "#03060c"; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.fillStyle = "#06080C"; ctx.fillRect(0, 0, W, H);
   if (bgImg && bgImg.complete && opt.bg > 0) { ctx.globalAlpha = opt.bg; ctx.drawImage(bgImg, 0, 0, W, H); ctx.globalAlpha = 1; }
   lctx.clearRect(0, 0, W, H);
   for (let i = 0; i < N; i++) {
@@ -1733,7 +1756,10 @@ function frame() { const t = now(); renderAt(t); timeEl.innerHTML = `${fmt(t)} <
 function loop() { if (!playing) return; frame(); if (!hasAudio && now() >= TOTAL) { setPlaying(false); return; } requestAnimationFrame(loop); }
 
 const activeEl = document.getElementById("active");
+let LIT_NOW = new Set();
+function markLit() { propListEl.querySelectorAll(".prow").forEach(r => r.classList.toggle("lit", LIT_NOW.has((props[r.dataset.i] || {}).name))); }
 function showActive(list) { if (document.body.classList.contains("snap")) return;
+  LIT_NOW = new Set(list.map(a => a.who)); markLit();
   if (!list.length) { activeEl.innerHTML = '<div class="empty">Nothing is lit at this moment.</div>'; return; }
   activeEl.innerHTML = list.slice(0, 30).map(a => `<div class="row"><span title="${esc(a.who)}">${esc(a.who)}</span><span class="tag ${a.fid}">${esc(a.what)}</span></div>`).join(""); }
 function legend() {
@@ -1957,7 +1983,7 @@ function updateSend() {
 }
 
 let readyDone = false;
-function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true;
+function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; setTimeout(() => typeof refreshView === "function" && refreshView(), 0);
   SCENES = SHOW.meta.scenes || []; VERSION = SHOW.meta.version || ""; SHOW_KEY = SHOW.meta.showKey || "show";
   SOLO.clear(); HILITE = -1; setPlaying(false);
   document.title = `${SHOW.meta.name} · Papa Russ Light Co.`; document.getElementById("showTitle").textContent = SHOW.meta.name;
@@ -1973,8 +1999,8 @@ function renderProps() {
   document.getElementById("propCount").textContent = props.length;
   const q = propFilter.value.trim().toLowerCase();
   const rows = props.map((p, i) => ({ p, i })).filter(({ p }) => !q || p.name.toLowerCase().includes(q));
-  propListEl.innerHTML = rows.length ? rows.map(({ p, i }) => `<div class="prow${HILITE === i ? " on" : ""}" data-i="${i}">
-      <button class="pname" title="Ring it on the house">${esc(p.name)}</button><span class="n">${p.x.length}</span>
+  propListEl.innerHTML = rows.length ? rows.map(({ p, i }) => `<div class="prow${HILITE === i ? " on" : ""}${LIT_NOW.has(p.name) ? " lit" : ""}" data-i="${i}">
+      <span class="litdot" aria-hidden="true"></span><button class="pname" title="Ring it on the house">${esc(p.name)}</button><span class="n">${p.x.length}</span>
       <button class="solo" aria-pressed="${SOLO.has(i)}" title="Show only this prop's lights">Solo</button></div>`).join("")
     : '<div class="empty">No props match.</div>';
   soloClear.hidden = !SOLO.size; document.body.classList.toggle("soloing", SOLO.size > 0);
@@ -2228,13 +2254,13 @@ function handoffHTML(cfg) {
   HANDOFFS.set(cfg.id, cfg);
   const foot = cfg.foot !== false ? `<div class="ho-foot"><span>${cfg.foot || ""}</span><button class="linkbtn" data-go="help">Stuck in the chat?</button></div>` : "";
   if (cfg.bundle) return `<div class="ho-head"><span class="av">${BUBBLE}</span><div><h3>${cfg.title}</h3><p>${cfg.sub || ""}</p></div></div>${cfg.extra || ""}
-    <ol class="ho-steps">
-      <li class="first" data-ho-zip="${cfg.id}"><span class="n">1</span><b class="t">Save the zip</b><div class="body">${cfg.need ? `<ul class="need" data-ho-need="${cfg.id}"></ul>` : ""}
-        <p>One file with everything ${esc(aName())} needs: your house, the show, the song.</p>
-        <div class="row-actions"><button class="btn green" data-bundle="${cfg.id}">Save the zip</button></div><span class="ho-block" data-bundle-block="${cfg.id}"></span><span class="ho-status" data-bundle-status="${cfg.id}"></span></div></li>
-      <li data-ho-step1="${cfg.id}"><span class="n">2</span><b class="t">Copy the message</b><div class="body">${msgBlock(cfg, true)}</div></li>
-      <li><span class="n">3</span><b class="t">${cfg.attach || "Paste it, attach the zip, send"}</b><div class="body"><p>Press Ctrl+V in ${esc(aName())}, attach the zip with the paperclip, and send. ${cfg.back}</p>
-        <div class="back-acts">${cfg.next ? `<button class="btn sm green" data-next="${cfg.id}" aria-disabled="true">I've sent it</button>` : ""}<button class="linkbtn" data-go="open">Open what you got</button></div></div></li>
+    <ol class="ho-steps one">
+      <li class="first" data-ho-zip="${cfg.id}" data-ho-step1="${cfg.id}"><span class="n">1</span><b class="t">Copy the message and save the zip</b><div class="body">${cfg.need ? `<ul class="need" data-ho-need="${cfg.id}"></ul>` : ""}
+        <p>One click: the message goes on your clipboard and one zip with everything ${esc(aName())} needs (your house, the show, the song) goes to your Downloads.</p>
+        <div class="row-actions"><button class="btn gold lg" data-both="${cfg.id}">${COPY_ICON}Copy the message and save the zip</button><button class="btn" data-bundle="${cfg.id}" hidden>Save the zip</button></div>
+        <span class="ho-block" data-bundle-block="${cfg.id}"></span><span class="ho-status" data-bundle-status="${cfg.id}"></span>${msgBlock(cfg, false)}</div></li>
+      <li><span class="n">2</span><b class="t">${cfg.attach || `Paste it in ${esc(aName())}, attach the zip, send`}</b><div class="body"><p>Press Ctrl+V in the chat, attach the zip with the paperclip, and send. ${cfg.back}</p>
+        <div class="back-acts">${cfg.next ? `<button class="btn green" data-next="${cfg.id}" aria-disabled="true">I sent it</button>` : ""}<button class="linkbtn" data-go="open">Open what you got</button></div></div></li>
     </ol>${foot}`;
   // three steps everywhere: copy, attach, paste and come back. What happens in the chat is shown on the waiting screen.
   return `<div class="ho-head"><span class="av">${BUBBLE}</span><div><h3>${cfg.title}</h3><p>${cfg.sub || ""}</p></div></div>${cfg.extra || ""}
@@ -2785,6 +2811,10 @@ function bundleCfg(o) {   // a hand-off card that saves the zip, copies the mess
         goby: !!(c.goby && c.goby.length), notes: (c.notes || []).length, msg: text, files: [zipNameFor(c.show, c.from)] });
       WAIT_KEY = key; if (o.onCopy) o.onCopy(); updateSend(); },
     next: { label: "I've sent it", fn: () => { closeHandoff(); if (!document.body.classList.contains("home")) goHome(); showView("wait", keyOf(o.ctx().show)); } } }; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-both]"); if (!b) return;   // one button: copy (inside the click, so the clipboard allows it), then the zip
+  const id = b.dataset.both, copy = document.querySelector(`.ho-msg[data-ho-id="${id}"] [data-ho]`), zip = document.querySelector(`[data-bundle="${id}"]`);
+  if (copy && copy.getAttribute("aria-disabled") === "true") { toast(document.querySelector(`.ho-msg[data-ho-id="${id}"] .ho-block`).textContent || "This can't be sent yet."); return; }
+  if (copy) copy.click(); if (zip) zip.click(); b.lastChild.textContent = "Copy and save again"; });
 document.addEventListener("click", async e => { const b = e.target.closest("[data-bundle]"); if (!b) return; const cfg = HANDOFFS.get(b.dataset.bundle); if (!cfg || !cfg.make) return;
   if (b.getAttribute("aria-disabled") === "true") return;
   const st = document.querySelector(`[data-bundle-status="${cfg.id}"]`); b.setAttribute("aria-disabled", "true"); if (st) st.textContent = "Packing the zip…";
@@ -3193,6 +3223,28 @@ function demoShow() {
 }
 
 
+
+// ------------------------------------------------------------------ stage view: Fit shows the lights whole, Fill crops to them; zoom on top
+const VIEWPREF = (() => { try { return JSON.parse(localStorage.getItem("pr-stage-view")) || {}; } catch (e) { return {}; } })();
+let FIT = VIEWPREF.fit === "fill" ? "fill" : "fit", ZOOM = Math.min(3, Math.max(1, +VIEWPREF.zoom || 1)), LBOX = null;
+const stagewrap = document.getElementById("stagewrap");
+function lightsBox() { if (!W || !PX || !PX.length) return null; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < PX.length; i++) { const x = PX[i], y = PY[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (!isFinite(x0)) return null; const pad = Math.max(W, H) * .03;
+  return { x: Math.max(0, x0 - pad), y: Math.max(0, y0 - pad), w: Math.min(W, x1 + pad) - Math.max(0, x0 - pad), h: Math.min(H, y1 + pad) - Math.max(0, y0 - pad) }; }
+function applyView() { if (document.body.classList.contains("snap") || !W) return;
+  const ww = stagewrap.clientWidth, wh = stagewrap.clientHeight; if (!ww || !wh) return;
+  const b = (BG_SRC ? null : LBOX) || { x: 0, y: 0, w: W, h: H };
+  const sc = (FIT === "fill" ? Math.max(ww / b.w, wh / b.h) : Math.min(ww / b.w, wh / b.h) * .96) * ZOOM;
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  Object.assign(stage.style, { width: W * sc + "px", height: H * sc + "px", left: ww / 2 - cx * sc + "px", top: wh / 2 - cy * sc + "px" });
+  stagewrap.querySelectorAll("[data-fit]").forEach(x => x.setAttribute("aria-pressed", x.dataset.fit === FIT));
+  document.getElementById("zoomLbl").textContent = Math.round(ZOOM * 100) + "%";
+  try { localStorage.setItem("pr-stage-view", JSON.stringify({ fit: FIT, zoom: ZOOM })); } catch (e) { /* fine */ } }
+stagewrap.querySelector(".viewctl").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.fit) FIT = b.dataset.fit; if (b.dataset.zoom) ZOOM = Math.min(3, Math.max(1, Math.round((ZOOM + b.dataset.zoom * .25) * 4) / 4)); applyView(); });
+new ResizeObserver(() => applyView()).observe(stagewrap);
+function refreshView() { LBOX = lightsBox(); applyView(); }
 // ------------------------------------------------------------------ Showroom: show picker, ask menu, show settings, open your last show
 function toggleMenu(btn, menu, open) { open = open ?? menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", open); if (open) (menu.querySelector("button") || menu).focus(); }
 async function showsList() { try { return (await recentsDB.all()).filter(x => !isPending(x)).sort((a, b) => b.opened - a.opened); } catch (e) { return []; } }
