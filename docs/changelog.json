@@ -1,5 +1,12 @@
 [
  {
+  "version": "v1.6.1",
+  "date": "2026-11-29",
+  "headline": "Asks as notes, a string-of-lights loading screen, and a cleaner Profile",
+  "summary": "Ask for more right from the notes, a loading screen with a string of lights, a cleaner Profile, and a way back to your show.",
+  "body": "### Asks are notes now\n- **Ask your assistant for something else** (Make it more like…, a picture on the tree, a singing character, It looked different in S6) opens a short form right on the Notes pane, with only the questions that ask needs. No more trip to another page.\n- **Add to notes** saves it as a note marked with its name, at the moment you were watching. It goes to your assistant with your next send, along with your other notes, and the answer comes back on that note.\n- Shows to go by for Make it more like… travel in the same zip. Their files aren't kept after the app closes, so add that ask again if you send it later.\n\n### Opening a show\n- Opening a show switches screens at once and shows a **loading screen**: a string of Christmas bulbs that sway and light up in turn, with the show's name. It keeps moving while a big show is read.\n- When the app starts, it goes straight to your last show without flashing the welcome screen first.\n- The welcome screen lists **your shows**, with whose turn it is, when no show is open.\n\n### Getting around\n- A **Back to your show** button sits at the top left whenever you're in Profile, New show or another page.\n- **Profile** reads top to bottom in three full-width sections: Your shows, For every show (your house, what you like, your assistant), and Backup and app. On a wide screen the cards sit side by side and use the room.\n- **What's new** has a dark, easy-to-read header.\n\n### Fixes\n- The view settings button by the timeline (unlit bulbs, glow, house photo) opens again.\n\n### For the assistant\n- Notes can be asks: they carry the ask's name and answers, and read `(picture request, see jobs/picture.md)` in the message. `jobs/fix-notes.md` says to handle each one in the same new version, and `lor_bundle.py open` lists them that way."
+ },
+ {
   "version": "v1.6.0",
   "date": "2026-11-29",
   "headline": "A simpler app: your show is home, in a new look",
