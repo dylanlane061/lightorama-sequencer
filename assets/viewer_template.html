@@ -801,6 +801,21 @@
   .wconnect .d { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
   body.asst-ready .wconnect, body.home[data-view="home"] #asstChip { display: none !important; }
   @media (max-width: 700px) { .wcards { grid-template-columns: minmax(0, 1fr); } }
+  .askform { background: var(--surface-sunken); border: 1px solid var(--pine-line); border-radius: 12px; padding: 12px; margin: 0 0 12px; display: flex; flex-direction: column; gap: 10px; }
+  .askform .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .askform .bar b { flex: 1; }
+  .askform .fields { display: flex; flex-direction: column; gap: 10px; } .askform .f { display: flex; flex-direction: column; gap: 4px; } .askform .f label { font-size: 13.5px; font-weight: 600; }
+  .askform textarea.txt { min-height: 70px; }
+  body.asking #noteTools, body.asking #noteList { opacity: .45; pointer-events: none; }
+  .note.ask { border-color: var(--pine-line); }
+  .note .askttl { font-size: 12.5px; font-weight: 650; color: var(--gold); }
+  .note .txt { white-space: pre-line; }
+  .opening { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; gap: 12px; background: rgba(6,8,12,.86); color: var(--ink-muted); font-weight: 550; }
+  body.is-opening .opening { display: flex; } body.is-opening .opening .chase i { animation-iteration-count: infinite; }
+  body.booting #start, body.booting main { visibility: hidden; }
+  .wshows { width: 100%; text-align: left; margin-top: 18px; } .wshows h3 { font-size: 14px; color: var(--ink-faint); font-weight: 600; margin: 0 0 8px; }
+  .wshow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin-bottom: 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; text-align: left; }
+  .wshow:hover { background: var(--surface-sunken); } .wshow b { flex: 1; } .wshow span:not(.turn) { color: var(--ink-faint); font-size: 13.5px; }
+  .wshow .turn { font-size: 12.5px; padding: 2px 9px; border-radius: 99px; }
 </style>
 </head>
 <body>
@@ -851,6 +866,7 @@
         <button class="wcard" data-go="open"><b>Open a show</b><span>A .loredit or a zip from your assistant</span></button>
         <button class="wcard" id="demoBtn"><b>Watch the demo</b><span>A made-up house, no files needed</span></button>
       </div>
+      <div class="wshows" id="wshows" hidden><h3>Your shows</h3><div id="wshowList"></div></div>
       <button class="wconnect" data-setup id="welcomeSetup"><span class="d" aria-hidden="true"></span><span>Connect your AI assistant once, so it can build your shows.</span><b>Set it up</b></button>
       <p class="muted small">Got files back from your assistant? Drop them anywhere on this page.</p>
     </div>
@@ -1045,6 +1061,7 @@
   <div class="theatre">
     <div id="stagewrap">
       <canvas id="stage" aria-label="The house, lit by the show"></canvas>
+      <div class="opening" id="opening" aria-live="polite"><span class="chase" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="openingTx">Opening the show…</span></div>
       <div class="stage-hint">Click lights on the house to tag which props you mean</div>
       <div class="viewctl" role="group" aria-label="Stage size">
         <button data-fit="fit" aria-pressed="true" title="Show the whole house">Fit</button><button data-fit="fill" aria-pressed="false" title="Fill the stage with the lights">Fill</button>
@@ -1095,6 +1112,7 @@
         <div class="bar"><button class="btn sm red" id="noteSave">Save note</button><button class="btn sm" id="noteCancel">Cancel</button>
           <span class="hint"><kbd>Ctrl</kbd> <kbd>Enter</kbd> saves</span></div>
       </div>
+      <div id="askForm" class="askform" hidden></div>
       <div class="pane-tools" id="noteTools"><select id="noteFilter" aria-label="Which notes to show"><option value="this">This version</option><option value="all">All versions</option></select></div>
       <div id="noteStatus" role="status"></div>
       <div id="noteList"></div>
@@ -1111,10 +1129,10 @@
       <p class="sentnote" id="sentNote" hidden></p>
       <div class="askwrap"><button class="btn ghost askbtn" id="askBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="askMenu">Ask&nbsp;<span class="a-name">your assistant</span>&nbsp;for something else<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m3 7.5 3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
         <div class="menu up" id="askMenu" role="menu" hidden>
-          <button role="menuitem" data-go="jobs" data-job="more-like"><b>Make it more like…</b><span>Borrow a look from a show you like</span></button>
-          <button role="menuitem" data-go="jobs" data-job="picture"><b>Put a picture on the tree</b><span>A little scene at its exact size</span></button>
-          <button role="menuitem" data-go="jobs" data-job="sing"><b>Make a character sing</b><span>A face or the tree mouths the words</span></button>
-          <button role="menuitem" data-go="jobs" data-job="s6-different"><b>It looked different in S6</b><span>Tell <span class="a-name">your assistant</span> what S6 did</span></button>
+          <button role="menuitem" data-ask="more-like"><b>Make it more like…</b><span>Borrow a look from a show you like</span></button>
+          <button role="menuitem" data-ask="picture"><b>Put a picture on the tree</b><span>A little scene at its exact size</span></button>
+          <button role="menuitem" data-ask="sing"><b>Make a character sing</b><span>A face or the tree mouths the words</span></button>
+          <button role="menuitem" data-ask="s6-different"><b>It looked different in S6</b><span>Tell <span class="a-name">your assistant</span> what S6 did</span></button>
         </div></div>
       <button class="btn red lg send" id="sendBtn"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10l14-6-5 14-2.5-5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span id="sendLbl">Send to your assistant</span></button>
       <div class="row2" hidden><button class="btn sm" id="noteCopy">Copy as text</button><button class="btn sm" id="noteDownload" title="Download notes as JSON">Download notes</button></div>
@@ -1933,14 +1951,14 @@ function renderNotes() {
     noteListEl.innerHTML = ans + `<div class="empty-card"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8C38 16 43 24 43 31.5 43 37.5 38.5 41 32 41S21 37.5 21 31.5C21 24 26 16 32 8Z" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="2.4"/><rect x="26" y="43" width="12" height="7" rx="2" fill="#1d6646"/></svg>
       <b>No notes yet</b><span>Press <kbd>N</kbd> at any moment to pause and say what you saw. Your notes go back to the assistant for the next version.</span></div>`;
     drawPlayhead(now()); updateSend(); return; }
-  noteListEl.innerHTML = ans + list.map(n => `<div class="note${n.status === "addressed" ? " addressed" : ""}" data-id="${esc(n.id)}">
+  noteListEl.innerHTML = ans + list.map(n => `<div class="note${n.status === "addressed" ? " addressed" : ""}${n.job ? " ask" : ""}" data-id="${esc(n.id)}">
     <div class="head"><button class="when" data-t="${Number(n.t) || 0}" title="Jump to this moment">${fmt(Number(n.t) || 0)}</button>
       ${n.scene ? `<span class="scene">${esc(n.scene)}</span>` : ""}
       ${n.version && n.version !== VERSION ? `<span class="tag">${esc(n.version)}</span>` : ""}
       ${n.status === "addressed" ? `<span class="tag exact">addressed</span>` : ""}
       ${confirmId === n.id ? `<span class="confirm" style="margin-left:auto">Delete? <button class="btn sm" data-act="yes">Delete</button><button class="btn sm" data-act="no">Keep</button></span>`
         : `<button class="del" title="Delete note" aria-label="Delete note">${X_ICON}</button>`}</div>
-    <div class="txt">${esc(n.text)}</div>
+    ${n.job ? `<div class="askttl">${esc(n.title || n.job)}</div>` : ""}<div class="txt">${esc(n.text)}</div>
     ${(n.props || []).length ? `<div class="props">${n.props.map(p => `<span class="tag prop">${esc(p)}</span>`).join("")}</div>` : ""}
     ${n.reply ? `<div class="reply">${esc(n.reply)}</div>` : ""}</div>`).join("");
   drawPlayhead(now()); updateSend();
@@ -2042,7 +2060,7 @@ function updateSend() {
 }
 
 let readyDone = false;
-function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; setTimeout(() => { if (typeof refreshView === "function") { refreshView(); noteArrival(); lightsOn(); } }, 0);
+function maybeReady() { if (readyDone || picsPending > 0 || bgPending || !SHOW) return; readyDone = true; document.body.classList.remove("is-opening"); setTimeout(() => { if (typeof refreshView === "function") { refreshView(); noteArrival(); lightsOn(); } }, 0);
   SCENES = SHOW.meta.scenes || []; VERSION = SHOW.meta.version || ""; SHOW_KEY = SHOW.meta.showKey || "show";
   SOLO.clear(); HILITE = -1; setPlaying(false);
   document.title = `${SHOW.meta.name} · Papa Russ Light Co.`; document.getElementById("showTitle").textContent = SHOW.meta.name;
@@ -2137,6 +2155,8 @@ const stemOf = name => name.replace(/\.[^.]+$/, "");
 async function openFiles(files, remember) {
   if (!files.seq) return;
   const busy = document.getElementById("openBusy"); busy.hidden = false; openBtn.disabled = true; openErr.textContent = "";
+  const hadShow = !!SHOW; showOpening(stemOf(files.seq.name));
+  await new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 30))); // let the screen change show before the heavy reading
   try {
     files = Object.assign({}, files);
     const stem = stemOf(files.seq.name), base = stem.replace(/[\s_-]*v\d+$/i, "") || stem;
@@ -2171,6 +2191,8 @@ async function openFiles(files, remember) {
     if (replyNote) setTimeout(() => setNoteStatus(replyNote, true), 400);
   } catch (err) {
     openErr.textContent = err && err.message ? err.message : "That show couldn't be read.";
+    document.body.classList.remove("is-opening");
+    if (!hadShow) { goHome(); showView("open"); } else toast(openErr.textContent);
   } finally { busy.hidden = true; openBtn.disabled = !PICKED.seq; }
 }
 function loadShow(show, bgSrc, audioSrc, info) {
@@ -2836,7 +2858,7 @@ function bundleMessage(c) {   // the short message: the job, the zip, the gist, 
     `Everything is in the attached "${c.zipName}": open it with lor_bundle.py open, then follow the job's guide.`, ""]
     .concat(body.length ? body.concat([""]) : [], stops.length ? [`Stop and check with me at: ${listAnd(stops)}.`] : [],
       [`${c.out ? `Make "${c.out}" as a new file. ` : ""}When you're done, give me "${c.reply}" as a download (lor_bundle.py pack).`]).join("\n"); }
-const noteLine = n => `- [${fmt(Number(n.t) || 0)}]${n.scene ? " " + n.scene : ""}${(n.props || []).length ? " {" + n.props.join(", ") + "}" : ""}: ${n.text}`;
+const noteLine = n => `- [${fmt(Number(n.t) || 0)}]${n.scene ? " " + n.scene : ""}${(n.props || []).length ? " {" + n.props.join(", ") + "}" : ""}: ${n.job ? `(${n.job} request, see jobs/${n.job}.md) ` : ""}${String(n.text).replace(/\n/g, "; ")}`;
 const JOB_MSG = {
   "new-show": c => { const a = c.asks, L = ["What I want:", `- Feel: ${a.feel || "your choice"}`];
     if ((a.colors || []).length || (a.never || []).length) L.push(`- Colours: ${(a.colors || []).length ? listAnd(a.colors) : "your choice"}${(a.never || []).length ? `. Never ${listAnd(a.never)}.` : ""}`);
@@ -2847,6 +2869,7 @@ const JOB_MSG = {
     L.push("", "Before you plan, tell me the tempo and the sections you hear, and wait for me to say they're right."); return L; },
   "fix-notes": c => { const L = c.notes.length ? [c.notes.length > 1 ? `Please fix each of my ${c.notes.length} review notes (time, scene, props I tagged, note):` : "Please fix my review note (time, scene, props I tagged, note):"].concat(c.notes.map(noteLine)) : ["Please suggest a few ways to make this show better, then make the changes I agree to."];
     if (c.asks.wish) L.push("", "For the whole show: " + c.asks.wish);
+    if (c.goby && c.goby.length) L.push("", `Shows to go by for the "more-like" request (in go-by/): ${listAnd(c.goby.map(g => `${g.name || g.url || "a link"}${g.notes ? ` ("${g.notes}")` : ""}`))}.`);
     L.push("", "Keep everything I didn't mention as it is." + (c.notes.length ? " Put notes-reply.json in the zip too, with one short line per note." : "")); return L; },
   "change": c => [`What I'd like: ${c.asks.wish}`, "Suggest two or three concrete changes first, and make the ones I agree to. Keep everything else as it is."],
   "more-like": c => [`What I want from the shows to go by: ${c.asks.borrow}`].concat(c.asks.where ? [`Where in my show: ${c.asks.where}`] : [],
@@ -2899,7 +2922,7 @@ function showView(name, focus) {
   const [title, sub] = VIEW_TITLES[name]; document.getElementById("viewTitle").textContent = title;
   document.getElementById("viewSub").textContent = typeof sub === "function" ? sub() : sub;
   document.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== name; });
-  if (name === "home") { renderRecents(); renderHomeStarts(); }
+  if (name === "home") { renderRecents(); renderHomeStarts(); if (typeof renderWelcomeShows === "function") renderWelcomeShows(); }
   if (name === "jobs") { if (focus && JOB_BY_ID[LEGACY_JOB[focus] || focus]) JOB_OPEN = LEGACY_JOB[focus] || focus; renderJobs().then(() => { const el = JOB_OPEN && document.getElementById("job-" + JOB_OPEN); if (focus && el) setTimeout(() => el.scrollIntoView({ block: "start", behavior: "smooth" }), 30); }); }
   if (name === "wait") renderWait(focus || WAIT_KEY);
   if (name === "settings") { renderSettings(); renderRecents(); }
@@ -2919,13 +2942,14 @@ function versionInfo() {   // this version's label and the next version's file n
 function openNotes() { return visibleNotes().filter(n => n.status !== "addressed"); }
 function sendCtx() { const vi = versionInfo(), w = (document.getElementById("wish") || {}).value || "";
   return { job: "fix-notes", show: SHOW.meta.name, version: VERSION, from: vi.label, to: vi.next, out: vi.file, asks: w.trim() ? { wish: w.trim() } : {},
-    notes: openNotes().map(n => ({ t: Number(n.t) || 0, scene: n.scene || "", props: n.props || [], text: n.text, version: n.version || "", effects: n.effects || n.fx || undefined })) }; }
+    notes: openNotes().map(n => ({ t: Number(n.t) || 0, scene: n.scene || "", props: n.props || [], text: n.text, version: n.version || "", effects: n.effects || n.fx || undefined, job: n.job || undefined, asks: n.job ? n.asks : undefined })),
+    goby: sendGoby().goby }; }
 function sendCard() {
   const vi = versionInfo(), n = openNotes().length, F = CURRENT.fileObjs || {};
   return bundleCfg({ id: "send", job: "fix-notes", title: n ? `Send ${n} note${n > 1 ? "s" : ""} to ${esc(aName())}` : `Ask ${esc(aName())} for ideas`,
     sub: n ? `It fixes ${n > 1 ? "each one" : "it"} and sends back ${vi.next}. Your ${vi.label} stays as it is.` : "No notes yet: add wishes below, or it will suggest improvements.",
     ctx: sendCtx, files: async () => Object.assign(sendCtx(), { seq: F.seq, song: F.song, plan: F.plan, bookmark: F.bookmark, layout: F.layout }),
-    blocked: () => !F.seq ? "This is the demo show. Open your own show to send notes." : "",
+    blocked: () => { if (!F.seq) return "This is the demo show. Open your own show to send notes."; const m = sendGoby().missing; if (m.length) return `Add ${listAnd(m)} again: files for shows to go by aren't kept after the app closes. Delete that note and add it again.`; return gobyReady(sendGoby().goby) ? "" : "Wait for the video stills."; },
     back: `When ${vi.next} is ready, drop the zip here and the app opens it${n ? ", with its answer to each note" : ""}.`, foot: `Use the same chat as ${vi.label} if you still have it.` }); }
 function sendDialog() { const cfg = sendCard(); cfg.extra = `<div class="ho-extra"><label for="wish">Anything for the whole show? <span class="muted">optional</span></label><textarea class="txt" id="wish" placeholder="More sparkle in the chorus, slower snowflakes, a big finish on the mega tree…"></textarea></div>`; return cfg; }
 document.getElementById("sendBtn").onclick = () => { openHandoff(sendDialog()); const w = document.getElementById("wish"); w.addEventListener("input", refreshHandoffs); w.focus(); };
@@ -3285,6 +3309,65 @@ function demoShow() {
 
 
 
+
+// ------------------------------------------------------------------ asks as notes: a job's few questions, filled in on the notes pane, saved as a note
+const askFormEl = document.getElementById("askForm"), NOTE_GOBY = {};   // go-by files live in memory: they can't go in browser storage
+let ASKING = null;
+function askSummary(spec, f) {
+  const val = a => a.type === "go-by" ? (f.goby || []).map(g => g.name || g.url).filter(Boolean).join(", ") : String(f[a.id] || "").trim();
+  return spec.asks.filter(a => a.type !== "show" && a.type !== "shows" && val(a)).map(a => `${a.label.replace(/\?$/, "")}: ${val(a)}`).join("\n"); }
+function openAsk(job, title) { const spec = JOB_BY_ID[job]; if (!spec || !SHOW) return;
+  setPlaying(false); closeNote(); selectTab("notes");
+  const id = "note-" + job, prof = HOUSE.profile, t = Math.round(now() * 100) / 100; JF[id] = { goby: [] };
+  for (const a of spec.asks) { if (a.type === "grid-prop" && prof) { const g = prof.trees[0] || prof.matrices[0]; if (g) JF[id][a.id] = `${g.name} (${g.w} × ${g.h})`; }
+    if (a.type === "face" && prof) { const fc = prof.faces[0], g = prof.trees[0] || prof.matrices[0]; if (fc) JF[id][a.id] = `${fc.name} (${fc.mouths}-mouth face)`; else if (g) JF[id][a.id] = `A face drawn on ${g.name}`; } }
+  ASKING = { job, id, t, title };
+  const sc = sceneAt(t);
+  askFormEl.innerHTML = `<div class="bar"><b>${esc(title)}</b><span class="muted small">${fmt(t)}${sc ? " · " + esc(sc) : ""}</span></div>
+    <div class="fields" data-jform="${id}">${spec.asks.filter(a => a.type !== "show" && a.type !== "shows").map(a => askHTML(id, a, [])).join("")}</div>
+    <p class="muted small">It's saved as a note and goes to ${esc(aName())} with your next send.</p>
+    <div class="bar"><button class="btn sm green" id="askSave">Add to notes</button><button class="btn sm" id="askCancel">Cancel</button><span class="ho-block" id="askBlock"></span></div>`;
+  askFormEl.hidden = false; document.body.classList.add("asking");
+  if (spec.asks.some(a => a.type === "go-by")) renderGoby("job-" + id);
+  (askFormEl.querySelector("input, textarea, select") || askFormEl).focus(); }
+function closeAsk() { ASKING = null; askFormEl.hidden = true; askFormEl.innerHTML = ""; document.body.classList.remove("asking"); }
+const askInput = e => { const f = e.target.closest("[data-jf]"); if (!f || !ASKING) return; JF[ASKING.id][f.dataset.jf] = f.value; document.getElementById("askBlock").textContent = ""; };
+askFormEl.addEventListener("input", askInput); askFormEl.addEventListener("change", askInput);
+askFormEl.addEventListener("click", async e => {
+  if (e.target.id === "askCancel") { closeAsk(); return; }
+  if (e.target.id !== "askSave" || !ASKING) return;
+  const spec = JOB_BY_ID[ASKING.job], f = JF[ASKING.id];
+  const miss = spec.asks.find(a => !a.optional && a.type !== "show" && a.type !== "shows" && (a.type === "go-by" ? !(f.goby || []).length : !String(f[a.id] || "").trim()));
+  if (miss) { document.getElementById("askBlock").textContent = `Fill in "${miss.label}" first.`; return; }
+  if (!gobyReady(f.goby || [])) { document.getElementById("askBlock").textContent = "Wait for the video stills, or say what happens in each link."; return; }
+  const asks = {}; for (const a of spec.asks) if (a.type !== "show" && a.type !== "shows" && a.type !== "go-by" && String(f[a.id] || "").trim()) asks[a.id] = f[a.id];
+  const nid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t = ASKING.t;
+  if ((f.goby || []).length) NOTE_GOBY[nid] = f.goby;
+  const n = { id: nid, show: SHOW_KEY, version: VERSION, t, scene: sceneAt(t), text: askSummary(spec, f), props: [], active: [],
+    created: new Date().toISOString(), status: "open", reply: "", job: ASKING.job, title: ASKING.title, asks,
+    goby: (f.goby || []).map(g => ({ kind: g.kind, name: g.name || "", url: g.url || "", notes: g.notes || "", key: g.key || "" })) };
+  closeAsk(); await notesStore.save(n); setNoteStatus("Added to your notes. It goes with your next send."); });
+// the go-by files for this send: the ones still in memory; own shows and links can be rebuilt from the note
+function sendGoby() { const out = [], missing = [];
+  for (const n of openNotes()) { if (n.job !== "more-like") continue; const mem = NOTE_GOBY[n.id];
+    if (mem) { out.push(...mem); continue; }
+    for (const g of n.goby || []) { if (g.kind === "link") out.push(Object.assign({}, g)); else missing.push(g.name); } }
+  return { goby: out, missing }; }
+
+// opening a show: change screens at once and say so; the reading happens after the screen has changed
+function showOpening(name) { setPlaying(false); closeNote(); if (typeof closeAsk === "function") closeAsk();
+  document.body.classList.remove("home", "booting"); startEl.hidden = true; markNav("");
+  document.body.classList.add("is-opening"); document.getElementById("openingTx").textContent = `Opening ${name.replace(/[\s_-]*v(\d+)$/i, " v$1")}…`;
+  document.getElementById("showTitle").textContent = name.replace(/[\s_-]*v\d+$/i, ""); document.getElementById("previewName").textContent = ""; document.getElementById("showTurn").hidden = true; }
+
+async function renderWelcomeShows() { const box = document.getElementById("wshows"); if (!box) return;
+  const seen = new Set(), list = (await showsList()).filter(r => { const k = r.key.split("|")[0]; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
+  box.hidden = !list.length; const T = turns.all();
+  document.getElementById("wshowList").innerHTML = list.map(r => { const k = r.key.split("|")[0], t = T[k];
+    return `<button class="wshow" data-wkey="${esc(r.key)}"><b>${esc(r.name || k)}</b><span>${esc(verLabel(r.version))}</span><span class="turn ${t ? "theirs" : "yours"}">${t ? `With ${esc(t.assistant || aName())}` : "Your turn"}</span></button>`; }).join("");
+  box._list = list; }
+document.getElementById("wshowList").addEventListener("click", e => { const b = e.target.closest("[data-wkey]"); if (!b) return;
+  const r = (document.getElementById("wshows")._list || []).find(x => x.key === b.dataset.wkey); if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } });
 // ------------------------------------------------------------------ stage view: Fit shows the lights whole, Fill crops to them; zoom on top
 const VIEWPREF = (() => { try { return JSON.parse(localStorage.getItem("pr-stage-view")) || {}; } catch (e) { return {}; } })();
 let FIT = VIEWPREF.fit === "fill" ? "fill" : "fit", ZOOM = Math.min(3, Math.max(1, +VIEWPREF.zoom || 1)), LBOX = null;
@@ -3340,7 +3423,7 @@ pickMenu.addEventListener("click", e => { const b = e.target.closest("button"); 
   const r = (pickMenu._list || []).find(x => x.key === b.dataset.pick); if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } });
 const askBtn = document.getElementById("askBtn"), askMenu = document.getElementById("askMenu");
 askBtn.onclick = () => { const p = HOUSE.profile; askMenu.querySelectorAll("[data-job]").forEach(b => { const spec = jobOf(b.dataset.job); b.hidden = !!(spec && !fits(spec, p)); }); toggleMenu(askBtn, askMenu); };
-askMenu.addEventListener("click", () => toggleMenu(askBtn, askMenu, false));
+askMenu.addEventListener("click", e => { const b = e.target.closest("[data-ask]"); toggleMenu(askBtn, askMenu, false); if (b) openAsk(b.dataset.ask, b.querySelector("b").textContent); });
 document.addEventListener("click", e => { if (!e.target.closest(".showname")) toggleMenu(pickBtn, pickMenu, false); if (!e.target.closest(".askwrap") && !askMenu.hidden) toggleMenu(askBtn, askMenu, false); }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!pickMenu.hidden) toggleMenu(pickBtn, pickMenu, false), pickBtn.focus(); if (!askMenu.hidden) toggleMenu(askBtn, askMenu, false), askBtn.focus(); if (!waitMenu.hidden) toggleMenu(turnChip, waitMenu, false), turnChip.focus(); if (!ssBack.hidden) ssBack.hidden = true; } });
 const turnChip = document.getElementById("showTurn"), waitMenu = document.getElementById("waitMenu");
@@ -3379,11 +3462,11 @@ document.getElementById("showSetBtn").onclick = async () => { if (!SHOW) return;
     if (v) { const r = vers.find(x => x.key === v.dataset.ver); ssBack.hidden = true; if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } return; }
     if (e.target.id === "ssForget" && confirm(`Forget ${SHOW.meta.name} and all its versions in this browser?`)) {
       for (const r of vers) { try { await recentsDB.del(r.key); } catch (err) { /* ignore */ } } turns.clear(base); ssBack.hidden = true; goHome(); showView("home"); } }; };
-async function openLastShow() { const r = (await showsList())[0]; if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } }
+async function openLastShow() { const r = (await showsList())[0]; document.body.classList.remove("booting"); if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } else renderWelcomeShows(); }
 // ------------------------------------------------------------------ start
 Object.defineProperty(window, "SHOW", { get: () => SHOW });
 if (SHOW) setupShow(SHOW, EMBED_BG.startsWith("__") ? "" : EMBED_BG);
-else if (!document.body.classList.contains("snap")) { document.getElementById("showTitle").textContent = "Papa Russ Light Co."; goHome(); showView("home"); renderSlots(); if (location.hash === "#demo") document.getElementById("demoBtn").click(); else openLastShow(); }
+else if (!document.body.classList.contains("snap")) { document.getElementById("showTitle").textContent = "Papa Russ Light Co."; goHome(); showView("home"); renderSlots(); if (location.hash === "#demo") document.getElementById("demoBtn").click(); else { document.body.classList.add("booting"); openLastShow(); } }
 for (let i = 0; i < 1; i++) addMoment();
 renderNew(); applyAssistant(); loadHouse();
 if (!SHOW && !document.body.classList.contains("snap") && APP_VERSION) {

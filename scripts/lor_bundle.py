@@ -163,7 +163,9 @@ def describe(d: Path) -> int:
         print(f"  notes to fix: {len(notes)} (show/notes.json)")
         for n in notes[:40]:
             props = f" {{{', '.join(n.get('props') or [])}}}" if n.get("props") else ""
-            print(f"    [{mmss(n.get('t', 0))}]{(' ' + n['scene']) if n.get('scene') else ''}{props}: {n.get('text', '')}")
+            req = f"({n['job']} request, see jobs/{n['job']}.md) " if n.get("job") else ""
+            text = str(n.get("text", "")).replace("\n", "; ")
+            print(f"    [{mmss(n.get('t', 0))}]{(' ' + n['scene']) if n.get('scene') else ''}{props}: {req}{text}")
     if gb:
         print("  shows to go by (for this show only; read jobs/go-by.md):")
         for g in gb:

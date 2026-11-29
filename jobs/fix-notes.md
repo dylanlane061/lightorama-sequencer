@@ -10,6 +10,13 @@ scene, the props the user tagged, the effects that were on screen and the versio
 message they read `[m:ss.cc] scene {tagged props}: note`. "For the whole show" lines (in
 `job.json` "asks" "wish") are wishes: handle them as in `jobs/change.md`.
 
+Some notes are **requests** made from the app's "Ask for something else" menu. They carry a
+`job` (`picture`, `sing`, `s6-different` or `more-like`) and that job's `asks`, and in the
+message they read `(picture request, see jobs/picture.md) ...`. Handle each one in this same
+version by following that job's guide, scoped to this show and to the note's moment unless its
+`asks` say otherwise (a "when" or "where"). Shows to go by for a `more-like` request are in
+`go-by/` as usual. Answer each request in `notes-reply.json` like any other note.
+
 1. The show may not be one you built: there may be no `plan.json`. Don't rebuild it from
    scratch. Copy the sequence to the new file `job.json` "out" names (in `out/`), inspect it,
    and fix each note there with the commands in `references/editing.md`; keep everything the
