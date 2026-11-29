@@ -6,7 +6,10 @@ drawn on a tree or matrix.
     python lor_lipsync.py make Song.mp3 --out song.mouth.json                        # from the audio alone
     python lor_lipsync.py make Song.mp3 --vocals vocals.wav --lyrics lyrics.txt --out song.mouth.json
     python lor_lipsync.py make Song.mp3 --vocals vocals.wav --words whisper.json --out song.mouth.json
+    python lor_lipsync.py separate Song.mp3 --start 1:00 --end 1:30 --split --words --out voices/   # optional tools
+    python lor_lipsync.py make Song.mp3 --voices voices/voices.json --voice lead --out lead.mouth.json
     python lor_lipsync.py import rhubarb.json --out song.mouth.json                  # Rhubarb / Papagayo (MOHO) tracks
+    python lor_lipsync.py preview Song.mp3 --track lead.mouth.json --track backing.mouth.json --out faces.html
     python lor_lipsync.py look song.mouth.json --mouths 4 --out mouth.png            # look at it
     python lor_lipsync.py faces base.loredit --out face.json                         # find the face props, guess their roles
     python lor_lipsync.py apply base.loredit --track song.mouth.json --face face.json --out "Song faces.loredit"
@@ -564,6 +567,17 @@ def load_words(path: Path) -> list[dict]:
 # ============================================================================ make / import
 def cmd_make(args) -> int:
     song = Path(args.song)
+    if args.voices:                                 # files from `separate`
+        man_path = Path(args.voices)
+        man = json.loads(man_path.read_text(encoding="utf-8"))
+        v = man["voices"].get(args.voice)
+        if not v:
+            raise SystemExit(f"{man_path} has no {args.voice!r} voice (it has: {', '.join(man['voices'])})")
+        args.vocals = args.vocals or str(man_path.parent / v["audio"])
+        args.vocals_offset = args.vocals_offset or float(man.get("offset", 0))
+        if v.get("words") and not args.words and not args.lyrics:
+            args.words = str(man_path.parent / v["words"])
+            args.words_offset = args.words_offset or float(man.get("offset", 0))
     feat = voice_features(song, Path(args.vocals) if args.vocals else None, args.part, args.vocals_offset)
     if args.vocals_offset and args.start is None:
         args.start = args.vocals_offset             # nothing is known before the stem starts
@@ -703,6 +717,87 @@ def cmd_import(args) -> int:
     print(f"wrote {args.out}: {len(track['cues'])} mouth cues from {src}, {fmt(t0)}-{fmt(t1)}")
     return 0
 
+
+
+# ============================================================================ separate (optional tools)
+KARAOKE_MODEL = "mel_band_roformer_karaoke_aufr33_viperx_sdr_10.1956.ckpt"
+TOOLS = {  # module, how to install it (all free; each pulls in PyTorch, about 1-2 GB, once)
+    "demucs": ("demucs", "pip install demucs"),
+    "karaoke": ("audio_separator", 'pip install "audio-separator[cpu]" audioread'),
+    "whisper": ("whisper", "pip install openai-whisper"),
+}
+
+
+def _have(tool: str) -> bool:
+    import importlib.util
+    return importlib.util.find_spec(TOOLS[tool][0]) is not None
+
+
+def _run(cmd: list, what: str) -> None:
+    print(f"  {what} ...", flush=True)
+    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True)
+    if r.returncode:
+        tail = (r.stderr or r.stdout).strip().splitlines()[-3:]
+        raise SystemExit(f"{what} failed:\n  " + "\n  ".join(tail))
+
+
+def cmd_separate(args) -> int:
+    """Song -> vocal stem (Demucs) -> lead and backing (a karaoke model) -> the lead's words
+    (Whisper), written to one folder with voices.json for `make --voices`."""
+    song, out = Path(args.song), Path(args.out)
+    need = ["demucs"] + (["karaoke"] if args.split else []) + (["whisper"] if args.words else [])
+    missing = [t for t in need if not _have(t)]
+    if missing:
+        raise SystemExit("not installed: " + ", ".join(missing) + "\n" +
+                         "\n".join(f"  {TOOLS[t][1]}" for t in missing) +
+                         "\n(or drop --split / --words, or give make a --vocals stem from any vocal remover)")
+    exe = shutil.which("ffmpeg")
+    out.mkdir(parents=True, exist_ok=True)
+    offset = t_of(args.start) if args.start is not None else 0.0
+    src = song
+    if args.start is not None or args.end is not None:      # separation is slow: only the part we need
+        if not exe:
+            raise SystemExit("ffmpeg is needed to cut the clip (or leave out --start/--end)")
+        src = out / "clip.wav"
+        cmd = [exe, "-v", "error", "-y", "-ss", str(offset), "-i", str(song)]
+        if args.end is not None:
+            cmd += ["-t", str(t_of(args.end) - offset)]
+        _run(cmd + ["-ac", "2", str(src)], f"cutting {fmt(offset)}" + (f"-{fmt(t_of(args.end))}" if args.end else "-end"))
+    print(f"separating {song.name} into {out}/  (CPU: Demucs ~1 min per song; the karaoke split ~5 min per 50 s)")
+    _run([sys.executable, "-m", "demucs", "--two-stems", "vocals", "-n", "htdemucs", "-o", out / "demucs", src],
+         "Demucs: the voice away from the band")
+    vocals = out / "demucs" / "htdemucs" / src.stem / "vocals.wav"
+    if not vocals.exists():
+        raise SystemExit(f"Demucs finished but {vocals} is missing")
+    voices = {"vocals": {"audio": str(vocals.relative_to(out))}}
+    if args.split:
+        cli = shutil.which("audio-separator")
+        cmd = [cli] if cli else [sys.executable, "-c", "from audio_separator.utils.cli import main; main()"]
+        _run(cmd + [vocals, "-m", args.model, "--output_dir", out / "parts", "--output_format", "WAV"],
+             "karaoke model: the lead away from the backing singers")
+        for name, tag in (("lead", "(Vocals)"), ("backing", "(Instrumental)")):
+            hit = sorted((out / "parts").glob(f"*{tag}*"))
+            if not hit:
+                raise SystemExit(f"the karaoke model wrote no {tag} file in {out / 'parts'}")
+            dest = out / f"{name}.wav"
+            shutil.copy2(hit[-1], dest)
+            voices[name] = {"audio": dest.name}
+    if args.words:
+        who = "lead" if args.split else "vocals"
+        audio = out / voices[who]["audio"]
+        _run([sys.executable, "-m", "whisper", audio, "--model", args.whisper_model, "--language", args.language,
+              "--word_timestamps", "True", "--output_format", "json", "--output_dir", out / "words"],
+             f"Whisper: the words of the {who}")
+        voices[who]["words"] = str((out / "words" / (audio.stem + ".json")).relative_to(out))
+    man = {"tool": "lor_lipsync", "song": song.name, "offset": offset, "voices": voices}
+    (out / "voices.json").write_text(json.dumps(man, indent=2), encoding="utf-8")
+    print(f"wrote {out / 'voices.json'}: " + ", ".join(voices) + (f" (from {fmt(offset)} in the song)" if offset else ""))
+    first = "lead" if args.split else "vocals"
+    print("next:")
+    print(f"  python lor_lipsync.py make \"{song}\" --voices {out / 'voices.json'} --voice {first} --out {first}.mouth.json")
+    if args.split:
+        print(f"  python lor_lipsync.py make \"{song}\" --voices {out / 'voices.json'} --voice backing --out backing.mouth.json")
+    return 0
 
 # ============================================================================ track -> face timeline
 def load_track(path) -> dict:
@@ -1129,6 +1224,62 @@ def cmd_look(args) -> int:
     return 0
 
 
+
+# ============================================================================ preview page
+VOICE_COLORS = ["#2bd36a", "#6ea8ff", "#ffb21e", "#ff6fb1"]
+
+
+def cmd_preview(args) -> int:
+    """One HTML page: the song clip with each mouth track on stand-in 2- and 4-mouth faces
+    (light groups switching, like real props) and a drawn pixel character, to judge the
+    movement before anything goes into S6."""
+    import base64
+    import io
+    from PIL import Image
+    tracks = [load_track(t) for t in args.track]
+    labels = (args.label or []) + [Path(t).stem.replace(".mouth", "") for t in args.track[len(args.label or []):]]
+    w0, w1 = tracks[0].get("window", [0, 0])
+    t0 = t_of(args.start) if args.start is not None else w0
+    t1 = t_of(args.end) if args.end is not None else min(w1, t0 + 60)
+    T = t1 - t0
+    mouths = sorted({int(m) for m in args.mouths.split(",")})
+    voices = []
+    for k, (tr, lab) in enumerate(zip(tracks, labels)):
+        sh = lambda tl: [[round(a - t0, 3), round(b - t0, 3), m] for a, b, m in tl]  # noqa: E731
+        v = {"label": lab, "color": VOICE_COLORS[k % len(VOICE_COLORS)],
+             "blinks": [round(b - t0 + 1.3 * k, 2) for b in tr.get("blinks", []) if t0 <= b < t1],
+             "words": [[round(c[0] - t0, 3), c[3]] for c in tr["cues"] if len(c) > 3 and c[3] and c[3] != "-" and t0 <= c[0] < t1]}
+        for n in set(mouths) | {2, 10}:
+            v[f"m{n}"] = sh(timeline(tr, n, t0, t1))
+        voices.append(v)
+    sprites = None
+    if args.character != "none":
+        W, H = (int(x) for x in args.size.lower().split("x"))
+        cols = {**CHARACTERS[args.character], "teeth": (255, 255, 255), "tongue": (255, 70, 140)}
+        aspect = 2.2 if H > W * 1.6 else 1.0
+        sprites = {}
+        for m in PB + ["blink"]:
+            arr = draw_face(W, H, "rest" if m == "blink" else m, m != "blink", args.character, cols, aspect).astype(np.uint8)
+            b = io.BytesIO()
+            Image.fromarray(arr, "RGB").save(b, "PNG")
+            sprites[m] = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+    exe = shutil.which("ffmpeg")
+    if not exe:
+        raise SystemExit("ffmpeg is needed to cut the song clip for the preview")
+    clip = subprocess.run([exe, "-v", "error", "-ss", str(t0), "-t", str(T), "-i", str(args.song), "-ac", "2", "-b:a", "96k",
+                           "-f", "mp3", "-"], capture_output=True, check=True).stdout
+    title = args.title or f"{Path(args.song).stem} singing faces"
+    sources = "; ".join(f"<b>{l}</b>: {tr.get('shapes_from', '')}" for l, tr in zip(labels, tracks))
+    data = {"title": title, "offset": t0, "dur": T, "mouths": [m for m in mouths if m in (2, 4)] or [2, 4],
+            "voices": voices, "sprites": sprites, "pixelName": f"Singing {args.character}, {args.size}",
+            "lede": f"<b>{fmt(t0)}–{fmt(t1)}</b> of {Path(args.song).name}. Each face is one voice ({sources})."}
+    tpl = (Path(__file__).resolve().parent.parent / "assets" / "lipsync_preview_template.html").read_text(encoding="utf-8")
+    html = tpl.replace("__TITLE__", title).replace("__DATA__", json.dumps(data)) \
+              .replace("__AUDIO__", "data:audio/mpeg;base64," + base64.b64encode(clip).decode())
+    Path(args.out).write_text(html, encoding="utf-8")
+    print(f"wrote {args.out}: {fmt(t0)}-{fmt(t1)}, {len(voices)} voice(s): {', '.join(labels)} ({len(html) // 1024} KB)")
+    return 0
+
 # ============================================================================ CLI
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1138,6 +1289,8 @@ def main(argv=None) -> int:
     s.add_argument("--vocals", help="isolated vocal stem (WAV/MP3), lined up with the song")
     s.add_argument("--lyrics", help="lyrics as sung, one line per sung line; [m:ss.cc] stamps pin lines")
     s.add_argument("--words", help="word timings: Whisper/WhisperX JSON or Audacity labels")
+    s.add_argument("--voices", help="voices.json from `separate` (sets --vocals, --words and the offsets)")
+    s.add_argument("--voice", default="lead", help="which voice in --voices: lead, backing or vocals")
     s.add_argument("--part", default="all", choices=["all", "lead", "backing"],
                    help="with a stereo stem: lead = its centre, backing = its sides")
     s.add_argument("--vocals-offset", type=float, default=0.0,
@@ -1150,6 +1303,16 @@ def main(argv=None) -> int:
     s.add_argument("--seed", type=int, default=7, help="for the eye blinks")
     s.add_argument("--show-lines", type=int, default=40)
     s.add_argument("--out", required=True)
+    s = sub.add_parser("separate", help="vocal stem, lead/backing split and the lead's words (Demucs, karaoke model, Whisper)")
+    s.add_argument("song")
+    s.add_argument("--start", help="separate only from here (song time); it's slow on a CPU")
+    s.add_argument("--end")
+    s.add_argument("--split", action="store_true", help="also split lead from backing vocals (karaoke model)")
+    s.add_argument("--words", action="store_true", help="also hear the words with Whisper (from the lead if --split)")
+    s.add_argument("--model", default=KARAOKE_MODEL, help="karaoke model for audio-separator")
+    s.add_argument("--whisper-model", default="small")
+    s.add_argument("--language", default="en")
+    s.add_argument("--out", required=True, help="folder for the stems and voices.json")
     s = sub.add_parser("import", help="Rhubarb JSON/TSV or a Papagayo MOHO switch file -> mouth track JSON")
     s.add_argument("file")
     s.add_argument("--fps", type=float, default=24.0, help="MOHO files count frames (Papagayo's default is 24)")
@@ -1182,9 +1345,19 @@ def main(argv=None) -> int:
     s.add_argument("--start"), s.add_argument("--end")
     s.add_argument("--sheet", help="also write every mouth side by side (PNG) to look at")
     s.add_argument("--out", required=True)
+    s = sub.add_parser("preview", help="a page to judge mouth tracks on stand-in faces, with the song")
+    s.add_argument("song")
+    s.add_argument("--track", action="append", required=True, help="a mouth track; repeat for each voice (lead first)")
+    s.add_argument("--label", action="append", help="name for each --track, in order (default: the file name)")
+    s.add_argument("--start"), s.add_argument("--end")
+    s.add_argument("--mouths", default="2,4", help="which stand-in faces to show: 2, 4 or 2,4")
+    s.add_argument("--character", default="tree", choices=sorted(CHARACTERS) + ["none"], help="the drawn character for the first voice")
+    s.add_argument("--size", default="16x50")
+    s.add_argument("--title")
+    s.add_argument("--out", required=True)
     args = ap.parse_args(argv)
-    return {"make": cmd_make, "import": cmd_import, "look": cmd_look, "faces": cmd_faces,
-            "apply": cmd_apply, "render": cmd_render}[args.cmd](args)
+    return {"make": cmd_make, "separate": cmd_separate, "import": cmd_import, "look": cmd_look, "faces": cmd_faces,
+            "apply": cmd_apply, "render": cmd_render, "preview": cmd_preview}[args.cmd](args)
 
 
 if __name__ == "__main__":

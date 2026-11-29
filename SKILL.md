@@ -267,6 +267,13 @@ sequence" (`lor_new.py from-sequence`), then the same tempo and section check.
 **"Make an animated picture for my matrix …".** Workflow 3. Show the preview image and wait
 for a yes before placing it. Write the result as the new file the message names.
 
+**"Make a character sing in … ".** Workflow 6. The message names the show, who sings (a
+face prop, or a character on the tree or matrix), when, and whether backing singers go on
+another prop; lyrics may follow. Make the mouth track(s), build the preview page
+(`lor_lipsync.py preview`), hand it over and **wait for an OK** (the app has told the user to
+expect it). Then put the faces in the new file the message names, and hand back that
+`.loredit` and the preview.
+
 **"I played … in Light-O-Rama S6 and it looked different."** Explain in plain words which
 part of the preview is a lookalike (see below) and what S6 does. If something in the
 sequence is wrong, fix it in the next version as named.
@@ -282,11 +289,15 @@ character on the tree), when (every line, the chorus, a spoken part), and what t
 does between lines. Then:
 
 ```bash
-python $S/lor_lipsync.py make "Song.mp3" --vocals vocals.wav --lyrics lyrics.txt --out song.mouth.json
-python $S/lor_lipsync.py look song.mouth.json --mouths 4 --start 0:30 --end 1:00 --out mouth.png
+# voices (optional tools: Demucs, a karaoke model, Whisper; separate only the sung part, it's slow on a CPU)
+python $S/lor_lipsync.py separate "Song.mp3" --start 0:45 --end 1:30 --split --words --out voices
+python $S/lor_lipsync.py make "Song.mp3" --voices voices/voices.json --voice lead --out lead.mouth.json
+python $S/lor_lipsync.py make "Song.mp3" --voices voices/voices.json --voice backing --out backing.mouth.json
+#   (no tools? --vocals any vocals-only file, --lyrics lyrics.txt, or the mix alone)
+python $S/lor_lipsync.py preview "Song.mp3" --track lead.mouth.json --track backing.mouth.json --out faces.html
 python $S/lor_lipsync.py faces base.loredit --out face.json          # confirm the guessed parts with the user
-#   plan.json: "faces": [{"track": "song.mouth.json", "face": "face.json"}]   (or `lor_lipsync.py apply`)
-python $S/lor_lipsync.py render song.mouth.json --character tree --size 16x50 --start 41 --end 72 --out art/sing.gif
+#   plan.json: "faces": [{"track": "lead.mouth.json", "face": "face.json"}, ...]   (or `lor_lipsync.py apply`)
+python $S/lor_lipsync.py render lead.mouth.json --character tree --size 16x50 --start 45 --end 90 --out art/sing.gif
 ```
 
 - **Ask for the lyrics** (every repeat written out) and, if they can get one, a **vocals-only
@@ -298,7 +309,9 @@ python $S/lor_lipsync.py render song.mouth.json --character tree --size 16x50 --
   (lead vs backing), `--part`, or `--spans` by hand, and make a track per element.
 - Mouth count follows the face (2, 3, 4, 5 or 10); the track holds all 10 and each face shows
   what it has. A 2-mouth face works like a puppet jaw: open on each syllable, shut between. The face map's guesses come from prop names: confirm them before applying.
-- Look at the result in the viewer (channel effects are exact) on a few sung lines.
+- **Show the preview page** (`preview`) to the user before applying: one stand-in face per
+  voice and mouth count, with the song. "It feels right" is the test.
+- After applying, look at the show viewer (channel effects are exact) on a few sung lines.
 
 ## What the viewer can and can't promise
 

@@ -62,6 +62,7 @@ lightorama-sequencer/
     lor_motifs.py             catalog of Christmas pixel-art motifs, animated to the song at any size
     lor_lipsync.py            singing faces: voice + lyrics -> mouth shapes on face props or a pixel character
     lor_layout.py             reads the layout (where every light is)
+    check_lipsync.py          scores the singing faces against synthetic test songs
     selftest.py               checks the setup and builds a tiny test show
     make_test_fixture.py      tiny fake sequence for testing
   assets/viewer_template.html the preview player

@@ -11,4 +11,7 @@ playwright>=1.40
 # Optional: better pronunciations for singing faces (lor_lipsync.py works without it)
 cmudict>=1.0
 
+# Optional, heavy (PyTorch, 1-2 GB): `lor_lipsync.py separate` for singing faces. Install by hand when wanted:
+#   pip install demucs openai-whisper "audio-separator[cpu]" audioread
+
 # Also needed for mp3/m4a songs: ffmpeg on PATH (Windows: winget install ffmpeg). WAV works without it.

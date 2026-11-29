@@ -75,10 +75,15 @@ Face map (`face.json`):
 
 ```bash
 S=path/to/lightorama-sequencer/scripts
-# 1. the mouth track (best inputs first; see below)
-python $S/lor_lipsync.py make "Song.mp3" --vocals vocals.wav --lyrics lyrics.txt --out song.mouth.json
-#    -> read the line starts back to the user; pin any that are off with [m:ss.cc] and run it again
-python $S/lor_lipsync.py look song.mouth.json --mouths 4 --start 0:30 --end 1:00 --out mouth.png
+# 1. the voices: one command runs Demucs, the karaoke split and Whisper on the sung part
+python $S/lor_lipsync.py separate "Song.mp3" --start 0:45 --end 1:30 --split --words --out voices
+# 2. a mouth track per voice (best inputs first; see below)
+python $S/lor_lipsync.py make "Song.mp3" --voices voices/voices.json --voice lead --out lead.mouth.json
+python $S/lor_lipsync.py make "Song.mp3" --voices voices/voices.json --voice backing --out backing.mouth.json
+#    without the tools: --vocals vocals.wav --lyrics lyrics.txt (read the line starts back; pin with [m:ss.cc])
+# 3. the director judges it: stand-in faces per voice, with the song
+python $S/lor_lipsync.py preview "Song.mp3" --track lead.mouth.json --track backing.mouth.json --out faces.html
+python $S/lor_lipsync.py look lead.mouth.json --mouths 4 --start 0:45 --end 1:15 --out mouth.png   # lanes, for you
 # 2a. face props: find them, confirm the map, then either apply directly ...
 python $S/lor_lipsync.py faces base.loredit --out face.json
 python $S/lor_lipsync.py apply "Song.loredit" --track song.mouth.json --face face.json --out "Song v2.loredit"
@@ -136,17 +141,21 @@ the alignment depends on, come out the same either way; some vowel shapes are ro
 
 ### How well it works (synthetic tests in this repo)
 
-Measured on a synthetic sung song with known syllable times (`make_test_fixture.py
---vocal-song`): steady centred bass, kick and hats, and pads panned left and right.
+`python scripts/check_lipsync.py` makes two synthetic sung songs with known syllable times
+(`make_test_fixture.py --vocal-song`) and scores every input. "Right" means the mouth a
+face shows matches the sung vowel, or is closed between syllables, frame by frame.
 
-| inputs | open/closed right | 4 mouths right | line starts |
-|---|---|---|---|
-| mix only | 96% | 66% | — |
-| mix + lyrics | 95% | 91% | within 10 ms |
-| vocal stem + lyrics | 96% | 91% | within 10 ms |
-| hard mix (quiet voice, a centred lead instrument between lines) + lyrics | 72% | 46–58% | lines drift by seconds |
-| same hard mix + stem + lyrics | 95% | 90% | within 10 ms |
-| same hard mix + lyrics with a stamp on each verse | 72% | 58% | within 40 ms |
+| song | inputs | 2 mouths right | 4 mouths right | worst line start |
+|---|---|---|---|---|
+| easy (clear centred voice) | mix only | 96% | 67% | — |
+| | mix + lyrics | 95% | 91% | 10 ms |
+| | stem + lyrics | 96% | 91% | 10 ms |
+| hard (quiet voice, a centred lead instrument in the breaths) | mix only | 74% | 63% | — |
+| | mix + lyrics | 68% | 50% | 2 s (lines drift) |
+| | stem only | 95% | 65% | — |
+| | stem + lyrics | 95% | 90% | 10 ms |
+
+Run it before and after any change to `lor_lipsync.py`, and update this table.
 
 Real songs will be harder than these. The lessons: **a stem is the biggest win**, lyrics
 give the shapes, and stamps rescue line timing (but not a voice the ear can't find).
@@ -157,6 +166,22 @@ traded between a lead and a chorus): the mix alone heard "singing" for the whole
 mouthed lead and chorus together. A karaoke model then split them: the lead sang about
 18 of the 30 seconds and the chorus about 19, trading lines, and each drove its own face.
 The stereo trick (`--part`) did not separate them on this song (the chorus is centred too).
+
+## The optional tools
+
+`separate` needs these (free; each needs PyTorch, about 1–2 GB, installed once). Without
+them, everything else still works from a vocals-only file the user brings, the lyrics, or
+the mix.
+
+| tool | install | what for | time on a CPU (tested) |
+|---|---|---|---|
+| Demucs | `pip install demucs` | voice away from the band | ~1 min per 3-minute song |
+| audio-separator + karaoke model | `pip install "audio-separator[cpu]" audioread` | lead away from backing | ~5 min per 50 s |
+| Whisper | `pip install openai-whisper` | the words and their times | ~30 s per 40 s (model `small`) |
+
+If PyTorch is slow to install, `pip install torch --index-url https://download.pytorch.org/whl/cpu`
+first gets the smaller CPU-only build. Models download on first use (Hugging Face, GitHub,
+OpenAI hosts). `separate` says what's missing and how to install it.
 
 ## Lead, backing and duets
 

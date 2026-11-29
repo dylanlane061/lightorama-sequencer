@@ -52,6 +52,8 @@ def lipsync(work):
     run(HERE / "lor_helper.py", "validate", "faces_show.loredit", cwd=work)
     run(HERE / "lor_lipsync.py", "render", "sung.mouth.json", "--character", "tree", "--size", "16x50", "--start", "2",
         "--end", "6", "--out", "sing.gif", cwd=work)
+    if shutil.which("ffmpeg"):
+        run(HERE / "lor_lipsync.py", "preview", "sung.wav", "--track", "sung.mouth.json", "--out", "faces.html", cwd=work)
     import json
     truth = json.loads((work / "sung.truth.json").read_text())["syllables"]
     lines = json.loads((work / "sung.mouth.json").read_text())["lines"]
