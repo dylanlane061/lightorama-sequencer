@@ -191,7 +191,9 @@ on section boundaries, not on beats.
 **Windows.** Small stages: a chase across windows reads like a choir line; windows lit one
 by one tell "the house wakes up".
 
-**Singing faces** need lyric timing and are out of scope here (see SKILL.md).
+**Singing faces** sing the lead vocal: mouth shapes lined up with the lyrics on face props, or
+a singing character on the tree (`references/singing_faces.md`). Use one as a featured
+moment (the chorus, a spoken intro), and let the yard answer it.
 
 ## 5. Transitions
 

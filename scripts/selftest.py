@@ -38,6 +38,30 @@ def run(*args, cwd):
     return out.stdout.strip().splitlines()[-1] if out.stdout.strip() else ""
 
 
+def lipsync(work):
+    """A synthetic sung song and a layout with a 4-mouth face: lyrics -> mouth track -> face props."""
+    run(HERE / "make_test_fixture.py", "--vocal-song", "sung.wav", cwd=work)
+    run(HERE / "make_test_fixture.py", "faces_source.loredit", "--faces", cwd=work)
+    run(HERE / "lor_new.py", "from-preview", "faces_source.loredit", "--audio", "sung.wav", "--out", "faces_base.loredit",
+        "--force", cwd=work)
+    subprocess.run([PY, str(HERE / "lor_lipsync.py"), "make", "sung.wav", "--lyrics", "sung.lyrics.txt", "--out",
+                    "sung.mouth.json"], cwd=work, capture_output=True, check=True)
+    run(HERE / "lor_lipsync.py", "faces", "faces_base.loredit", "--out", "face.json", cwd=work)
+    out = run(HERE / "lor_lipsync.py", "apply", "faces_base.loredit", "--track", "sung.mouth.json", "--face", "face.json",
+              "--out", "faces_show.loredit", "--force", cwd=work)
+    run(HERE / "lor_helper.py", "validate", "faces_show.loredit", cwd=work)
+    run(HERE / "lor_lipsync.py", "render", "sung.mouth.json", "--character", "tree", "--size", "16x50", "--start", "2",
+        "--end", "6", "--out", "sing.gif", cwd=work)
+    import json
+    truth = json.loads((work / "sung.truth.json").read_text())["syllables"]
+    lines = json.loads((work / "sung.mouth.json").read_text())["lines"]
+    starts = [truth[0][0], truth[6][0], truth[11][0]]
+    err = max(abs(a[0] - b) for a, b in zip(lines, starts))
+    if err > 0.15:
+        raise RuntimeError(f"lyric lines landed {err:.2f}s from where they are sung")
+    return f"{out.split(': ', 1)[1]}; lines within {err * 1000:.0f} ms"
+
+
 def main():
     print(f"Python {sys.version.split()[0]} at {PY}")
     for mod in ("lxml", "PIL", "numpy"):
@@ -95,6 +119,7 @@ def main():
                                                             "--start", "2", "--end", "6", "--analysis",
                                                             "song.analysis.json", "--out", "motif.gif", cwd=work))
     step("lor_plan variety check", lambda: run(HERE / "lor_plan.py", "variety", "plan.json", cwd=work))
+    step("lor_lipsync singing face (lyrics -> 4 mouths)", lambda: lipsync(work))
     step("standalone app up to date", lambda: run(HERE / "build_app.py", "--check", cwd=work))
     if any(r[0].startswith("playwright") and r[1] == "PASS" for r in results):
         step("app reads shows like lor_show", lambda: run(HERE / "check_app_reader.py", "show.loredit", cwd=work), required=False)

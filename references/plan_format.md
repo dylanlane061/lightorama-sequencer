@@ -50,7 +50,7 @@ edit it to follow the creative direction and compile it.
 
 | key | values | notes |
 |---|---|---|
-| `targets` | alias, name, glob, or a list | Faces are skipped unless `"include_faces": true`. Singing faces need lyric timing. |
+| `targets` | alias, name, glob, or a list | Faces are skipped unless `"include_faces": true` (and so is every part a `faces` entry uses). |
 | `type` | `on`, `fade`, `pulse` (100→0 each step), `shimmer`, `twinkle` | For **channel** props (AC/traditional, dumb RGB). |
 | `preset` | `wash`, `gradient`, `twinkle`, `bars`, `blend_up`, `blend_expand`, `meteors_down`, `meteors_up`, `spiral_left`, `spiral_right`, `lines`, `lines_across`, `ripple`, `garland_up`, `garland_down`, `garland_across`, or a learned one | For **pixel** props and groups. |
 | `picture` | path to a PNG/GIF | Pixel props/groups. Embedded as PictureXY and stretched to the prop. Render it at the prop's size (`lor_helper.py inspect`). |
@@ -167,3 +167,15 @@ accents `"on_overlap": "replace"` when they must win.
   neighbouring sections, one look everywhere, one palette all song, reused pictures), and
   `--against` the other songs' plans to keep a playlist varied. More patterns to draw on:
   `show_patterns.md`.
+
+## Singing faces (`faces`)
+
+```json
+"faces": [{"track": "song.mouth.json", "face": "face.json", "start": "0:12", "end": "2:40"}]
+```
+
+Puts a mouth track from `lor_lipsync.py make` on a face's props, using a face map from
+`lor_lipsync.py faces` that the user has checked. Keys: `track`, `face` (a path or the map
+inline; for a map holding several faces, add `"name"`), `start`/`end` (default: the track's
+window), `intensity`, `on_overlap`. Ordinary cues leave every part named in the map alone.
+See `references/singing_faces.md`.

@@ -8,4 +8,7 @@ numpy>=1.22
 #   (or it will use Chrome / Edge if they are installed)
 playwright>=1.40
 
+# Optional: better pronunciations for singing faces (lor_lipsync.py works without it)
+cmudict>=1.0
+
 # Also needed for mp3/m4a songs: ffmpeg on PATH (Windows: winget install ffmpeg). WAV works without it.

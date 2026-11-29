@@ -161,6 +161,24 @@ class Compiler:
         self.rng = random.Random(7)
         self.pictures: dict[str, str] = {}
         self.marks = {k: sorted(t_of(x) for x in v) for k, v in plan.get("marks", {}).items()}
+        self.face_parts = self._face_parts()      # props a singing face uses: ordinary cues leave them alone
+
+    def _face_parts(self) -> set:
+        ids = set()
+        for entry in self.plan.get("faces", []):
+            face = entry.get("face")
+            try:
+                if not isinstance(face, dict):
+                    p = Path(face)
+                    face = json.loads((p if p.is_absolute() else self.dir / p).read_text(encoding="utf-8"))
+            except (OSError, ValueError, TypeError):
+                continue
+            for f in face.get("faces", [face]):
+                refs = [r for v in f.get("shapes", {}).values() for r in v]
+                refs += [r for k in ("eyes_open", "eyes_closed", "always", "singing") for r in f.get(k, [])]
+                for r in refs:
+                    ids.update(self.s.resolve(r.partition("#")[0], self.aliases))
+        return ids
 
     def colors(self, spec):
         if spec is None:
@@ -234,8 +252,14 @@ class Compiler:
         if info["channel"]:
             typ = cue.get("type") or "on"
             sp = info["sp"]
-            chans = H.ensure_channels(doc, sp, info["pc"], only=set(range(len(H.expected_channels(info["pc"])) or 1)))
-            for ch in [c for c in chans if c is not None]:
+            n_ch = len(H.expected_channels(info["pc"])) or 1
+            pick = cue.get("channels")          # face parts: one channel of a multi-channel prop ("Face#2")
+            want = set(range(n_ch)) if pick is None else {i for i in pick if 0 <= i < n_ch}
+            if pick is not None and not want:
+                self.warnings.append(f"{info['name']}: no channel {pick} (it has 0..{n_ch - 1})")
+                return
+            chans = H.ensure_channels(doc, sp, info["pc"], only=want)
+            for ch in [c for i, c in enumerate(chans) if c is not None and i in want]:
                 settings = {"on": "INTENSITY", "fade": "INTENSITY", "pulse": "INTENSITY",
                             "shimmer": "SHIMMER", "twinkle": "TWINKLE"}.get(typ, "INTENSITY")
                 if typ == "fade":
@@ -333,7 +357,7 @@ class Compiler:
     def run_cue(self, cue, a, b):
         ids = self.s.ordered(self.s.resolve(cue["targets"], self.aliases), cue.get("order"))
         if not cue.get("include_faces"):
-            ids = [i for i in ids if not self.s.info[i]["face"]] or ids
+            ids = [i for i in ids if not self.s.info[i]["face"] and i not in self.face_parts] or ids
         rhythm = cue.get("rhythm", "hold")
         if rhythm == "hold":
             for sid in ids:
@@ -392,6 +416,8 @@ class Compiler:
                     self.run_cue(cue, a, b)
                 except H.LorError as exc:
                     self.warnings.append(f"section {sec.get('label', a0)}: {exc}")
+        for face in self.plan.get("faces", []):
+            self.run_face(face)
         for acc in self.plan.get("accents", []):
             ms = float(acc.get("min_strength", 0.9))
             ln = t_of(acc.get("length", 0.3))
@@ -404,6 +430,46 @@ class Compiler:
                             self.put(sid, cue, hit["t"], hit["t"] + ln)
                     except H.LorError as exc:
                         self.warnings.append(f"accent: {exc}")
+
+
+    def run_face(self, entry):
+        """A singing face: a mouth track from lor_lipsync.py put on the face's props (see
+        references/singing_faces.md). {"track": "song.mouth.json", "face": "face.json" or {...},
+        "start", "end", "intensity", "on_overlap"}."""
+        import lor_lipsync as LS
+
+        def path(p):
+            p = Path(p)
+            return p if p.is_absolute() else self.dir / p
+        track = LS.load_track(path(entry["track"]))
+        face = entry["face"]
+        if not isinstance(face, dict):
+            face = json.loads(path(face).read_text(encoding="utf-8"))
+        if "faces" in face:                     # a map with several faces: pick one by name
+            want = entry.get("name")
+            pick = [f for f in face["faces"] if want in (None, f.get("name"))]
+            if not pick:
+                self.warnings.append(f"face map has no face named {want!r}")
+                return
+            face = pick[0]
+        w0, w1 = track.get("window", [0, self.s.doc.total / 100])
+        a = t_of(entry["start"]) if "start" in entry else w0
+        b = t_of(entry["end"]) if "end" in entry else w1
+        colors = face.get("colors", {})
+        for ref, spans in LS.part_spans(track, face, a, b).items():
+            name, _, ch = ref.partition("#")
+            ids = self.s.resolve(name, self.aliases)
+            if not ids:
+                self.warnings.append(f"face part {name!r} matches nothing")
+                continue
+            cue = {"type": "on", "preset": "wash", "colors": [colors.get(ref, colors.get(name, face.get("color", "white")))],
+                   "intensity": entry.get("intensity", face.get("intensity", 100)),
+                   "on_overlap": entry.get("on_overlap", "skip")}
+            if ch.strip().isdigit():
+                cue["channels"] = [int(ch)]
+            for sid in ids:
+                for s0, s1 in spans:
+                    self.put(sid, cue, s0, s1)
 
 
 def cmd_compile(args):
@@ -548,7 +614,7 @@ def cmd_draft(args):
             "defaults": {"on_overlap": "skip"}, "sections": sections, "accents": accents,
             "_notes": ["Auto-drafted from the song analysis: a starting point.",
                        "Edit palettes/aliases/cues to follow the creative direction, then compile.",
-                       "Faces are left out (singing faces need lyric timing)."]}
+                       "Faces are left out: a singing face needs its own mouth track (lor_lipsync.py, references/singing_faces.md)."]}
     Path(args.out).write_text(json.dumps(plan, indent=1), encoding="utf-8")
     n = sum(len(s["cues"]) for s in sections)
     print(f"wrote {args.out}: {len(sections)} sections, {n} cues, aliases: {', '.join(aliases)}")
@@ -600,7 +666,7 @@ def _plan_looks(plan: dict, plan_dir: Path):
 def _recipe_key(r):
     if not r:
         return None
-    if r.get("tool") == "lor_pixelart":
+    if r.get("tool") in ("lor_pixelart", "lor_lipsync"):
         return ("scene", r.get("scene"))
     return ("motif", "+".join(r.get("motifs", [])), r.get("motion"), r.get("arrange"))
 

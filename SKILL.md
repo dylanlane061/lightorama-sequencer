@@ -48,6 +48,7 @@ mp3s; snapshots also need `playwright` (see `requirements.txt` and `README.md`).
 | `lor_helper.py` | inspect, validate, and add single effects (pictures, presets, channel effects) |
 | `lor_pixelart.py` | ready-made pixel-art story scenes for a mega tree or grid, timed to the song (`scenes`, `render`, `sheet`) |
 | `lor_motifs.py` | a catalog of Christmas pixel-art motifs to combine with motions, backdrops, overlays and colours, at any prop size (`list`, `catalog`, `render`, `sheet`) |
+| `lor_lipsync.py` | singing faces: the voice and lyrics become mouth shapes (`make`, `import`, `look`), put on face props (`faces`, `apply`, or a plan's `faces`) or drawn as a singing character on a tree or matrix (`render`) |
 | `lor_layout.py` | read a layout; `draw` all lights over the house photo |
 
 ## Hard rules
@@ -108,6 +109,8 @@ python $S/lor_show.py snapshots "Song preview.html" --every 6s --out frames   # 
      director's idea, not a template: turn at least two dials (colour, speed, direction,
      grid, props) on anything you borrow, and give each song its own palette, lead prop
      and at least one picture made for it.
+   - A **singing face** or talking character when the director asks for one (or the layout
+     has a face they want used): Workflow 6. Otherwise faces stay dark.
    - Respect requests like "keep the tree on the whole song" or "nothing blue" exactly.
    Full format and design tips: `references/plan_format.md`.
 3. **Compile, validate, look.** View `frames/contact_sheet.png` (each frame lists its
@@ -272,6 +275,29 @@ sequence is wrong, fix it in the next version as named.
 "Replace the lightorama-sequencer skill …": install it (keep the whole folder), run Step 0
 and answer in one line whether everything passed, because the app asks the user exactly that.
 
+## Workflow 6: singing faces and talking characters
+
+Read `references/singing_faces.md` first. Ask the director who sings (face props or a
+character on the tree), when (every line, the chorus, a spoken part), and what the face
+does between lines. Then:
+
+```bash
+python $S/lor_lipsync.py make "Song.mp3" --vocals vocals.wav --lyrics lyrics.txt --out song.mouth.json
+python $S/lor_lipsync.py look song.mouth.json --mouths 4 --start 0:30 --end 1:00 --out mouth.png
+python $S/lor_lipsync.py faces base.loredit --out face.json          # confirm the guessed parts with the user
+#   plan.json: "faces": [{"track": "song.mouth.json", "face": "face.json"}]   (or `lor_lipsync.py apply`)
+python $S/lor_lipsync.py render song.mouth.json --character tree --size 16x50 --start 41 --end 72 --out art/sing.gif
+```
+
+- **Ask for the lyrics** (every repeat written out) and, if they can get one, a **vocals-only
+  stem** of the song (Demucs or any vocal remover). The stem is the biggest single win; the
+  mix alone works on clear, centred vocals.
+- **Read the line starts back** like the tempo report. Where a line is off, put its time
+  in front of it (`[1:02.50] Dashing through the snow`) and run `make` again.
+- Mouth count follows the face (2, 3, 4, 5 or 10); the track holds all 10 and each face shows
+  what it has. The face map's guesses come from prop names: confirm them before applying.
+- Look at the result in the viewer (channel effects are exact) on a few sung lines.
+
 ## What the viewer can and can't promise
 
 - **Exact:** timing, which props and rows are lit, channel effects, dumb-RGB colours,
@@ -297,6 +323,7 @@ and answer in one line whether everything passed, because the app asks the user 
 ## Out of scope (say so rather than improvising)
 
 - Editing the layout itself (props, wiring, universes). Do that in S6 Preview Design.
-- Singing-face lyric syncing. Faces are left dark by default.
+- Separating several voices singing at once (a choir, a duet sung together). Singing
+  faces follow one lead voice (Workflow 6).
 - Raw DMX channel data, and live playback control. The LOR Control Panel REST API
   could be added later.

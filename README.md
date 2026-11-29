@@ -60,6 +60,7 @@ lightorama-sequencer/
     lor_pixelart.py           ready-made pixel-art story scenes for a mega tree
     lor_scenes_santa.py       the rock-and-roll Santa scenes (used by lor_pixelart.py)
     lor_motifs.py             catalog of Christmas pixel-art motifs, animated to the song at any size
+    lor_lipsync.py            singing faces: voice + lyrics -> mouth shapes on face props or a pixel character
     lor_layout.py             reads the layout (where every light is)
     selftest.py               checks the setup and builds a tiny test show
     make_test_fixture.py      tiny fake sequence for testing
@@ -112,7 +113,8 @@ lightorama-sequencer/
 - Your original files are never changed. New files are written, and every edit leaves a
   backup in `_lor_backups/` next to the sequence.
 - Close the sequence in S6 before the agent edits it.
-- Singing faces are left dark (they need lyric timing).
+- Singing faces stay dark unless you ask for them. Ask, and the agent lines the mouth up
+  with the lyrics (give it the lyrics, and a vocals-only copy of the song if you have one).
 - First time you use pictures on a matrix: open the result in S6 and check the picture
   shows. If it doesn't, place one Picture XY effect by hand, save, and tell the agent to
   run `learn-template`. It copies LOR's exact settings and uses them from then on.
