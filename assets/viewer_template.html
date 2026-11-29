@@ -878,6 +878,16 @@
   .side, body:not(.home) .side { padding-left: 18px; }
   .side::after { content: ""; width: 1px; height: 28px; background: var(--line-strong); margin-left: 8px; }
   .pgroup.lead .group-head h2, .pgroup.lead .group-head p { margin: 0; }
+  .askbtn { width: 100%; justify-content: center; gap: 8px; font-weight: 600; color: var(--ink); background: var(--surface-sunken); border-color: var(--line-strong); }
+  .askbtn svg:last-child { margin-left: 2px; }
+  .menu hr { width: auto; }
+  .whole-tag { font-size: 12.5px; font-weight: 650; color: var(--gold); background: var(--gold-soft); border-radius: 6px; padding: 2px 8px; }
+  .send-count { background: var(--gold) !important; color: var(--on-amber) !important; }
+  #sendPane .handoff { border: 0; padding: 0; background: none; }
+  #sendPane .ho-head { padding: 4px 0 12px; }
+  body[data-tab="send"] .sendbar { display: none; }
+  .readyrow { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--pine-line); background: var(--pine-soft); color: var(--ink-muted); cursor: pointer; font: inherit; font-size: 14px; }
+  .readyrow b { color: var(--gold); } .readyrow:hover { border-color: var(--gold); }
 </style>
 </head>
 <body class="booting">
@@ -1168,6 +1178,7 @@
       <button role="tab" data-tab="notes" aria-selected="true">Notes <span class="count" id="noteCount" hidden></span></button>
       <button role="tab" class="cut" data-tab="lit" aria-selected="false">Lit now</button>
       <button role="tab" data-tab="props" aria-selected="false">Props <span class="count" id="propCount"></span></button>
+      <button role="tab" data-tab="send" aria-selected="false">Send <span class="count send-count" id="sendCount" hidden></span></button>
       <button role="tab" class="cut" data-tab="effects" aria-selected="false">Effects</button>
       <button role="tab" class="cut" data-tab="about" aria-selected="false">About</button>
     </div>
@@ -1182,6 +1193,7 @@
       </div>
       <div id="askForm" class="askform" hidden></div>
       <div class="pane-tools" id="noteTools"><select id="noteFilter" aria-label="Which notes to show"><option value="this">This version</option><option value="all">All versions</option></select></div>
+      <button class="readyrow" id="readyRow" hidden></button>
       <div id="noteStatus" role="status"></div>
       <div id="noteList"></div>
     </section>
@@ -1191,18 +1203,23 @@
       <p class="props-hint">Click a prop to ring it on the house. Solo shows only its lights.</p>
       <div id="propList"></div>
     </section>
+    <section class="pane" data-pane="send" id="sendSec" role="tabpanel" hidden><div id="sendPane"></div></section>
     <section class="pane" data-pane="effects" role="tabpanel" hidden><div id="legend"></div></section>
     <section class="pane about" data-pane="about" role="tabpanel" hidden><div id="notes"></div></section>
     <div class="sendbar">
       <p class="sentnote" id="sentNote" hidden></p>
-      <div class="askwrap"><button class="btn ghost askbtn" id="askBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="askMenu">Ask&nbsp;<span class="a-name">your assistant</span>&nbsp;for something else<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m3 7.5 3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <div class="askwrap"><button class="btn askbtn" id="askBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="askMenu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Add a note or ask for something<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m3 7.5 3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
         <div class="menu up" id="askMenu" role="menu" hidden>
+          <button role="menuitem" data-ask="moment"><b>A note at this moment</b><span>What you saw right now. Shortcut: N</span></button>
+          <button role="menuitem" data-ask="whole"><b>A note for the whole show</b><span>Something that goes for every part of it</span></button>
+          <button role="menuitem" data-ask="ideas"><b>Ideas from <span class="a-name">your assistant</span></b><span>It suggests ways to make it better, you pick</span></button>
+          <hr>
           <button role="menuitem" data-ask="more-like"><b>Make it more like…</b><span>Borrow a look from a show you like</span></button>
           <button role="menuitem" data-ask="picture"><b>Put a picture on the tree</b><span>A little scene at its exact size</span></button>
           <button role="menuitem" data-ask="sing"><b>Make a character sing</b><span>A face or the tree mouths the words</span></button>
           <button role="menuitem" data-ask="s6-different"><b>It looked different in S6</b><span>Tell <span class="a-name">your assistant</span> what S6 did</span></button>
         </div></div>
-      <button class="btn red lg send" id="sendBtn"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10l14-6-5 14-2.5-5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span id="sendLbl">Send to your assistant</span></button>
+      <button class="btn red lg send" id="sendBtn" hidden><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10l14-6-5 14-2.5-5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span id="sendLbl">Send to your assistant</span></button>
       <div class="row2" hidden><button class="btn sm" id="noteCopy">Copy as text</button><button class="btn sm" id="noteDownload" title="Download notes as JSON">Download notes</button></div>
     </div>
   </aside>
@@ -2015,7 +2032,7 @@ const notesStore = {
 };
 function visibleNotes() {
   const all = document.getElementById("noteFilter").value === "all";
-  return notesStore.list.filter(n => all || !VERSION || n.version === VERSION).sort((a, b) => a.t - b.t);
+  return notesStore.list.filter(n => all || !VERSION || n.version === VERSION).sort((a, b) => (b.whole ? 1 : 0) - (a.whole ? 1 : 0) || a.t - b.t);
 }
 const X_ICON = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 let confirmId = null;
@@ -2027,13 +2044,13 @@ function renderNotes() {
       <b>No notes yet</b><span>Press <kbd>N</kbd> at any moment to pause and say what you saw. Your notes go back to the assistant for the next version.</span></div>`;
     drawPlayhead(now()); updateSend(); return; }
   noteListEl.innerHTML = ans + list.map(n => `<div class="note${n.status === "addressed" ? " addressed" : ""}${n.job ? " ask" : ""}" data-id="${esc(n.id)}">
-    <div class="head"><button class="when" data-t="${Number(n.t) || 0}" title="Jump to this moment">${fmt(Number(n.t) || 0)}</button>
+    <div class="head">${n.whole ? `<span class="whole-tag">${n.job === "ideas" ? `Ideas from ${esc(aName())}` : "Whole show"}</span>` : `<button class="when" data-t="${Number(n.t) || 0}" title="Jump to this moment">${fmt(Number(n.t) || 0)}</button>`}
       ${n.scene ? `<span class="scene">${esc(n.scene)}</span>` : ""}
       ${n.version && n.version !== VERSION ? `<span class="tag">${esc(n.version)}</span>` : ""}
       ${n.status === "addressed" ? `<span class="tag exact">addressed</span>` : ""}
       ${confirmId === n.id ? `<span class="confirm" style="margin-left:auto">Delete? <button class="btn sm" data-act="yes">Delete</button><button class="btn sm" data-act="no">Keep</button></span>`
         : `<button class="del" title="Delete note" aria-label="Delete note">${X_ICON}</button>`}</div>
-    ${n.job ? `<div class="askttl">${esc(n.title || n.job)}</div>` : ""}<div class="txt">${esc(n.text)}</div>
+    ${n.job && !n.whole ? `<div class="askttl">${esc(n.title || n.job)}</div>` : ""}<div class="txt">${esc(n.text)}</div>
     ${(n.props || []).length ? `<div class="props">${n.props.map(p => `<span class="tag prop">${esc(p)}</span>`).join("")}</div>` : ""}
     ${n.reply ? `<div class="reply">${esc(n.reply)}</div>` : ""}</div>`).join("");
   drawPlayhead(now()); updateSend();
@@ -2048,7 +2065,7 @@ noteListEl.addEventListener("click", e => {
 document.getElementById("noteFilter").onchange = renderNotes;
 function drawNoteMarks() {
   if (!tlBase) return; const w = tl.width, h = tl.height, s = devicePixelRatio || 1;
-  for (const n of visibleNotes()) { const x = (Number(n.t) || 0) / TOTAL * w, y = h - 6 * s, r = 4.6 * s;   // a little red C9 bulb per note
+  for (const n of visibleNotes().filter(n => !n.whole)) { const x = (Number(n.t) || 0) / TOTAL * w, y = h - 6 * s, r = 4.6 * s;   // a little red C9 bulb per note
     tctx.save(); tctx.globalAlpha = n.status === "addressed" ? .45 : 1;
     tctx.fillStyle = "#5C5850"; tctx.fillRect(x - 2.6 * s, y - 1 * s, 5.2 * s, 5 * s);
     tctx.shadowColor = "rgba(229,83,75,.9)"; tctx.shadowBlur = 8 * s; tctx.fillStyle = "#E5534B";
@@ -2115,10 +2132,11 @@ const tabsEl = document.querySelector(".panel .tabs");
 function selectTab(name) {
   tabsEl.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   document.querySelectorAll(".panel .pane").forEach(p => { p.hidden = p.dataset.pane !== name; });
+  document.body.dataset.tab = name; if (name === "send" && typeof renderSendPane === "function") renderSendPane();
 }
 tabsEl.addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) selectTab(b.dataset.tab); });
 tabsEl.addEventListener("keydown", e => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-  const all = [...tabsEl.querySelectorAll("[data-tab]")], i = all.findIndex(b => b.getAttribute("aria-selected") === "true");
+  const all = [...tabsEl.querySelectorAll("[data-tab]:not(.cut)")], i = all.findIndex(b => b.getAttribute("aria-selected") === "true");
   const next = all[(i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length]; selectTab(next.dataset.tab); next.focus(); });
 
 // the send button says what it sends; the top bar says whose turn it is
@@ -2127,6 +2145,7 @@ function updateSend() {
   document.getElementById("sendLbl").textContent = n ? `Send ${n} note${n > 1 ? "s" : ""} to ${aName()}` : `Ask ${aName()} for ideas`;
   btn.classList.toggle("quiet", !n);
   const chip = document.getElementById("showTurn"), t = turns.get(SHOW_KEY);
+  if (typeof updateSendCount === "function") updateSendCount(); if (document.body.dataset.tab === "send" && typeof renderSendPane === "function") renderSendPane();
   chip.hidden = false; chip.className = "status " + (t ? "theirs" : "yours");
   chip.textContent = t ? `With ${t.assistant || aName()}` : "Your turn";
   chip.title = t ? "See what was sent and how to bring it back" : ""; document.body.classList.toggle("waiting", !!t);
@@ -2412,7 +2431,7 @@ function handoffHTML(cfg) {
   if (cfg.bundle) return `<div class="ho-head"><span class="av">${BUBBLE}</span><div><h3>${cfg.title}</h3><p>${cfg.sub || ""}</p></div></div>${cfg.extra || ""}
     <ol class="ho-steps one">
       <li class="first" data-ho-zip="${cfg.id}" data-ho-step1="${cfg.id}"><span class="n">1</span><b class="t">Copy the message and save the zip</b><div class="body">${cfg.need ? `<ul class="need" data-ho-need="${cfg.id}"></ul>` : ""}
-        <p>One click: the message goes on your clipboard and one zip with everything ${esc(aName())} needs (your house, the show, the song) goes to your Downloads.</p>
+        <p>The message goes on your clipboard, and one zip with your house, the show and the song goes to Downloads.</p>
         <div class="row-actions"><button class="btn gold lg" data-both="${cfg.id}">${COPY_ICON}Copy the message and save the zip</button><button class="btn" data-bundle="${cfg.id}" hidden>Save the zip</button></div>
         <span class="ho-block" data-bundle-block="${cfg.id}"></span><span class="ho-status" data-bundle-status="${cfg.id}"></span>${msgBlock(cfg, false)}</div></li>
       <li><span class="n">2</span><b class="t">${cfg.attach || `Paste it in ${esc(aName())}, attach the zip, send`}</b><div class="body"><p>Press Ctrl+V in the chat, attach the zip with the paperclip, and send. ${cfg.back}</p>
@@ -2942,8 +2961,9 @@ const JOB_MSG = {
     if (a.must) L.push(`- Must-haves: ${a.must}`); if (a.avoid) L.push(`- Avoid: ${a.avoid}`);
     if (c.goby && c.goby.length) L.push("", `Shows to go by, for this show only (in go-by/): ${listAnd(c.goby.map(g => `${g.name || g.url || "a link"}${g.notes ? ` ("${g.notes}")` : ""}`))}.`);
     L.push("", "Before you plan, tell me the tempo and the sections you hear, and wait for me to say they're right."); return L; },
-  "fix-notes": c => { const L = c.notes.length ? [c.notes.length > 1 ? `Please fix each of my ${c.notes.length} review notes (time, scene, props I tagged, note):` : "Please fix my review note (time, scene, props I tagged, note):"].concat(c.notes.map(noteLine)) : ["Please suggest a few ways to make this show better, then make the changes I agree to."];
-    if (c.asks.wish) L.push("", "For the whole show: " + c.asks.wish);
+  "fix-notes": c => { const L = c.notes.length ? [c.notes.length > 1 ? `Please fix each of my ${c.notes.length} review notes (time, scene, props I tagged, note):` : "Please fix my review note (time, scene, props I tagged, note):"].concat(c.notes.map(noteLine)) : c.asks.wish || c.asks.ideas ? [] : ["Please suggest a few ways to make this show better, then make the changes I agree to."];
+    if (c.asks.wish) L.push(...(L.length ? [""] : []), "For the whole show: " + c.asks.wish);
+    if (c.asks.ideas) L.push(...(L.length ? [""] : []), c.asks.ideas);
     if (c.goby && c.goby.length) L.push("", `Shows to go by for the "more-like" request (in go-by/): ${listAnd(c.goby.map(g => `${g.name || g.url || "a link"}${g.notes ? ` ("${g.notes}")` : ""}`))}.`);
     L.push("", "Keep everything I didn't mention as it is." + (c.notes.length ? " Put notes-reply.json in the zip too, with one short line per note." : "")); return L; },
   "change": c => [`What I'd like: ${c.asks.wish}`, "Suggest two or three concrete changes first, and make the ones I agree to. Keep everything else as it is."],
@@ -3006,7 +3026,7 @@ function showView(name, focus) {
   startEl.scrollTop = 0; window.scrollTo(0, 0);
 }
 function renderHomeStarts() { const p = HOUSE.profile;
-  document.querySelectorAll(".starts [data-job]").forEach(b => { const spec = jobOf(b.dataset.job); b.hidden = !!(spec && !fits(spec, p)); }); }
+  document.querySelectorAll(".starts [data-job]").forEach(b => { const spec = jobOf(b.dataset.ask); b.hidden = !!(spec && !fits(spec, p)); }); }
 
 // ------------------------------------------------------------------ send to assistant (from the player): notes + wishes, one zip
 function seqFileName() { return CURRENT.files.seq || SHOW.meta.sequenceFile || (VERSION || SHOW.meta.name) + ".loredit"; }
@@ -3016,9 +3036,10 @@ function versionInfo() {   // this version's label and the next version's file n
   return { label: "v1", next: "v2", file: `${name} v2.loredit` };
 }
 function openNotes() { return visibleNotes().filter(n => n.status !== "addressed"); }
-function sendCtx() { const vi = versionInfo(), w = (document.getElementById("wish") || {}).value || "";
-  return { job: "fix-notes", show: SHOW.meta.name, version: VERSION, from: vi.label, to: vi.next, out: vi.file, asks: w.trim() ? { wish: w.trim() } : {},
-    notes: openNotes().map(n => ({ t: Number(n.t) || 0, scene: n.scene || "", props: n.props || [], text: n.text, version: n.version || "", effects: n.effects || n.fx || undefined, job: n.job || undefined, asks: n.job ? n.asks : undefined })),
+function sendCtx() { const vi = versionInfo(), open = openNotes(), whole = open.filter(n => n.whole && n.job === "whole").map(n => n.text), ideas = open.filter(n => n.job === "ideas");
+  const w = whole.join(" "), idea = ideas.length ? "Also suggest a few ideas to make it better" + (ideas.map(n => n.text).filter(x => x !== "Suggest a few ideas to make the show better.").map(x => ` (${x})`).join("")) + ", and make the ones I agree to." : "";
+  return { job: "fix-notes", show: SHOW.meta.name, version: VERSION, from: vi.label, to: vi.next, out: vi.file, asks: Object.assign(w.trim() ? { wish: w.trim() } : {}, idea ? { ideas: idea } : {}),
+    notes: open.filter(n => !n.whole).map(n => ({ t: Number(n.t) || 0, scene: n.scene || "", props: n.props || [], text: n.text, version: n.version || "", effects: n.effects || n.fx || undefined, job: n.job || undefined, asks: n.job ? n.asks : undefined })),
     goby: sendGoby().goby }; }
 function sendCard() {
   const vi = versionInfo(), n = openNotes().length, F = CURRENT.fileObjs || {};
@@ -3387,19 +3408,23 @@ function demoShow() {
 
 
 // ------------------------------------------------------------------ asks as notes: a job's few questions, filled in on the notes pane, saved as a note
+const ASK_LOCAL = {   // asks that aren't jobs of their own: they ride along with the notes
+  whole: { asks: [{ id: "text", type: "textarea", label: "What should change across the whole show?", placeholder: "More sparkle in every chorus. Slower snowflakes. A bigger finish on the mega tree." }] },
+  ideas: { asks: [{ id: "text", type: "textarea", label: "Anything you'd like ideas about?", optional: true, placeholder: "The second verse feels flat. Or leave this blank for ideas anywhere." }] } };
+const askSpec = job => JOB_BY_ID[job] || ASK_LOCAL[job];
 const askFormEl = document.getElementById("askForm"), NOTE_GOBY = {};   // go-by files live in memory: they can't go in browser storage
 let ASKING = null;
 function askSummary(spec, f) {
   const val = a => a.type === "go-by" ? (f.goby || []).map(g => g.name || g.url).filter(Boolean).join(", ") : String(f[a.id] || "").trim();
   return spec.asks.filter(a => a.type !== "show" && a.type !== "shows" && val(a)).map(a => `${a.label.replace(/\?$/, "")}: ${val(a)}`).join("\n"); }
-function openAsk(job, title) { const spec = JOB_BY_ID[job]; if (!spec || !SHOW) return;
+function openAsk(job, title) { const spec = askSpec(job); if (!spec || !SHOW) return;
   setPlaying(false); closeNote(); selectTab("notes");
   const id = "note-" + job, prof = HOUSE.profile, t = Math.round(now() * 100) / 100; JF[id] = { goby: [] };
   for (const a of spec.asks) { if (a.type === "grid-prop" && prof) { const g = prof.trees[0] || prof.matrices[0]; if (g) JF[id][a.id] = `${g.name} (${g.w} × ${g.h})`; }
     if (a.type === "face" && prof) { const fc = prof.faces[0], g = prof.trees[0] || prof.matrices[0]; if (fc) JF[id][a.id] = `${fc.name} (${fc.mouths}-mouth face)`; else if (g) JF[id][a.id] = `A face drawn on ${g.name}`; } }
   ASKING = { job, id, t, title };
-  const sc = sceneAt(t);
-  askFormEl.innerHTML = `<div class="bar"><b>${esc(title)}</b><span class="muted small">${fmt(t)}${sc ? " · " + esc(sc) : ""}</span></div>
+  const sc = sceneAt(t), where = ASK_LOCAL[job] ? "The whole show" : `${fmt(t)}${sc ? " · " + esc(sc) : ""}`;
+  askFormEl.innerHTML = `<div class="bar"><b>${esc(title)}</b><span class="muted small">${where}</span></div>
     <div class="fields" data-jform="${id}">${spec.asks.filter(a => a.type !== "show" && a.type !== "shows").map(a => askHTML(id, a, [])).join("")}</div>
     <p class="muted small">It's saved as a note and goes to ${esc(aName())} with your next send.</p>
     <div class="bar"><button class="btn sm green" id="askSave">Add to notes</button><button class="btn sm" id="askCancel">Cancel</button><span class="ho-block" id="askBlock"></span></div>`;
@@ -3412,15 +3437,16 @@ askFormEl.addEventListener("input", askInput); askFormEl.addEventListener("chang
 askFormEl.addEventListener("click", async e => {
   if (e.target.id === "askCancel") { closeAsk(); return; }
   if (e.target.id !== "askSave" || !ASKING) return;
-  const spec = JOB_BY_ID[ASKING.job], f = JF[ASKING.id];
+  const spec = askSpec(ASKING.job), f = JF[ASKING.id], local = !!ASK_LOCAL[ASKING.job];
   const miss = spec.asks.find(a => !a.optional && a.type !== "show" && a.type !== "shows" && (a.type === "go-by" ? !(f.goby || []).length : !String(f[a.id] || "").trim()));
   if (miss) { document.getElementById("askBlock").textContent = `Fill in "${miss.label}" first.`; return; }
   if (!gobyReady(f.goby || [])) { document.getElementById("askBlock").textContent = "Wait for the video stills, or say what happens in each link."; return; }
   const asks = {}; for (const a of spec.asks) if (a.type !== "show" && a.type !== "shows" && a.type !== "go-by" && String(f[a.id] || "").trim()) asks[a.id] = f[a.id];
   const nid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t = ASKING.t;
   if ((f.goby || []).length) NOTE_GOBY[nid] = f.goby;
-  const n = { id: nid, show: SHOW_KEY, version: VERSION, t, scene: sceneAt(t), text: askSummary(spec, f), props: [], active: [],
-    created: new Date().toISOString(), status: "open", reply: "", job: ASKING.job, title: ASKING.title, asks,
+  const text = local ? (String(f.text || "").trim() || "Suggest a few ideas to make the show better.") : askSummary(spec, f);
+  const n = { id: nid, show: SHOW_KEY, version: VERSION, t: local ? 0 : t, scene: local ? "" : sceneAt(t), text, props: [], active: [],
+    created: new Date().toISOString(), status: "open", reply: "", job: ASKING.job, title: ASKING.title, asks, whole: local || undefined,
     goby: (f.goby || []).map(g => ({ kind: g.kind, name: g.name || "", url: g.url || "", notes: g.notes || "", key: g.key || "" })) };
   closeAsk(); await notesStore.save(n); setNoteStatus("Added to your notes. It goes with your next send."); });
 // the go-by files for this send: the ones still in memory; own shows and links can be rebuilt from the note
@@ -3465,6 +3491,21 @@ function markHasShow() { const real = !!SHOW; document.body.classList.toggle("ha
 document.getElementById("pageClose").onclick = backToShow;
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("home") && document.body.classList.contains("has-show")
   && !document.querySelector(".dlg-back:not([hidden]), .drawer-back:not([hidden]), .menu:not([hidden])") && !e.target.closest("input, textarea, select")) backToShow(); });
+
+// ------------------------------------------------------------------ the Send tab: what goes, one button for the message and the zip, then I sent it
+function renderSendPane() { const box = document.getElementById("sendPane"); if (!box || !SHOW) return;
+  const open = openNotes(), t = turns.get(SHOW_KEY);
+  if (!open.length && !t) { box.innerHTML = `<div class="empty-card"><b>Nothing to send yet</b><span>Leave notes as you watch, or use <b>Add a note or ask for something</b> below. They wait here until you send them.</span></div>`; return; }
+  const kinds = { moment: open.filter(n => !n.job).length, whole: open.filter(n => n.job === "whole").length, ideas: open.filter(n => n.job === "ideas").length, asks: open.filter(n => n.job && !n.whole).length };
+  const line = [kinds.moment && `${kinds.moment} note${kinds.moment > 1 ? "s" : ""}`, kinds.whole && `${kinds.whole} for the whole show`, kinds.ideas && "a request for ideas", kinds.asks && `${kinds.asks} request${kinds.asks > 1 ? "s" : ""}`].filter(Boolean);
+  const cfg = sendCard(); cfg.title = t && !open.length ? `${esc(t.assistant || aName())} is making ${esc(t.next || "the next version")}` : `Send to ${esc(aName())}`;
+  cfg.sub = open.length ? `${listAnd(line)[0].toUpperCase() + listAnd(line).slice(1)}. ${esc(aTitle())} sends back ${versionInfo().next}; your ${versionInfo().label} stays as it is.` : "Everything you added was sent. New notes wait here for the next round.";
+  cfg.next = { label: "I sent it", fn: () => { toast(`Okay. The pill at the top shows when ${aName()} is working on it.`); selectTab("notes"); updateSend(); } };
+  box.innerHTML = `<div class="handoff">${handoffHTML(cfg)}</div>`; refreshHandoffs(); }
+function updateSendCount() { const el = document.getElementById("sendCount"); if (!el || !SHOW) return; const n = openNotes().length; el.hidden = !n; el.textContent = n;
+  const r = document.getElementById("readyRow"), t = turns.get(SHOW_KEY); r.hidden = !n || !!t;
+  r.innerHTML = `<span>${n} ready to send</span><b>Send to ${esc(aName())} →</b>`; }
+document.getElementById("readyRow").onclick = () => selectTab("send");
 // ------------------------------------------------------------------ stage view: Fit shows the lights whole, Fill crops to them; zoom on top
 const VIEWPREF = (() => { try { return JSON.parse(localStorage.getItem("pr-stage-view")) || {}; } catch (e) { return {}; } })();
 let FIT = VIEWPREF.fit === "fill" ? "fill" : "fit", ZOOM = Math.min(3, Math.max(1, +VIEWPREF.zoom || 1)), LBOX = null;
@@ -3519,8 +3560,8 @@ pickMenu.addEventListener("click", e => { const b = e.target.closest("button"); 
   if (b.dataset.demo) { document.getElementById("demoBtn").click(); return; }
   const r = (pickMenu._list || []).find(x => x.key === b.dataset.pick); if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } });
 const askBtn = document.getElementById("askBtn"), askMenu = document.getElementById("askMenu");
-askBtn.onclick = () => { const p = HOUSE.profile; askMenu.querySelectorAll("[data-job]").forEach(b => { const spec = jobOf(b.dataset.job); b.hidden = !!(spec && !fits(spec, p)); }); toggleMenuOf(askBtn, askMenu); };
-askMenu.addEventListener("click", e => { const b = e.target.closest("[data-ask]"); toggleMenuOf(askBtn, askMenu, false); if (b) openAsk(b.dataset.ask, b.querySelector("b").textContent); });
+askBtn.onclick = () => { const p = HOUSE.profile; askMenu.querySelectorAll("[data-ask]").forEach(b => { const spec = jobOf(b.dataset.job); b.hidden = !!(spec && !fits(spec, p)); }); toggleMenuOf(askBtn, askMenu); };
+askMenu.addEventListener("click", e => { const b = e.target.closest("[data-ask]"); toggleMenuOf(askBtn, askMenu, false); if (!b) return; if (b.dataset.ask === "moment") { openNote(); return; } openAsk(b.dataset.ask, b.querySelector("b").textContent); });
 document.addEventListener("click", e => { if (!e.target.closest(".showname")) toggleMenuOf(pickBtn, pickMenu, false); if (!e.target.closest(".askwrap") && !askMenu.hidden) toggleMenuOf(askBtn, askMenu, false); }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!pickMenu.hidden) toggleMenuOf(pickBtn, pickMenu, false), pickBtn.focus(); if (!askMenu.hidden) toggleMenuOf(askBtn, askMenu, false), askBtn.focus(); if (!waitMenu.hidden) toggleMenuOf(turnChip, waitMenu, false), turnChip.focus(); if (!ssBack.hidden) ssBack.hidden = true; } });
 const turnChip = document.getElementById("showTurn"), waitMenu = document.getElementById("waitMenu");
@@ -3555,7 +3596,7 @@ document.getElementById("showSetBtn").onclick = async () => { if (!SHOW) return;
     <div style="border-top:1px solid var(--line);padding-top:14px"><button class="btn danger" id="ssForget">Forget this show</button></div>`;
   ssBack.hidden = false; document.getElementById("ssClose").focus();
   document.getElementById("ssBody").onclick = async e => { const v = e.target.closest("[data-ver]");
-    if (e.target.id === "ssEdit") { ssBack.hidden = true; document.getElementById("sendBtn").click(); const w = document.getElementById("wish"); if (w) { w.placeholder = "What should change from what you first asked for? A different feel, other colors, a prop to feature…"; w.focus(); } return; }
+    if (e.target.id === "ssEdit") { ssBack.hidden = true; openAsk("whole", "A note for the whole show"); return; }
     if (v) { const r = vers.find(x => x.key === v.dataset.ver); ssBack.hidden = true; if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } return; }
     if (e.target.id === "ssForget" && confirm(`Forget ${SHOW.meta.name} and all its versions in this browser?`)) {
       for (const r of vers) { try { await recentsDB.del(r.key); } catch (err) { /* ignore */ } } turns.clear(base); ssBack.hidden = true; document.body.classList.remove("has-show"); goHome(); showView("home"); } }; };

@@ -8,7 +8,9 @@ before changing anything.
 The notes are in `show/notes.json` (and listed by `lor_bundle.py open`), each with its time,
 scene, the props the user tagged, the effects that were on screen and the version. In the
 message they read `[m:ss.cc] scene {tagged props}: note`. "For the whole show" lines (in
-`job.json` "asks" "wish") are wishes: handle them as in `jobs/change.md`.
+`job.json` "asks" "wish") are wishes: handle them as in `jobs/change.md`. An "ideas" ask (`job.json`
+"asks" "ideas") means: suggest two or three concrete ideas first, in the chat, and make the ones
+the user agrees to, also as in `jobs/change.md`.
 
 Some notes are **requests** made from the app's "Ask for something else" menu. They carry a
 `job` (`picture`, `sing`, `s6-different` or `more-like`) and that job's `asks`, and in the

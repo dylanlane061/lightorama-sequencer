@@ -189,7 +189,7 @@ def describe(d: Path) -> int:
             ok = {"house": (d / "house").exists() or bool(list((d / "show").glob("*.loredit"))),
                   "show": bool(list((d / "show").glob("*.loredit"))),
                   "song": any(p.suffix.lower() in (".mp3", ".wav", ".m4a", ".ogg") for p in (d / "show").glob("*")),
-                  "notes": bool(notes) or bool((job.get("asks") or {}).get("wish")),
+                  "notes": bool(notes) or bool((job.get("asks") or {}).get("wish")) or bool((job.get("asks") or {}).get("ideas")),
                   "go-by": bool(gb), "others": bool(list((d / "others").glob("*"))) if (d / "others").exists() else False}.get(n, True)
             if not ok and not opt:
                 missing.append(n)
