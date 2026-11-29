@@ -247,13 +247,21 @@ Before handing over, check the show against these:
 7. **Run `lor_plan.py variety plan.json`** and read its notes. They are prompts, not
    rules: if the director asked for something, keep it.
 
+## Past shows
+
+Write-ups of shows built with this skill, with what the director liked and what didn't
+read, are in `references/shows/` (for example the rock-and-roll Santa show,
+`shows/santa_claus_is_back_in_town/`). Use them for ideas and lessons, not as templates.
+
 ## 9. Where these came from
 
 Gathered November 2026 from web research and this project's own shows:
 
 - **Our own shows:** the Polar Express / Hot Chocolate medley feedback (`creative_direction.md`,
   `pixel_art.md`) is the source of the train-track trim, the spinning snowflakes, "never dark
-  in quiet parts" and the picture rules.
+  in quiet parts" and the picture rules. The "Santa Claus Is Back In Town" show
+  (`shows/santa_claus_is_back_in_town/`) gave the swaying house, flashes as one move across
+  the house, matching the tree picture to the instrument you hear, and "don't echo the cone".
 - **xLights manual** (effect pages for Shockwave, Galaxy, Fan, Curtain, Morph, Marquee,
   VU Meter and others; manual.xlights.org): which effects suit mega trees, matrices,
   arches and whole-house groups; Shockwave and VU Meter can fire on a timing track; Curtain

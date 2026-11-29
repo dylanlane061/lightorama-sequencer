@@ -754,6 +754,15 @@ SCENES = {
 }
 NEEDS_BEATS = {"boiler", "drive_wheel", "snowman", "ticket", "present", "flames", "fireworks", "bell"}
 
+# More scene packs, each recovered from a real show. They import this module, so make sure they
+# get this copy of it (with the song grid set by main) even when it runs as a script.
+sys.modules.setdefault("lor_pixelart", sys.modules[__name__])
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lor_scenes_santa  # noqa: E402  (Santa Claus Is Back In Town: rock Santa, guitar, piano, sack...)
+
+SCENES.update(lor_scenes_santa.SCENES)
+NEEDS_BEATS |= lor_scenes_santa.NEEDS_BEATS
+
 
 def gif_at(path, t):
     """The frame showing at time t (GIF frames can be merged, so never index by frame number)."""
@@ -792,7 +801,7 @@ def main(argv=None):
 
     if a.cmd == "scenes":
         for name, (desc, _) in sorted(SCENES.items()):
-            print(f"{name:12} {desc}{'  [needs --analysis]' if name in NEEDS_BEATS else ''}")
+            print(f"{name:16} {desc}{'  [needs --analysis]' if name in NEEDS_BEATS else ''}")
         return
     if a.cmd == "sheet":
         g = Image.open(a.gif)

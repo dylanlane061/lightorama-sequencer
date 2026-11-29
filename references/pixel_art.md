@@ -20,6 +20,10 @@ generic looks (spirals, bars) only as a short break between pictures.
 - Black = off. Saturated colours on black read best. A dim background (a night sky
   gradient at 10–20%) keeps the tree from going dark, but keep it dim.
 - Horizontal motion wraps around the cone. Up, down and zigzag motion reads best.
+- **Don't echo the cone.** A subject whose outline is a triangle or a tall narrow shape
+  blends into the tree's own outline: an upright guitar and a Flying V both failed on the
+  tree; the same guitar slung diagonally read at once. Tilt such subjects, or give them a
+  round or wide silhouette.
 
 ## What makes a scene land
 
@@ -66,6 +70,9 @@ python $S/lor_pixelart.py sheet art/x.gif --out look.png      # always look befo
 
 Scenes: boiler, steam_blast (whistle), drive_wheel, snowfall, snowman, ticket, present,
 train_climb, steam_stop, lantern, cup_fill, cup_hold, flames, fireworks, bell, taillight.
+From the "Santa Claus Is Back In Town" show (`scripts/lor_scenes_santa.py`): spotlight,
+rock_santa, rock_santa_bang, santa_wink, santa_hat_tip, sleigh_bells, rock_guitar, piano,
+toy_sack, chimney, rudolph. Write-ups of past shows: `references/shows/`.
 They're drawn at 16 × 75 and resampled to `--size`, which suits tall grids. For a wide
 matrix, use `lor_motifs.py` (it draws at any size), or write a new scene: import the
 module and reuse `add`, `blob`, `disk`, `line`, `frames_for` and `save`.

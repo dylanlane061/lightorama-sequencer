@@ -85,6 +85,10 @@ def main():
     step("lor_pixelart scene (timed to the beats)", lambda: run(HERE / "lor_pixelart.py", "render", "bell", "--start", "2",
                                                                "--end", "6", "--analysis", "song.analysis.json",
                                                                "--out", "bell.gif", cwd=work))
+    step("lor_pixelart Santa scene (recovered pack)", lambda: run(HERE / "lor_pixelart.py", "render", "piano",
+                                                                "--start", "2", "--end", "6", "--analysis",
+                                                                "song.analysis.json", "--hits", "3,4.5",
+                                                                "--out", "piano.gif", cwd=work))
     step("lor_motifs motif (recoloured, timed)", lambda: run(HERE / "lor_motifs.py", "render", "ornament,star",
                                                             "--cycle", "bar", "--motion", "swing", "--exit", "burst",
                                                             "--colors", "ice blue,white", "--overlay", "sparkle,meter",

@@ -3,7 +3,8 @@
 `scripts/lor_motifs.py` holds a catalog of common Christmas things drawn as pixel art, plus
 the pieces to animate them. Every motif works on any pixel prop: a 16 × 75 mega tree, a
 24 × 100 tree, a 40 × 20 matrix, a 60 × 12 sign. The ready-made story scenes in
-`lor_pixelart.py` (the train, cocoa, fireworks: see `pixel_art.md`) are still there. The
+`lor_pixelart.py` (the train, cocoa, fireworks, and the rock-and-roll Santa pack: see
+`pixel_art.md`) are still there. The
 catalog adds a vocabulary to build *new* scenes from.
 
 ![every motif on a 16 x 75 tree](motif_catalog_tree.png)
@@ -106,6 +107,8 @@ the catalog in `lor_motifs.py`.
 
 Drawing rules (they come from what reads on real trees, `pixel_art.md`):
 - **Bold shapes, few details.** Anything under one design unit disappears on a 16-strand tree.
+- **Don't echo the cone.** Triangles and tall narrow shapes blend into a tree's outline;
+  tilt them (the rock Santa show's guitar only read once it was slung diagonally).
 - **Saturated colours on black.** Black is off; use `erase` to cut dark details (eyes,
   buttons) out of a lit shape. Dark colours (navy, brown) read as dim, so outline them
   with something brighter.

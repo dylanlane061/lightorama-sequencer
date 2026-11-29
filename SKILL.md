@@ -163,7 +163,9 @@ python $S/lor_motifs.py render ornament --motion swing --colors "ice blue,white,
 python $S/lor_motifs.py sheet art/ornament.gif --out look.png
 ```
 
-**Story scenes** from the Polar Express show (train, cocoa, fireworks), timed to the song:
+**Story scenes** from past shows, timed to the song: the Polar Express show (train, cocoa,
+fireworks) and the rock-and-roll Santa show (Santa in shades, guitar, piano, toy sack,
+chimney, hat tip; `references/shows/santa_claus_is_back_in_town/`):
 
 ```bash
 python $S/lor_pixelart.py scenes

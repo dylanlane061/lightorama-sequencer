@@ -58,12 +58,13 @@ lightorama-sequencer/
     check_app_reader.py       checks the app reads shows exactly like lor_show.py
     lor_helper.py             inspect / validate / add single effects / pixel art tools
     lor_pixelart.py           ready-made pixel-art story scenes for a mega tree
+    lor_scenes_santa.py       the rock-and-roll Santa scenes (used by lor_pixelart.py)
     lor_motifs.py             catalog of Christmas pixel-art motifs, animated to the song at any size
     lor_layout.py             reads the layout (where every light is)
     selftest.py               checks the setup and builds a tiny test show
     make_test_fixture.py      tiny fake sequence for testing
   assets/viewer_template.html the preview player
-  references/                 creative direction, show patterns, motif catalog, plan format, file-format notes
+  references/                 creative direction, show patterns, motif catalog, past shows, plan format, file-format notes
 ```
 
 ## Setup on Windows (about 10 minutes)
