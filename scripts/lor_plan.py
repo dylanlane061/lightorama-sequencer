@@ -4,6 +4,7 @@
     python lor_plan.py targets BASE.loredit                    # what you can aim cues at
     python lor_plan.py draft BASE.loredit --analysis song.analysis.json --out plan.json [--palette red,green,white,gold]
     python lor_plan.py compile plan.json --base BASE.loredit --out "My Song.loredit"
+    python lor_plan.py variety plan.json [--against other_song/plan.json ...]   # is the show repeating itself?
 
 BASE is an empty sequence for the layout (lor_new.py) with the song's timing grids
 (lor_audio.py --write-grids). compile never edits BASE: it copies it to --out, then adds
@@ -548,6 +549,192 @@ def cmd_draft(args):
     return 0
 
 
+# --------------------------------------------------------------------------- variety check
+def _gif_recipe(path: Path):
+    try:
+        from PIL import Image
+        c = Image.open(path).info.get("comment")
+        return json.loads(c.decode() if isinstance(c, bytes) else c) if c else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _plan_looks(plan: dict, plan_dir: Path):
+    """Per-section cue signatures, densities, colours and pictures, for the variety report."""
+    pals = {**PALETTES, **plan.get("palettes", {})}
+
+    def cols(spec):
+        if spec is None:
+            spec = "main"
+        if isinstance(spec, str):
+            return tuple(pals.get(spec, [spec]))
+        return tuple(spec)
+
+    def tgt(t):
+        return tuple(sorted(t)) if isinstance(t, list) else (t,)
+    out = []
+    for sec in plan.get("sections", []):
+        cues, colours, pics, targets = [], set(), [], set()
+        for cue in sec.get("cues", []):
+            look = cue.get("picture") and "picture" or cue.get("preset") or cue.get("type") or "default"
+            sig = (tgt(cue.get("targets", "?")), look, cue.get("rhythm", "hold"), str(cue.get("every", "")),
+                   cols(cue.get("colors")))
+            cues.append(sig)
+            colours.update(sig[4])
+            targets.update(sig[0])
+            if cue.get("picture"):
+                pp = Path(cue["picture"])
+                pp = pp if pp.is_absolute() else plan_dir / pp
+                pics.append((cue["picture"], _gif_recipe(pp) if pp.exists() else None))
+        out.append({"label": sec.get("label", ""), "start": t_of(sec["start"]), "end": t_of(sec["end"]),
+                    "cues": cues, "colours": colours, "targets": targets, "pictures": pics})
+    return out
+
+
+def _recipe_key(r):
+    if not r:
+        return None
+    if r.get("tool") == "lor_pixelart":
+        return ("scene", r.get("scene"))
+    return ("motif", "+".join(r.get("motifs", [])), r.get("motion"), r.get("arrange"))
+
+
+def cmd_variety(args):
+    plan_path = Path(args.plan)
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    secs = _plan_looks(plan, plan_path.parent)
+    if not secs:
+        sys.exit("the plan has no sections")
+    found, ideas = [], []
+    fmt = lambda x: f"{int(x // 60)}:{x % 60:05.2f}"  # noqa: E731
+    name = lambda i: f"{fmt(secs[i]['start'])} {secs[i]['label'] or 'section'}"  # noqa: E731
+    energy = {}
+    if plan.get("analysis"):
+        ap = Path(plan["analysis"])
+        ap = ap if ap.is_absolute() else plan_path.parent / ap
+        if ap.exists():
+            an = json.loads(ap.read_text(encoding="utf-8"))
+            for i, s_ in enumerate(secs):
+                mid = (s_["start"] + s_["end"]) / 2
+                hit = [a["energy"] for a in an.get("sections", []) if a["start"] <= mid < a["end"]]
+                if hit:
+                    energy[i] = hit[0]
+
+    print(f"Variety check: {plan.get('title', plan_path.name)} ({len(secs)} sections)\n")
+    for i, s_ in enumerate(secs):
+        e = f"  energy {energy[i]:.2f}" if i in energy else ""
+        looks = sorted({c[1] for c in s_["cues"]})
+        print(f"  {name(i):34} {len(s_['targets']):2} target sets  {len(s_['colours'])} colours  "
+              f"{', '.join(looks)}{e}")
+    print()
+    # 1. neighbours that look the same
+    for i in range(1, len(secs)):
+        if secs[i]["cues"] and set(secs[i]["cues"]) == set(secs[i - 1]["cues"]):
+            found.append(f"{name(i - 1)} and {name(i)} have identical cues: the change of section won't show. "
+                         "Change the lead props, the colours or the rhythm.")
+    # 2. one look reused across the song
+    uses: dict = {}
+    for i, s_ in enumerate(secs):
+        for c in set(s_["cues"]):
+            uses.setdefault(c, []).append(i)
+    lim = max(3, int(len(secs) * 0.5 + 0.999))
+    for c, idx in uses.items():
+        if len(idx) >= lim and c[1] != "picture":
+            found.append(f"The same look ({'/'.join(c[0])}: {c[1]}, {' '.join(x for x in c[2:4] if x)}, {'/'.join(c[4])}) is in {len(idx)} "
+                         f"of {len(secs)} sections. Keep it for the parts it belongs to; vary it elsewhere.")
+    # 3. one preset or rhythm everywhere
+    allc = [c for s_ in secs for c in s_["cues"]]
+    for k, label in ((1, "look"), (2, "rhythm")):
+        cnt: dict = {}
+        for c in allc:
+            cnt[c[k]] = cnt.get(c[k], 0) + 1
+        top = max(cnt.items(), key=lambda kv: kv[1]) if cnt else None
+        if top and len(allc) >= 6 and top[1] / len(allc) > (0.6 if k == 1 else 0.75):
+            found.append(f"{top[1]} of {len(allc)} cues use the {label} '{top[0]}'. A wider vocabulary reads less "
+                         "like a template (references/show_patterns.md).")
+    # 4. colour never changes
+    if len(secs) >= 3 and len({frozenset(s_["colours"]) for s_ in secs}) == 1:
+        found.append("Every section uses the same colours. A palette change is the cheapest way to mark a new part.")
+    # 5. contrast: quiet vs full
+    dens = [len(s_["targets"]) for s_ in secs]
+    if len(secs) >= 3 and max(dens) and min(dens) / max(dens) > 0.8:
+        found.append("Every section lights about the same number of prop families. Give the quiet parts fewer "
+                     "props and save 'everything on' for the peaks.")
+    if energy:
+        lo = min(energy, key=energy.get)
+        hi = max(energy, key=energy.get)
+        if dens[hi] < dens[lo]:
+            found.append(f"The loudest part ({name(hi)}) lights fewer prop families than the quietest ({name(lo)}).")
+    # 6. pictures
+    pics = [(i, p, r) for i, s_ in enumerate(secs) for p, r in s_["pictures"]]
+    files: dict = {}
+    keys: dict = {}
+    for i, p, r in pics:
+        files.setdefault(p, []).append(i)
+        k = _recipe_key(r)
+        if k:
+            keys.setdefault(k, []).append(i)
+    for p, idx in files.items():
+        if len(idx) > 1:
+            found.append(f"The picture {p} is used in {len(idx)} sections. Re-render it with a new motion, colours or "
+                         "backdrop so a return feels like a development, not a repeat.")
+    for k, idx in keys.items():
+        if len(idx) > 1 and len({p for i, p, r in pics if _recipe_key(r) == k}) > 1:
+            found.append(f"Pictures built from the same recipe {k[1:]} appear in {len(idx)} sections.")
+    stock = [r for _, _, r in pics if r and r.get("tool") == "lor_motifs" and not r.get("colors", {}).get("_order")
+             and len(r.get("colors", {})) <= 1]
+    motif_pics = [r for _, _, r in pics if r and r.get("tool") == "lor_motifs"]
+    if motif_pics and len(stock) == len(motif_pics):
+        ideas.append("All the catalog pictures use their default colours. Recolour at least one to this song's "
+                     "palette (--colors), or draw one picture just for this song.")
+    if pics and all(r and not r.get("custom") for _, _, r in pics):
+        ideas.append("Every picture comes from the ready-made catalog or scenes. A show feels like its own when at "
+                     "least one picture is drawn for this song's story or a lyric (references/motif_catalog.md).")
+    if not pics:
+        ideas.append("No pictures on the tree or matrix. The tree is the strongest screen in the yard "
+                     "(references/pixel_art.md).")
+    # 7. accents and signature moves
+    if plan.get("analysis") and energy:
+        dur = secs[-1]["end"] - secs[0]["start"]
+        n_acc = sum(1 for a in an.get("accents", []) if a["strength"] >= min(
+            [x.get("min_strength", 0.9) for x in plan.get("accents", [])] or [9]))
+        if plan.get("accents") and dur and n_acc / dur * 60 > 8:
+            found.append(f"About {n_acc / dur * 60:.0f} accent flashes a minute. Raise min_strength so only the big "
+                         "hits flash.")
+    sig = sum(1 for s_ in plan.get("sections", []) for c in s_.get("cues", [])
+              if c.get("rhythm") in ("wave", "spin") or c.get("ramp") or (isinstance(c.get("every"), str)
+                                                                         and c["every"] in plan.get("marks", {})))
+    if not sig and not plan.get("marks"):
+        ideas.append("No signature moves (marks, wave, spin, ramp). One move that belongs to this song "
+                     "(a shout, a whistle, a build) is what people remember.")
+    # 8. against other shows in the playlist
+    for other in args.against or []:
+        op = Path(other)
+        o = _plan_looks(json.loads(op.read_text(encoding="utf-8")), op.parent)
+        mine = {c for s_ in secs for c in s_["cues"]}
+        theirs = {c for s_ in o for c in s_["cues"]}
+        shared = mine & theirs
+        if mine and len(shared) / len(mine) > 0.4:
+            found.append(f"{len(shared)} of {len(mine)} looks are the same as in {op.name}. Shows in one playlist "
+                         "should each have their own character.")
+        okeys = {_recipe_key(r) for s_ in o for _, r in s_["pictures"]} - {None}
+        same = [k for k in keys if k in okeys]
+        if same:
+            found.append(f"Picture recipes also used in {op.name}: {', '.join(str(k[1:]) for k in same)}.")
+    if found:
+        print("Worth a look:")
+        for f in found:
+            print("  -", f)
+    else:
+        print("No repetition problems found.")
+    if ideas:
+        print("\nIdeas:")
+        for f in ideas:
+            print("  -", f)
+    print("\nThese are prompts, not rules: if the director asked for it, keep it.")
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -568,6 +755,10 @@ def main(argv=None):
     s.add_argument("--out", required=True)
     s.add_argument("--force", action="store_true")
     s.set_defaults(fn=cmd_compile)
+    s = sub.add_parser("variety", help="spot repetition: same looks, colours, pictures; compare with other shows")
+    s.add_argument("plan")
+    s.add_argument("--against", nargs="*", help="other plan.json files in the same playlist")
+    s.set_defaults(fn=cmd_variety)
     a = p.parse_args(argv)
     try:
         return a.fn(a)

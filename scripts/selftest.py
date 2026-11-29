@@ -85,6 +85,12 @@ def main():
     step("lor_pixelart scene (timed to the beats)", lambda: run(HERE / "lor_pixelart.py", "render", "bell", "--start", "2",
                                                                "--end", "6", "--analysis", "song.analysis.json",
                                                                "--out", "bell.gif", cwd=work))
+    step("lor_motifs motif (recoloured, timed)", lambda: run(HERE / "lor_motifs.py", "render", "ornament,star",
+                                                            "--cycle", "bar", "--motion", "swing", "--exit", "burst",
+                                                            "--colors", "ice blue,white", "--overlay", "sparkle,meter",
+                                                            "--start", "2", "--end", "6", "--analysis",
+                                                            "song.analysis.json", "--out", "motif.gif", cwd=work))
+    step("lor_plan variety check", lambda: run(HERE / "lor_plan.py", "variety", "plan.json", cwd=work))
     step("standalone app up to date", lambda: run(HERE / "build_app.py", "--check", cwd=work))
     if any(r[0].startswith("playwright") and r[1] == "PASS" for r in results):
         step("app reads shows like lor_show", lambda: run(HERE / "check_app_reader.py", "show.loredit", cwd=work), required=False)

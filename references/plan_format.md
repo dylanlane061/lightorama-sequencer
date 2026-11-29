@@ -143,3 +143,7 @@ accents `"on_overlap": "replace"` when they must win.
 - Use accents sparingly. White flashes on rooflines at `min_strength` 1.0 or higher
   land well.
 - After compiling, look at viewer snapshots across all sections before handing over.
+- Run `lor_plan.py variety plan.json` to catch a show that repeats itself (identical
+  neighbouring sections, one look everywhere, one palette all song, reused pictures), and
+  `--against` the other songs' plans to keep a playlist varied. More patterns to draw on:
+  `show_patterns.md`.

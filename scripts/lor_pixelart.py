@@ -36,13 +36,15 @@ BEATS: list = []                  # filled from the song analysis
 BARS: list = []
 HITS: list = []                   # --hits: chugs, "hot hot" hits, firework bursts...
 SLOW: list = []                   # steam_stop: chug times getting further apart; the last one is the stop
+SCENE = None                      # the scene being rendered (written into the GIF so plans can be checked)
 
 
 def save(frames, path, ms):
     imgs = [Image.fromarray(np.clip(f, 0, 255).astype(np.uint8), "RGB") for f in frames]
     if OUT_SIZE != (W, H):
         imgs = [im.resize(OUT_SIZE, Image.BILINEAR) for im in imgs]
-    imgs[0].save(path, save_all=True, append_images=imgs[1:], duration=ms, loop=0, disposal=1, optimize=False)
+    imgs[0].save(path, save_all=True, append_images=imgs[1:], duration=ms, loop=0, disposal=1, optimize=False,
+                 comment=json.dumps({"tool": "lor_pixelart", "scene": SCENE}).encode())
     print(f"{path}: {len(imgs)} frames x {ms} ms = {len(imgs) * ms / 1000:.1f}s at {OUT_SIZE[0]}x{OUT_SIZE[1]}")
 
 
@@ -766,7 +768,7 @@ def gif_at(path, t):
 
 
 def main(argv=None):
-    global OUT_SIZE, BEATS, BARS, HITS, SLOW
+    global OUT_SIZE, BEATS, BARS, HITS, SLOW, SCENE
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("scenes", help="list the scenes")
@@ -817,6 +819,7 @@ def main(argv=None):
     HITS = [float(x) for x in a.hits.split(",")] if a.hits else []
     SLOW = HITS or slowdown(a.start, a.end)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    SCENE = a.scene
     SCENES[a.scene][1](a)
 
 

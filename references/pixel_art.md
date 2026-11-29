@@ -49,8 +49,14 @@ generic looks (spirals, bars) only as a short break between pictures.
 
 ## Tools
 
-`scripts/lor_pixelart.py` has the scenes from the Polar Express show, ready to time to
-any song:
+`scripts/lor_motifs.py` is a catalog of 26 Christmas motifs (ornament, candy cane, star,
+sleigh, nutcracker, words...) that combine with motions, entrances, backdrops, overlays,
+colours and timing grids at any prop size, and takes new motifs drawn for a song
+(`--extra`). See `motif_catalog.md`. It follows the rules on this page: circles stay round
+on a tree, single motifs sit below the squeezed top, and the motion phase is song-wide.
+
+`scripts/lor_pixelart.py` has the story scenes from the Polar Express show, ready to time
+to any song:
 
 ```bash
 python $S/lor_pixelart.py scenes
@@ -61,8 +67,8 @@ python $S/lor_pixelart.py sheet art/x.gif --out look.png      # always look befo
 Scenes: boiler, steam_blast (whistle), drive_wheel, snowfall, snowman, ticket, present,
 train_climb, steam_stop, lantern, cup_fill, cup_hold, flames, fireworks, bell, taillight.
 They're drawn at 16 × 75 and resampled to `--size`, which suits tall grids. For a wide
-matrix, write a new scene: import the module and reuse `add`, `blob`, `disk`, `line`,
-`frames_for` and `save`.
+matrix, use `lor_motifs.py` (it draws at any size), or write a new scene: import the
+module and reuse `add`, `blob`, `disk`, `line`, `frames_for` and `save`.
 
 Then use a `"picture"` cue over exactly `--start`..`--end`, on a row above the tree's
 other looks (for example `"row": "Effects 03"`).

@@ -4,6 +4,10 @@ These are the preferences behind the Polar Express / Hot Chocolate show, gathere
 four versions of feedback. Treat them as defaults for every show. The user's own
 direction for a song always wins.
 
+For a wider vocabulary of techniques (patterns for each moment in the music, the whole
+yard, each kind of prop), see `show_patterns.md`. This page says what *this* family likes;
+that page says what's possible.
+
 ## How to work
 
 1. **Plan before building.** Write a beat sheet first: one block per scene with the
