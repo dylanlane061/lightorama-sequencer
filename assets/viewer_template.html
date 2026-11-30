@@ -1321,7 +1321,6 @@
         <div class="ed-empty" id="edEmpty" hidden></div>
         <div class="ed-hint" id="edHint" hidden></div>
         <div class="ed-float" id="edFloat" role="toolbar" aria-label="Selected prop" hidden>
-          <button data-fact="copies" title="Make copies in a row" aria-label="Make copies"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="7" height="8" rx="1.5"/><rect x="11" y="6" width="7" height="8" rx="1.5" stroke-dasharray="2 2"/></svg></button>
           <button data-fact="dup" title="Duplicate (Ctrl+D)" aria-label="Duplicate"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="10" height="10" rx="1.6"/><path d="M13.5 6.5V4.6a1.1 1.1 0 0 0-1.1-1.1H4.6a1.1 1.1 0 0 0-1.1 1.1v7.8a1.1 1.1 0 0 0 1.1 1.1h1.9"/></svg></button>
           <button class="del" data-fact="del" title="Delete (Delete key)" aria-label="Delete"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l.8 10h6.4L14 6"/></svg></button>
         </div>
@@ -4058,7 +4057,8 @@ const LayoutEditor = (() => {
     const wPrev = (b[2] - b[0]) / view.s / W * 2, step = wPrev * (1 + gapK) * dir; let after = it.el, name = it.name; const ids = [];
     for (let i = 1; i <= count; i++) { name = uniqueName(/\d+$/.test(name) ? name : name + " 1", true); const el = cloneProp(it.el, step * i, 0, name); insertProp(el, after); after = el; ids.push(el.getAttribute("id")); if (it.el._spec) created.add(el.getAttribute("id")); note("added", name); }
     for (const g of groups()) if (kids(g, "member").some(m => m.getAttribute("id") === it.id)) ids.forEach(id => addMember(g, id));
-    pushUndo(before); loadItems(); copying = false; changed(); toast(`Made ${count} ${count > 1 ? "copies" : "copy"} of ${it.name}.`); }
+    pushUndo(before); loadItems(); copying = false; if (count === 1) sel = ids[0]; changed();
+    toast(count === 1 ? `Made ${name} beside ${it.name}. Drag it into place.` : `Made ${count} copies of ${it.name}.`); }
   function deleteProp(it) { const before = snapshot(), name = it.name;
     for (const g of groups()) kids(g, "member").filter(m => m.getAttribute("id") === it.id).forEach(removeEl);
     props().filter(p => p.getAttribute("MasterPropId") === it.id).forEach(p => p.setAttribute("MasterPropId", ""));
@@ -4108,7 +4108,6 @@ const LayoutEditor = (() => {
     return `<div class="ed-detail">
       <div class="ed-f"><label for="edName">Name</label><input type="text" id="edName" value="${esc(it.name)}" autocomplete="off"><span class="hint" id="edNameErr" role="alert"></span></div>
       ${more}
-      ${copying ? copyHTML(it) : ""}
       ${g.length ? `<details class="ed-f ed-adv"><summary>Advanced</summary>
         <p class="ed-note">S6 address: ${esc(wiringText(el))}. ${created.has(it.id) || picked.has(it.id) ? "Picked for you; no other prop uses it." : "As set in S6."} Only change it to match your controller.</p>
         <div class="ed-2"><div class="ed-f"><label for="edUnit">${lor ? "Unit ID (hex)" : "Universe"}</label><input type="text" id="edUnit" value="${esc(g[0][1])}"></div>
@@ -4310,7 +4309,7 @@ const LayoutEditor = (() => {
   $("edClose").onclick = () => close();
   $("edFloat").addEventListener("click", e => { const b = e.target.closest("[data-fact]"), it = sel && itemById(sel); if (!b || !it) return;
     if (b.dataset.fact === "del") deleteProp(it); else if (b.dataset.fact === "dup") makeCopies(it, 1, 1, 0.5);
-    else { tab = "props"; copying = true; renderPane(); const n = pane.querySelector("#edCopyN"); if (n) { n.focus(); n.select(); } } });
+  });
   $("edDownload").onclick = () => openDownload();
   $("edUndo").onclick = () => doUndo(true); $("edRedo").onclick = () => doUndo(false);
   $("edTest").onclick = () => testing ? stopTest() : startTest();
