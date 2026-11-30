@@ -39,7 +39,7 @@ async ([text, name]) => {
   T.create({ type: 'line', pixels: false, n: 30, geo: { pts: [[-0.5, 0.8], [0.0, 0.8]] } });
   T.create({ type: 'arch', pixels: true, n: 30, geo: { box: { ox: 0.6, oy: 0.7, sx: 0.1, sy: 0.08, r: 0 } } });
   T.create({ type: 'arch', pixels: false, n: 30, geo: { box: { ox: 0.3, oy: 0.7, sx: 0.1, sy: 0.08, r: 0.2 } } });
-  T.create({ type: 'tree', pixels: true, strings: 8, perString: 40, geo: { box: { ox: -0.8, oy: 0.5, sx: 0.07, sy: 0.25, r: 0 } } });
+  T.create({ type: 'tree', pixels: true, lines: 16, perLine: 20, geo: { box: { ox: -0.8, oy: 0.5, sx: 0.07, sy: 0.25, r: 0 } } });
   T.create({ type: 'window', pixels: true, n: 60, geo: { box: { ox: 0.0, oy: 0.6, sx: 0.05, sy: 0.08, r: 0 } } });
   T.create({ type: 'window', pixels: false, n: 40, geo: { box: { ox: 0.15, oy: 0.6, sx: 0.05, sy: 0.08, r: 0 } } });
   T.create({ type: 'light', pixels: true, geo: { pts: [[0.85, 0.85]] } });

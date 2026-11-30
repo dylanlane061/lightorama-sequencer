@@ -955,6 +955,13 @@
   .ed-steps li { display: flex; gap: 12px; align-items: center; counter-increment: s; }
   .ed-steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--surface-sunken); border: 1px solid var(--line-strong); display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
   .toast { background: var(--card); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop); }
+  .ed-open { border: 1px solid var(--pine-line); border-radius: 10px; background: var(--bg); margin: 2px 0; }
+  .ed-open .ed-row { border-radius: 9px 9px 0 0; } .ed-row .chev { width: 12px; height: 12px; color: var(--ink-faint); }
+  .ed-detail { padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .ed-adv summary { cursor: pointer; font-size: 13px; color: var(--ink-faint); font-weight: 600; } .ed-adv[open] { gap: 8px; }
+  .ed-float { position: absolute; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(27,26,23,.95); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop); z-index: 2; }
+  .ed-float button { width: 34px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: var(--ink-muted); cursor: pointer; }
+  .ed-float button:hover { background: var(--surface-sunken); color: var(--ink); } .ed-float button.del:hover { color: #F59D96; } .ed-float svg { width: 17px; height: 17px; }
   .house-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .ed-dlg { display: flex; flex-direction: column; gap: 18px; padding: 26px; position: relative; }
   .ed-file { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; background: var(--surface-sunken); }
@@ -1313,6 +1320,11 @@
         <canvas id="edStage" aria-label="Your house with every prop's lights. Click a prop to select it; drag to move it."></canvas>
         <div class="ed-empty" id="edEmpty" hidden></div>
         <div class="ed-hint" id="edHint" hidden></div>
+        <div class="ed-float" id="edFloat" role="toolbar" aria-label="Selected prop" hidden>
+          <button data-fact="copies" title="Make copies in a row" aria-label="Make copies"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="7" height="8" rx="1.5"/><rect x="11" y="6" width="7" height="8" rx="1.5" stroke-dasharray="2 2"/></svg></button>
+          <button data-fact="dup" title="Duplicate (Ctrl+D)" aria-label="Duplicate"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="10" height="10" rx="1.6"/><path d="M13.5 6.5V4.6a1.1 1.1 0 0 0-1.1-1.1H4.6a1.1 1.1 0 0 0-1.1 1.1v7.8a1.1 1.1 0 0 0 1.1 1.1h1.9"/></svg></button>
+          <button class="del" data-fact="del" title="Delete (Delete key)" aria-label="Delete"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l.8 10h6.4L14 6"/></svg></button>
+        </div>
         <div class="viewctl" role="group" aria-label="Zoom">
           <button data-edz="fit" title="Show the whole house">Fit</button><span class="sep" aria-hidden="true"></span>
           <button data-edz="-1" aria-label="Zoom out">−</button><span id="edZoom" aria-live="polite">100%</span><button data-edz="1" aria-label="Zoom in">+</button></div>
@@ -3820,7 +3832,7 @@ const LayoutEditor = (() => {
     return { ox: (x0 + x1) / 2, oy: (y0 + y1) / 2, sx: Math.max((x1 - x0) / 2, 0.01), sy: Math.max((y1 - y0) / 2, 0.01), r: 0 }; };
   const cornersOf = b => { const B = typeof b.map === "function" ? b : boxOf(fakeShape(b)); return [B.map(-1, 1), B.map(1, 1), B.map(1, -1), B.map(-1, -1)]; };
   const fakeShape = b => ({ getAttribute: n => ({ OffsetX: b.ox, OffsetY: b.oy, ScaleX: b.sx, ScaleY: b.sy, Radians: b.r || 0 }[n] ?? null).toString() });
-  // spec: { type, pixels, name, geo: {box}|{pts}, n, strings, perString }; returns the new <PropClass> as XML text
+  // spec: { type, pixels, name, geo: {box}|{pts}, n, lines, perLine }; returns the new <PropClass> as XML text
   function propXML(spec, id, skip) {
     const t = spec.type, ind = indent(), in2 = ind + "  ", in3 = in2 + "  ";
     let kind = spec.pixels ? "pixel" : "traditional", grid, net, parms = [], shape, mrd = spec.pixels;
@@ -3834,8 +3846,9 @@ const LayoutEditor = (() => {
         shape = offset("Window Frame", box()); ({ grid, net } = pixelGrid([2 * b + 2 * side], skip)); }
       else { const P = pts(); shape = `<shape ShapeName="Lines-Closed Shape">${pts3(P)}${in2}</shape>`; parms = [P.length, n]; grid = plainGrid(1, "White", skip); } }
     else if (t === "arch") { shape = offset("Arch", box()); parms = [1, n, 180]; if (spec.pixels) ({ grid, net } = pixelGrid([n], skip)); else grid = plainGrid(1, "White", skip); }
-    else if (t === "tree") { kind = "pixel"; mrd = true; const S = Math.max(1, Math.min(32, Math.round(spec.strings || 12))), N = Math.max(1, Math.min(MAX_PIX, Math.round(spec.perString || 50)));
-      shape = offset("Tree 180", box()); parms = [S, N, 1, 0, 4, 0];   /* folded strings, as in the S6-checked tree */ ({ grid, net } = pixelGrid(Array(S).fill(N), skip)); }
+    else if (t === "tree") { kind = "pixel"; mrd = true;                  // you set the lines you see; each string runs up and back down (folded, as in the S6-checked tree)
+      const lines = Math.max(2, Math.min(64, 2 * Math.ceil((spec.lines || 16) / 2))), per = Math.max(1, Math.min(MAX_PIX / 2 | 0, Math.round(spec.perLine || 25))), S = lines / 2, N = per * 2;
+      shape = offset("Tree 180", box()); parms = [S, N, 1, 0, 4, 0]; ({ grid, net } = pixelGrid(Array(S).fill(N), skip)); }
     else { const P = [spec.geo.pts ? spec.geo.pts[0] : [box().ox, box().oy]]; shape = `<shape ShapeName="Bulbs">${pts3(P)}${in2}</shape>`; parms = [1];
       if (spec.pixels) { kind = "dumb_rgb"; mrd = false; grid = plainGrid(3, null, skip); } else grid = plainGrid(1, "White", skip); }
     const attrs = [["id", id]].concat(base(kind, spec.name, grid, net));
@@ -3934,6 +3947,9 @@ const LayoutEditor = (() => {
     if (drag && drag.kind === "place") { const [a, b] = [drag.a, drag.b]; ctx.strokeStyle = "#F4B443"; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5;
       ctx.strokeRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); ctx.setLineDash([]); }
     $("edZoom").textContent = Math.round(view.s / view.fitS * 100) + "%";
+    const fl = $("edFloat"), cur = sel && itemById(sel);            // copies, duplicate and delete sit on the prop itself
+    if (cur && cur.bb && !testing && !(drag && drag.moved)) { fl.hidden = false; const fw = fl.offsetWidth || 112;
+      fl.style.left = Math.min(Math.max(cur.bb[2] + 14, 8), w - fw - 8) + "px"; fl.style.top = Math.min(Math.max(cur.bb[1] - 50, 8), h - 46) + "px"; } else fl.hidden = true;
     if (testing) raf = requestAnimationFrame(draw);
   }
   function snapPoint(sp, shiftOnly) { if (!drag && !(cursor && cursor.shift) && shiftOnly) return [sp[0], sp[1]];
@@ -4009,7 +4025,7 @@ const LayoutEditor = (() => {
     else { const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
       box = { ox: (x0 + x1) / 2, oy: (y0 + y1) / 2, sx: (x1 - x0) / 2, sy: (y1 - y0) / 2, r: 0 };
       if (t === "tree") { box.sy = (y1 - y0) / 1.6; box.oy = y0 + box.sy; } }     // the tree's apex sits at 0.6 of its box
-    create({ type: t, pixels: t !== "arch", n: t === "window" ? 60 : 50, strings: 12, perString: 50, geo: { box } }); }
+    create({ type: t, pixels: t !== "arch", n: t === "window" ? 60 : 50, lines: 16, perLine: 25, geo: { box } }); }
   function create(spec) { const before = snapshot(), id = uuid(); spec.name = spec.name || uniqueName(NAMES[spec.type], spec.type !== "tree");
     const el = elFromXML(propXML(spec, id)); insertProp(el); created.add(id); el._spec = spec;
     pushUndo(before); note("added", spec.name); loadItems(); setTool(null); select(id); changed(); }
@@ -4060,7 +4076,8 @@ const LayoutEditor = (() => {
     pushUndo(before); selGroup = g.getAttribute("id"); changed(); return g; }
 
   // ---------------------------------------------------------------- the side panel
-  function select(id) { sel = id; if (id) selGroup = null; copying = false; renderPane(); draw(); }
+  function select(id) { sel = id; if (id) selGroup = null; copying = false; renderPane(); draw();
+    const open = pane.querySelector(".ed-open"); if (open) open.scrollIntoView({ block: "nearest" }); }
   function kindWords(it) { return it.kind === "pixel" ? "Smart lights (pixels)" : it.kind === "dumb_rgb" ? "Color flood (RGB)" : "Plain lights"; }
   function updateHead() { const n = items.length; $("edPropCount").textContent = n; $("edGroupCount").textContent = groups().length;
     $("edSub").textContent = `${root.getAttribute("Name") || fileName.replace(/\.lorprev$/i, "")} · ${n} prop${n === 1 ? "" : "s"}`;
@@ -4074,43 +4091,34 @@ const LayoutEditor = (() => {
   function filterRows() { const q = (pane.querySelector("#edFind") || {}).value || ""; renderPane.find = q;
     pane.querySelectorAll(".ed-rows [data-pick]").forEach(r => { r.hidden = q && !r.textContent.toLowerCase().includes(q.toLowerCase()); }); }
   function propsHTML() {
-    const rows = items.map(it => `<button class="ed-row" data-pick="${esc(it.id)}" aria-selected="${it.id === sel}"><span class="dot"></span><span class="nm">${esc(it.name)}</span><span class="n">${it.nodes.length || "–"}</span></button>`).join("");
-    const it = sel && itemById(sel);
+    const rows = items.map(it => it.id === sel
+      ? `<div class="ed-open"><button class="ed-row" data-pick="${esc(it.id)}" aria-selected="true" aria-expanded="true"><span class="dot"></span><span class="nm">${esc(it.name)}</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 7.5 3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>${detailHTML(it)}</div>`
+      : `<button class="ed-row" data-pick="${esc(it.id)}" aria-selected="false" aria-expanded="false"><span class="dot"></span><span class="nm">${esc(it.name)}</span></button>`).join("");
     return `<input type="search" class="txt" id="edFind" placeholder="Find a prop" aria-label="Find a prop">
-      ${it ? detailHTML(it) : `<p class="ed-note">Click a prop on the house to move, resize or rename it. Use Add below the house for new props.</p>`}
-      <div class="ed-rows" role="listbox" aria-label="Props">${rows || `<p class="ed-note">No props yet. Pick a shape under the house to add your first.</p>`}</div>`; }
-  function detailHTML(it) {
-    const el = it.el, isNew = created.has(it.id) && el._spec, spec = el._spec || {}, shapeless = !kid(el, "shape") || !it.nodes.length;
-    const kindSeg = isNew && spec.type !== "tree" ? `<div class="ed-f"><span class="k">Kind of lights</span><div class="ed-seg">
-        <button data-kind="1" aria-pressed="${!!spec.pixels}">${spec.type === "light" ? "Color flood (RGB)" : "Smart (pixels)"}</button><button data-kind="0" aria-pressed="${!spec.pixels}">Plain light${spec.type === "light" ? "" : "s"}</button></div></div>`
-      : `<div class="ed-kv"><span>Kind of lights</span><span>${kindWords(it)}</span></div>`;
-    let counts = "";
-    if (isNew && spec.type === "tree") counts = `<div class="ed-2"><div class="ed-f"><label for="edS">Strings</label><input type="number" id="edS" min="1" max="32" value="${spec.strings || 12}"></div>
-        <div class="ed-f"><label for="edN">Lights per string</label><input type="number" id="edN" min="1" max="${MAX_PIX}" value="${spec.perString || 50}"></div></div>`;
-    else if (isNew && spec.type !== "light") counts = `<div class="ed-f"><label for="edCount">How many lights?</label><input type="number" id="edCount" min="1" max="${spec.pixels ? MAX_PIX : 999}" value="${spec.n || 50}" style="width:120px">
-        <span class="hint">${spec.pixels ? `Spread evenly. Up to ${MAX_PIX} smart lights per string.` : "Spread evenly along the prop."}</span></div>`;
-    else if (it.nodes.length) counts = `<div class="ed-kv"><span>Lights drawn</span><span>${it.nodes.length}</span></div>`;
-    const gs = groups(), inG = gs.filter(g => membersOf(g).includes(it.id)).length;
+      <div class="ed-rows" role="list" aria-label="Props">${rows || `<p class="ed-note">No props yet. Pick a shape under the house to add your first.</p>`}</div>`; }
+  function detailHTML(it) {                              // only what has to be here: the name, and for a prop you just added, its kind and size
+    const el = it.el, isNew = created.has(it.id) && el._spec, spec = el._spec || {};
+    let more = "";
+    if (isNew && spec.type !== "tree") more += `<div class="ed-seg" role="group" aria-label="Kind of lights">
+        <button data-kind="1" aria-pressed="${!!spec.pixels}">${spec.type === "light" ? "Color flood" : "Smart (pixels)"}</button><button data-kind="0" aria-pressed="${!spec.pixels}">Plain light${spec.type === "light" ? "" : "s"}</button></div>`;
+    if (isNew && spec.type === "tree") more += `<div class="ed-2"><div class="ed-f"><label for="edS">Lines of lights</label><input type="number" id="edS" min="2" max="64" step="2" value="${spec.lines || 16}"></div>
+        <div class="ed-f"><label for="edN">Lights per line</label><input type="number" id="edN" min="1" max="${MAX_PIX / 2 | 0}" value="${spec.perLine || 25}"></div></div>`;
+    else if (isNew && spec.type !== "light") more += `<div class="ed-f"><label for="edCount">How many lights?</label><input type="number" id="edCount" min="1" max="${spec.pixels ? MAX_PIX : 999}" value="${spec.n || 50}" style="width:120px"></div>`;
     const g = gridOf(el), lor = isLOR(el);
-    return `<div class="ed-card">
+    return `<div class="ed-detail">
       <div class="ed-f"><label for="edName">Name</label><input type="text" id="edName" value="${esc(it.name)}" autocomplete="off"><span class="hint" id="edNameErr" role="alert"></span></div>
-      ${kindSeg}${counts}
-      ${shapeless ? `<p class="ed-note">This prop has no shape on the house (S6 calls it hidden). It stays in the file as it is.</p>` : ""}
-      <p class="ed-note">${created.has(it.id) || picked.has(it.id) ? `<b style="color:var(--ink-muted);font-weight:600">S6 address: picked for you.</b> No other prop uses it. Match it to your controller in S6 when you set up your lights.`
-        : `<b style="color:var(--ink-muted);font-weight:600">S6 address: as set in S6.</b> The editor leaves it alone.`}</p>
-      <details class="ed-f"><summary style="cursor:pointer;font-size:13.5px;font-weight:600">Advanced: S6 address (${esc(wiringText(el))})</summary>
-        <div class="ed-2" style="margin-top:8px"><div class="ed-f"><label for="edUnit">${lor ? "Unit ID (hex)" : "Universe"}</label><input type="text" id="edUnit" value="${g[0] ? esc(g[0][1]) : ""}"${g.length ? "" : " disabled"}></div>
-          <div class="ed-f"><label for="edFirst">First ${el.getAttribute("StringType") === "RGB" ? "channel" : "circuit"}</label><input type="number" id="edFirst" min="1" value="${g[0] ? esc(g[0][2]) : ""}"${g.length ? "" : " disabled"}></div></div>
-        <span class="hint">Only change these to match what's set on your controller. ${g.length > 1 && el.getAttribute("StringType") === "RGB" ? "Each string gets the next unit after this one." : ""}</span></details>
-      ${gs.length ? `<details class="ed-f"><summary style="cursor:pointer;font-size:13.5px;font-weight:600">Groups (${inG} of ${gs.length})</summary><div class="ed-checks" style="margin-top:8px">${gs.map(gr => `<label><input type="checkbox" data-member="${esc(gr.getAttribute("id"))}"${membersOf(gr).includes(it.id) ? " checked" : ""}>${esc(gr.getAttribute("Name") || "Group")}</label>`).join("")}</div></details>` : ""}
-      ${copying ? copyHTML(it) : `<div class="ed-acts"><button class="btn sm" data-act="copies"${shapeless ? " disabled" : ""}>Make copies</button><button class="btn sm" data-act="dup"${shapeless ? " disabled" : ""}>Duplicate</button><span class="grow"></span>
-        <button class="btn sm danger" data-act="del" title="Delete this prop (Delete)">Delete</button></div>`}
+      ${more}
+      ${copying ? copyHTML(it) : ""}
+      ${g.length ? `<details class="ed-f ed-adv"><summary>Advanced</summary>
+        <p class="ed-note">S6 address: ${esc(wiringText(el))}. ${created.has(it.id) || picked.has(it.id) ? "Picked for you; no other prop uses it." : "As set in S6."} Only change it to match your controller.</p>
+        <div class="ed-2"><div class="ed-f"><label for="edUnit">${lor ? "Unit ID (hex)" : "Universe"}</label><input type="text" id="edUnit" value="${esc(g[0][1])}"></div>
+          <div class="ed-f"><label for="edFirst">First ${el.getAttribute("StringType") === "RGB" ? "channel" : "circuit"}</label><input type="number" id="edFirst" min="1" value="${esc(g[0][2])}"></div></div></details>` : ""}
     </div>`; }
   function copyHTML(it) { return `<div class="ed-card plain"><b style="font-size:15px">Make copies of ${esc(it.name)}</b>
       <div class="ed-2"><div class="ed-f"><label for="edCopyN">How many more?</label><input type="number" id="edCopyN" min="1" max="30" value="3"></div>
         <div class="ed-f"><label for="edCopyGap">Space between</label><select id="edCopyGap"><option value="0.15">A little</option><option value="0.5" selected>Some</option><option value="1">A lot</option><option value="0">Touching</option></select></div></div>
       <div class="ed-f"><span class="k">Which way</span><div class="ed-seg"><button data-dir="1" aria-pressed="true">To the right</button><button data-dir="-1" aria-pressed="false">To the left</button></div></div>
-      <p class="ed-note">Each copy gets the next free wiring and joins the same groups. Drag any of them after.</p>
+      
       <div class="ed-acts"><button class="btn sm gold" data-act="docopies">Make the copies</button><button class="btn sm" data-act="nocopies">Cancel</button></div></div>`; }
   function wiringHTML() { const colors = unitColors(), by = new Map();
     for (const it of items) { const g = gridOf(it.el); if (!g.length) { (by.get("none") || by.set("none", []).get("none")).push(it); continue; }
@@ -4136,7 +4144,7 @@ const LayoutEditor = (() => {
       const c = kv.get("pr-layout-changes", null); if (c && c.added.includes(old)) { c.added = c.added.map(x => x === old ? v : x); c.moved = c.moved.filter(x => x !== v); kv.set("pr-layout-changes", c); }
       loadItems(); changed(); return; }
     if ((t.id === "edCount" || t.id === "edS" || t.id === "edN") && it) { const v = Math.max(1, parseInt(t.value, 10) || 1);
-      respec(it, t.id === "edCount" ? { n: v } : t.id === "edS" ? { strings: v } : { perString: v }); return; }
+      respec(it, t.id === "edCount" ? { n: v } : t.id === "edS" ? { lines: v } : { perLine: v }); return; }
     if ((t.id === "edUnit" || t.id === "edFirst") && it) { setWiring(it, pane.querySelector("#edUnit").value.trim(), parseInt(pane.querySelector("#edFirst").value, 10)); return; }
     if (t.dataset.member && it) { const g = groups().find(x => x.getAttribute("id") === t.dataset.member); if (!g) return; const before = snapshot();
       if (t.checked) addMember(g, it.id); else kids(g, "member").filter(m => m.getAttribute("id") === it.id).forEach(removeEl); pushUndo(before); changed(); return; }
@@ -4300,6 +4308,9 @@ const LayoutEditor = (() => {
     if (arrows && kid(it.el, "shape")) { e.preventDefault(); const step = (e.shiftKey ? 10 : 1) / view.s, before = snapshot();
       moveBy(it, capture(it), arrows[0] * step / W * 2, arrows[1] * step / H * 2); refresh(it); pushUndo(before); note("moved", it.name); changed(); } }, true);
   $("edClose").onclick = () => close();
+  $("edFloat").addEventListener("click", e => { const b = e.target.closest("[data-fact]"), it = sel && itemById(sel); if (!b || !it) return;
+    if (b.dataset.fact === "del") deleteProp(it); else if (b.dataset.fact === "dup") makeCopies(it, 1, 1, 0.5);
+    else { tab = "props"; copying = true; renderPane(); const n = pane.querySelector("#edCopyN"); if (n) { n.focus(); n.select(); } } });
   $("edDownload").onclick = () => openDownload();
   $("edUndo").onclick = () => doUndo(true); $("edRedo").onclick = () => doUndo(false);
   $("edTest").onclick = () => testing ? stopTest() : startTest();
