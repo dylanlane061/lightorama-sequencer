@@ -49,8 +49,10 @@ async ([text, name]) => {
   T.copies(arch.id, 2);
   const doomed = T.items().find(i => i.name === 'Light 2'); T.del(doomed.id);
   T.undo(); T.del(doomed.id);
+  const two = before.filter(i => i.nodes > 1).slice(0, 2).map(i => i.id);     // "From another layout": two props of the original, as one group
+  const imported = await T.importFrom(text, two, true);
   await T.save();
-  return { before: before.length, after: T.items().length, text: await T.text(false), errors: window.__errs || [] };
+  return { before: before.length, after: T.items().length, imported, importedN: two.length, text: await T.text(false), errors: window.__errs || [] };
 }
 """
 
@@ -87,7 +89,7 @@ def same_except_place(a, b) -> bool:
     return [x.replace(b" ", b"") for x in strip(a)] == [x.replace(b" ", b"") for x in strip(b)]
 
 
-def problems_in(text: str, before: int, after: int, orig: dict) -> list:
+def problems_in(text: str, before: int, after: int, orig: dict, imported: int = 0) -> list:
     out = []
     raw = text.encode("utf-8")
     if not text.startswith("﻿"):
@@ -127,6 +129,9 @@ def problems_in(text: str, before: int, after: int, orig: dict) -> list:
         sh = pc.find("shape")
         if sh is None or pc.get("id") in orig:
             continue
+        shape_sig = lambda e: (e.find("shape").get("ShapeName"), e.get("Parm1"), len(e.find("shape").findall("point")))
+        if any(o.find("shape") is not None and shape_sig(o) == shape_sig(pc) for o in orig.values()):
+            continue                                        # the same shape as one S6 wrote (a prop brought in from another layout)
         pts, shape = sh.findall("point"), sh.get("ShapeName")
         want = {"Lines-Connected": len(pts) - 1, "Lines-Closed Shape": len(pts), "Lines-Unconnected": len(pts) // 2, "Bulbs": len(pts)}.get(shape)
         if want is not None and pc.get("Parm1") != str(want):
@@ -141,8 +146,8 @@ def problems_in(text: str, before: int, after: int, orig: dict) -> list:
                     out.append(f"{pc.get('Name')} and {chans[key]} share unit {f[1]} channel {c}")
                     break
                 chans[key] = pc.get("Name")
-    if after != before + 9 + 2 - 1:
-        out.append(f"expected {before + 10} props after the edits, found {after}")
+    if after != before + 9 + 2 - 1 + imported:
+        out.append(f"expected {before + 10 + imported} props after the edits, found {after}")
     sys.path.insert(0, str(HERE))
     import lor_layout
     with tempfile.NamedTemporaryFile("wb", suffix=".lorprev", delete=False) as fh:
@@ -185,13 +190,16 @@ def main(argv=None):
             browser.close()
     finally:
         srv.shutdown()
-    probs = [f"page error: {e}" for e in errs] + problems_in(res["text"], res["before"], res["after"], original_props(src))
+    probs = [f"page error: {e}" for e in errs] + problems_in(res["text"], res["before"], res["after"], original_props(src), res["importedN"] if res["imported"] == "ok" else 0)
     if a.out:
         Path(a.out).write_bytes(res["text"].encode("utf-8"))
     if probs:
         print("PROBLEMS:\n  " + "\n  ".join(probs))
         return 1
-    print(f"OK: {res['before']} props -> {res['after']} after moving one, adding 9, copying 2 and deleting 1; the export reads like S6's own files")
+    if res["imported"] != "ok":
+        print(f"PROBLEMS:\n  From another layout didn't open its picker ({res['imported']})")
+        return 1
+    print(f"OK: {res['before']} props -> {res['after']} after moving one, adding 9, copying 2, deleting 1 and bringing in {res['importedN']} from another layout; the export reads like S6's own files")
     return 0
 
 
