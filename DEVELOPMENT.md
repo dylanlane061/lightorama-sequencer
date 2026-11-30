@@ -21,6 +21,7 @@ For a new working session, human or agent. Read this after `SKILL.md`.
 | Scripts | `scripts/` (`lor_plan.py` compiles show plans; `lor_show.py` builds the viewer) |
 | Viewer | `assets/viewer_template.html` (review notes: N key; db when published as a Claude artifact). Holiday theme: light and clean, pine sidebar, Christmas colors; the show stage stays dark. `?snap=1` must stay a bare stage (snapshots use it) |
 | Website | `docs/index.html`, served by GitHub Pages from `main` `/docs` |
+| Layout editor | in the viewer template (`LayoutEditor`, the "layout editor" CSS and `#editor` markup). It edits the house layout's XML in place and copies new props from real S6 props. `check_layout_editor.py` drives it in a browser and checks the export (selftest runs it when playwright is there) |
 | Standalone app | the viewer template with no show embedded. `python scripts/build_app.py` copies it to `docs/app/index.html` (selftest fails if you forget). Its JS show reader mirrors `lor_layout.py` + `lor_show.py`'s Builder: change both, then run `check_app_reader.py` |
 | Singing faces | `scripts/lor_lipsync.py` (voice → mouth tracks → face props or a pixel character; `separate` wraps the optional Demucs / karaoke / Whisper tools), `assets/lipsync_preview_template.html` (the `preview` page), `references/singing_faces.md`. Measure changes with `scripts/check_lipsync.py` (synthetic sung songs with known syllable times) and keep the doc's table in sync |
 | Assistant hand-offs | the app never calls an AI: it shows a hand-off card (save the zip, copy the message, paste and attach, the way back). The messages are `JOB_MSG` in the viewer template; the job guides say how the skill answers each one, including `notes-reply.json`. Messages from app versions before 1.5 (no zip) are mapped to jobs in `SKILL.md` |
@@ -46,7 +47,11 @@ For a new working session, human or agent. Read this after `SKILL.md`.
 - Picture effects (PictureXY option string); fix with `lor_helper.py learn-template`.
 - Bars as a spaced-group chase (black palette slots) and the cycles-as-speed reading.
 - Line props: buffer assumed to run along the string (direction words follow wiring).
-- No generated sequence has been opened in S6 yet.
+- Generated sequences: v5 of the Polar Express show opened in S6 (Nov 30, 2026).
+- Layout editor, checked in S6 by hand-made test files (Nov 30): moving and resizing props, a new pixel
+  tree (Parm3 1), plain arch, RGB flood and plain line, a new group, units no one used. A line's Parm1 is its
+  segment count. Not yet checked: what the editor itself writes, pixel arches, a new Window Frame, plain
+  closed shapes, the photo built into the file, and a layout started from scratch.
 
 ## Learned the hard way
 

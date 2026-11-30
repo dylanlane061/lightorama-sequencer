@@ -187,6 +187,7 @@ def main():
     step("standalone app up to date", lambda: run(HERE / "build_app.py", "--check", cwd=work))
     if any(r[0].startswith("playwright") and r[1] == "PASS" for r in results):
         step("app reads shows like lor_show", lambda: run(HERE / "check_app_reader.py", "show.loredit", cwd=work), required=False)
+        step("layout editor writes S6-style layouts", lambda: run(HERE / "check_layout_editor.py", cwd=work), required=False)
         step("lor_show snapshots", lambda: run(HERE / "lor_show.py", "snapshots", "show.html", "--times", "5,15",
                                                "--out", "frames", cwd=work), required=False)
 

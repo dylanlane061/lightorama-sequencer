@@ -895,6 +895,71 @@
   .info .kv.ver { align-items: center; } .info .kv.ver > span:last-child, .info .kv.ver .btn { flex: none; margin-left: auto; }
   .info p { margin: 6px 0 0; }
   .info .danger-zone { border-top: 1px solid var(--line); padding-top: 14px; }
+
+  /* ================================================================ layout editor
+     The same stage in edit mode: the house photo with each prop's lights as dots, an Add bar where the transport
+     sits on a show, and a side panel (Props, Wiring, Groups). It edits the layout file itself, so S6 gets back
+     everything it gave us, plus the changes. */
+  #editor { grid-row: 2; grid-column: 1 / -1; min-height: 0; display: flex; flex-direction: column; }
+  body.editing #start, body.editing main { display: none !important; }
+  .ed-head { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--line); flex: none; }
+  .ed-head h1 { margin: 0; font-size: 19px; font-weight: 650; } .ed-head .sub { color: var(--ink-faint); font-size: 13.5px; }
+  .ed-head .grow { flex: 1; }
+  .ed-saved { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-faint); font-size: 13.5px; white-space: nowrap; }
+  .ed-saved svg { width: 16px; height: 16px; color: var(--green); }
+  .ed-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); }
+  .ed-left { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+  .ed-wrap { flex: 1; min-height: 240px; position: relative; background: var(--stage); border-radius: var(--radius-lg); border: 1px solid var(--line); overflow: hidden; }
+  .ed-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: default; }
+  .ed-wrap.drawing canvas, .ed-wrap.placing canvas { cursor: crosshair; }
+  .ed-hint { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 99px;
+    background: rgba(27,26,23,.94); border: 1px solid var(--line-strong); font-size: 14px; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .ed-hint::before { content: ""; width: 8px; height: 8px; border-radius: 9px; background: var(--gold); flex: none; }
+  .ed-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--ink-muted); padding: 24px; pointer-events: none; }
+  .ed-add { flex: none; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .ed-add .lbl { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); width: 36px; }
+  .ed-add .grow { flex: 1; }
+  .tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 96px; height: 62px; border-radius: 10px; border: 1px solid transparent;
+    background: none; color: var(--ink); font-size: 12.5px; line-height: 1.15; font-weight: 500; cursor: pointer; text-align: center; }
+  .tool:hover { background: var(--surface-sunken); } .tool svg { width: 22px; height: 22px; }
+  .tool[aria-pressed="true"] { background: var(--pine-soft); border-color: var(--pine-line); color: var(--pine-dk); }
+  .ed-sep { width: 1px; height: 34px; background: var(--line); margin: 0 6px; }
+  .ed-panel .pane { display: flex; flex-direction: column; gap: 12px; }
+  .ed-rows { display: flex; flex-direction: column; margin: 0 -8px; }
+  .ed-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 6px 10px; border-radius: 8px; border: 0; background: none; color: var(--ink); font-size: 14px; text-align: left; cursor: pointer; }
+  .ed-row:hover { background: var(--surface-sunken); }
+  .ed-row[aria-selected="true"] { background: var(--pine-soft); color: var(--pine-dk); }
+  .ed-row .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #F6E7C8; opacity: .55; }
+  .ed-row[aria-selected="true"] .dot { background: var(--gold); opacity: 1; }
+  .ed-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ed-row .n { color: var(--ink-faint); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .ed-card { padding: 14px; border-radius: 14px; border: 1px solid var(--pine-line); background: var(--bg); display: flex; flex-direction: column; gap: 12px; }
+  .ed-card.plain { border-color: var(--line); }
+  .ed-f { display: flex; flex-direction: column; gap: 5px; } .ed-f > label, .ed-f > .k { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); }
+  .ed-f input[type=text], .ed-f input[type=number], .ed-f select { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--card); padding: 0 10px; width: 100%; }
+  .ed-f .hint { font-size: 13px; color: var(--ink-faint); }
+  .ed-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ed-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 3px; border-radius: 9px; background: var(--surface-sunken); }
+  .ed-seg button { height: 32px; border-radius: 7px; border: 0; background: none; color: var(--ink-muted); font-weight: 600; font-size: 13px; cursor: pointer; }
+  .ed-seg button[aria-pressed="true"] { background: var(--gold); color: var(--on-amber); }
+  .ed-kv { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; } .ed-kv > span:first-child { color: var(--ink-muted); }
+  .ed-acts { display: flex; gap: 8px; flex-wrap: wrap; } .ed-acts .grow { flex: 1; }
+  .ed-checks { display: flex; flex-direction: column; gap: 6px; font-size: 14px; max-height: 160px; overflow: auto; }
+  .ed-checks label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .ed-swatch { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .ed-note { font-size: 13px; color: var(--ink-faint); margin: 0; }
+  .ed-chips { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13.5px; }
+  .ed-chips span { padding: 4px 10px; border-radius: 99px; background: var(--surface-sunken); color: var(--ink-muted); }
+  .ed-chips .new { background: rgba(99,199,126,.14); color: var(--green); } .ed-chips .mv { background: var(--blue-soft); color: var(--blue); } .ed-chips .del { background: var(--berry-soft); color: #F59D96; }
+  .ed-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; counter-reset: s; }
+  .ed-steps li { display: flex; gap: 12px; align-items: center; counter-increment: s; }
+  .ed-steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--surface-sunken); border: 1px solid var(--line-strong); display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+  .toast { background: var(--card); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop); }
+  .house-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .ed-dlg { display: flex; flex-direction: column; gap: 18px; padding: 26px; position: relative; }
+  .ed-file { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; background: var(--surface-sunken); }
+  .ed-file input { flex: 1; min-width: 0; height: 34px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg); padding: 0 10px; }
+  @media (max-width: 900px) { .ed-body { grid-template-columns: 1fr; grid-template-rows: minmax(360px, 1fr) auto; } .ed-panel { border-left: 0; border-top: 1px solid var(--line); } .tool { width: 80px; } }
 </style>
 </head>
 <body class="booting">
@@ -1206,7 +1271,7 @@
     </section>
     <section class="pane" data-pane="lit" role="tabpanel" hidden><div id="active"></div></section>
     <section class="pane" data-pane="props" id="propsSec" role="tabpanel" hidden>
-      <div class="props-tools"><input type="search" id="propFilter" placeholder="Find a prop" aria-label="Find a prop"><button class="btn sm" id="soloClear" hidden>Clear solo</button></div>
+      <div class="props-tools"><input type="search" id="propFilter" placeholder="Find a prop" aria-label="Find a prop"><button class="btn sm" id="soloClear" hidden>Clear solo</button><button class="btn sm" id="editLayoutBtn" title="Move, add or rename props on your house">Edit layout</button></div>
       <p class="props-hint">Click a prop to ring it on the house. Solo shows only its lights.</p>
       <div id="propList"></div>
     </section>
@@ -1232,6 +1297,53 @@
     </div>
   </aside>
 </main>
+
+<!-- layout editor: your house's layout, on your photo -->
+<section id="editor" aria-labelledby="edTitle" hidden>
+  <div class="ed-head">
+    <div><h1 id="edTitle">Your house · Layout</h1><span class="sub" id="edSub"></span></div>
+    <span class="grow"></span>
+    <span class="ed-saved" id="edSaved" aria-live="polite"></span>
+    <button class="btn gold" id="edDownload"><svg class="i" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9M6 8l4 4 4-4M4 16h12"/></svg>Download for S6</button>
+    <button class="pageclose" id="edClose" aria-label="Close the editor" title="Close (Esc)"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="ed-body">
+    <div class="ed-left">
+      <div class="ed-wrap" id="edWrap">
+        <canvas id="edStage" aria-label="Your house with every prop's lights. Click a prop to select it; drag to move it."></canvas>
+        <div class="ed-empty" id="edEmpty" hidden></div>
+        <div class="ed-hint" id="edHint" hidden></div>
+        <div class="viewctl" role="group" aria-label="Zoom">
+          <button data-edz="fit" title="Show the whole house">Fit</button><span class="sep" aria-hidden="true"></span>
+          <button data-edz="-1" aria-label="Zoom out">−</button><span id="edZoom" aria-live="polite">100%</span><button data-edz="1" aria-label="Zoom in">+</button></div>
+      </div>
+      <div class="ed-add" role="toolbar" aria-label="Add a prop">
+        <span class="lbl">Add</span>
+        <button class="tool" data-add="line" aria-pressed="false" title="Rooflines, gutters, railings: click along the lights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-8 5 5 7-9"/><circle cx="3" cy="17" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="14" cy="14" r="1.6"/><circle cx="21" cy="5" r="1.6"/></svg>String along a path</button>
+        <button class="tool" data-add="arch" aria-pressed="false" title="Drag a box on the photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 19a9 9 0 0 1 18 0"/></svg>Arch</button>
+        <button class="tool" data-add="tree" aria-pressed="false" title="Drag a box on the photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L5 20h14z"/><path d="M12 3v17M12 3l-3.5 17M12 3l3.5 17" opacity=".6"/></svg>Mega tree</button>
+        <button class="tool" data-add="light" aria-pressed="false" title="Click where it goes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>Single light or flood</button>
+        <button class="tool" data-add="window" aria-pressed="false" title="Drag a box over the window or door"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="1"/><path d="M12 3.5v17M5 12h14" opacity=".6"/></svg>Window or door</button>
+        <span class="grow"></span>
+        <button class="btn icon" id="edUndo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg class="i" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5L3.5 8.5 7 12"/><path d="M3.5 8.5H12a4.5 4.5 0 0 1 0 9H9"/></svg></button>
+        <button class="btn icon" id="edRedo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg class="i" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5l3.5 3.5L13 12"/><path d="M16.5 8.5H8a4.5 4.5 0 0 0 0 9h3"/></svg></button>
+        <span class="ed-sep" aria-hidden="true"></span>
+        <button class="btn" id="edTest" aria-pressed="false" title="Runs a chase along every string, so you can check which way each one goes"><svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 4.5v11l9-5.5z"/></svg>Test the lights</button>
+      </div>
+    </div>
+    <aside class="panel ed-panel" aria-label="Layout">
+      <div class="tabs" role="tablist" id="edTabs">
+        <button role="tab" data-edtab="props" aria-selected="true">Props <span class="count" id="edPropCount">0</span></button>
+        <button role="tab" data-edtab="wiring" aria-selected="false">Wiring</button>
+        <button role="tab" data-edtab="groups" aria-selected="false">Groups <span class="count" id="edGroupCount">0</span></button>
+      </div>
+      <section class="pane" id="edPane" role="tabpanel"></section>
+    </aside>
+  </div>
+</section>
+<div class="dlg-back" id="edDlg" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="edDlgTitle"><div class="ed-dlg" id="edDlgBody"></div></div>
+</div>
 
 <div class="dlg-back" id="hoDlg" hidden>
   <div class="dlg ho-dlg" role="dialog" aria-modal="true" aria-label="Hand-off to your assistant">
@@ -1643,7 +1755,7 @@ const ShowReader = (() => {
                    props: propsOut, channels, motion, pictures: usedPictures, timing };
     return { show, bgSrc, music: attr(seq, "musicFilename") || "" };
   }
-  return { build, parseSide, FIDELITY };
+  return { build, parseSide, FIDELITY, layoutProp };
 })();
 
 // ------------------------------------------------------------------ setup
@@ -1897,7 +2009,7 @@ function setPlaying(on) { playing = on; document.body.classList.toggle("playing"
 playBtn.onclick = () => setPlaying(!playing);
 document.getElementById("back2").onclick = () => seek(now() - 2);
 document.getElementById("fwd2").onclick = () => seek(now() + 2);
-document.addEventListener("keydown", e => { if (/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) || !readyDone || !hoDlg.hidden || !setupDlg.hidden) return;
+document.addEventListener("keydown", e => { if (/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) || !readyDone || !hoDlg.hidden || !setupDlg.hidden || document.body.classList.contains("editing")) return;
   if (e.key === "Escape" && !viewMenu.hidden) { toggleMenu(false); viewBtn.focus(); return; }
   if (e.code === "KeyN" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); openNote(); return; }
   if (e.code === "Space" && e.target.tagName !== "BUTTON") { e.preventDefault(); setPlaying(!playing); }
@@ -2700,7 +2812,7 @@ async function setHouseLayout(file) {
   HOUSE.layout = file; HOUSE.profile = profile; HOUSE.layoutAt = Date.now();
   await saveHouse(); if (!NEW.layout) { Object.assign(NEW, summarizeLayout(text)); }
   renderHouse(); renderNew(); renderHomeStarts(); if (VIEW === "jobs") renderJobs(); return profile; }
-async function setHousePhoto(file) { HOUSE.photo = file; await saveHouse(); renderHouse(); }
+async function setHousePhoto(file) { HOUSE.photo = file; await saveHouse(); renderHouse(); if (window.LayoutEditor) LayoutEditor.photoChanged(); }
 async function saveGoby(item) {
   const keep = Object.assign({}, item); delete keep.keep; keep.id = keep.id || Date.now().toString(36); keep.added = keep.added || Date.now();
   try { await recentsDB.put({ key: "goby|" + keep.id, name: keep.name, version: "", opened: 0, files: {}, item: keep }); GOBY_SAVED = [keep].concat(GOBY_SAVED.filter(g => g.id !== keep.id)); } catch (e) { /* only a convenience */ } }
@@ -2720,8 +2832,9 @@ async function renderHouse() {
         <label class="btn sm" for="housePhotoPick">${HOUSE.photo ? "Replace" : "Add a photo"}</label></div>
       <div class="house-main">
         <div class="set-row first"><div class="k"><b>${HOUSE.layout ? esc(HOUSE.layout.name) : "No layout yet"}</b>
-          <span>${HOUSE.layout ? `Added ${esc(dayOf(HOUSE.layoutAt))}${p ? ` · ${p.props} props` : ""}` : "Export it from S6's Previews panel (Export) and add it here once. Every job uses it."}</span></div>
-          <label class="btn sm${HOUSE.layout ? "" : " green"}" for="houseLayoutPick">${HOUSE.layout ? "Replace" : "Add your layout"}</label></div>
+          <span>${HOUSE.layout ? `Changed ${esc(dayOf(HOUSE.layoutAt))}${p ? ` · ${p.props} props` : ""}` : "Draw it here on your house photo, or export it from S6's Previews panel and add it. Every job uses it."}</span></div>
+          <div class="house-acts">${HOUSE.layout ? `<button class="btn sm gold" data-edit-layout>Edit layout</button><label class="btn sm" for="houseLayoutPick">Replace</label>`
+            : `<button class="btn sm gold" data-edit-layout="blank">Draw it on your photo</button><label class="btn sm" for="houseLayoutPick">Add a file from S6</label>`}</div></div>
         ${p ? `<div class="has-h">What your house has</div><div class="has">${houseChips(p).map(([t, on]) => `<span class="${on ? "" : "no"}">${esc(t)}</span>`).join("")}</div>` : ""}
         <p class="muted small">Need a different layout for one show? Pick it in Make a new show. This one stays as it is.</p>
       </div></div>
@@ -2753,6 +2866,7 @@ document.querySelector('[data-view="settings"]').addEventListener("click", e => 
   const b = e.target.closest("#likeColors .pk"); if (b) { const st = b.dataset.state === "use" ? "no" : b.dataset.state === "no" ? "" : "use";
     b.dataset.state = st; b.setAttribute("aria-pressed", String(st === "use")); b.classList.toggle("no", st === "no");
     const all = [...document.querySelectorAll("#likeColors .pk")]; HOUSE.likes.love = all.filter(x => x.dataset.state === "use").map(x => x.dataset.c); HOUSE.likes.never = all.filter(x => x.dataset.state === "no").map(x => x.dataset.c); saveHouse(); return; }
+  const ed = e.target.closest("[data-edit-layout]"); if (ed) { openLayoutEditor({ blank: ed.dataset.editLayout === "blank" }); return; }
   const g = e.target.closest("[data-forget-goby]"); if (g) forgetGoby(g.dataset.forgetGoby);
   if (e.target.closest("#backupSave")) saveBackup();
 });
@@ -3601,6 +3715,533 @@ async function renderInfo() { const box = document.getElementById("infoPane"); i
     if (e.target.id === "infoForget" && confirm(`Forget ${SHOW.meta.name} and all its versions in this browser?`)) {
       for (const r of vers) { try { await recentsDB.del(r.key); } catch (err) { /* ignore */ } } turns.clear(base); document.body.classList.remove("has-show"); goHome(); showView("home"); } }; }
 async function openLastShow() { const r = (await showsList())[0]; document.body.classList.remove("booting"); if (r) { Object.assign(PICKED, r.files); openFiles(r.files, true); } else renderWelcomeShows(); }
+// ------------------------------------------------------------------ layout editor
+// Edits your house's layout (.lorprev) in place. Every attribute S6 wrote stays as it was; only the shapes, names,
+// groups and wiring you change are rewritten. New props copy the attributes of props from real S6 layouts. Things
+// S6 checked (Nov 2026): moved and resized props, new props (pixel tree, arch, RGB flood, a line from new points),
+// a new group, wiring on unused units. A line's Parm1 is its segment count (points - 1; points for a closed shape).
+const LayoutEditor = (() => {
+  const $ = id => document.getElementById(id);
+  const edEl = $("editor"), wrap = $("edWrap"), cv = $("edStage"), ctx = cv.getContext("2d"), pane = $("edPane");
+  const DOT = "246,231,200", AMBER = "244,180,67";
+  const UNIT_COLORS = ["#7FB0EE", "#63C77E", "#F4B443", "#E58BD0", "#6FD3D0", "#F08A5D", "#B9A3F0", "#D7D46A"];
+  const NAMES = { line: "String", arch: "Arch", tree: "Mega tree", light: "Light", window: "Window" };
+  const HINTS = { line: "Click along your lights. Double-click or press Enter to finish. Esc to cancel.",
+    arch: "Drag a box where the arch goes, from one foot to the other and up to its top.", tree: "Drag a box from the bottom of the tree to its top.",
+    light: "Click where the light goes.", window: "Drag a box over the window or door." };
+  const MAX_PIX = 170;                                   // one controller output: 510 channels, 3 per smart light
+  let doc = null, root = null, fileName = "", items = [], sel = null, selGroup = null, tab = "props";
+  let img = null, imgURL = "", W = 1920, H = 1080, view = { s: 1, ox: 0, oy: 0, fit: true, fitS: 1 };
+  let tool = null, draft = [], cursor = null, drag = null, undo = [], redo = [], saveTimer = 0, testing = false, testT0 = 0, raf = 0;
+  let created = new Set(), copying = false, back = null, isOpen = false, seedFromShow = false;
+
+  const kids = (el, t) => el ? [...el.children].filter(c => c.tagName === t) : [];
+  const kid = (el, t) => kids(el, t)[0] || null;
+  const num = (el, n, d = 0) => { const v = el ? el.getAttribute(n) : null; const x = v == null || v.trim() === "" ? NaN : Number(v); return isFinite(x) ? x : d; };
+  const f7 = x => String(Math.round(x * 1e8) / 1e8);
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); }));
+  const xesc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const parse = text => { const d = new DOMParser().parseFromString(text.replace(/^﻿/, ""), "application/xml");
+    if (d.getElementsByTagName("parsererror").length) throw new Error("That layout file isn't readable. Export it again from S6's Previews panel."); return d; };
+  const ser = node => new XMLSerializer().serializeToString(node);
+  const indent = () => { const t = root.firstChild; return t && t.nodeType === 3 && /^\s+$/.test(t.nodeValue) ? t.nodeValue : "\r\n  "; };
+  const itemById = id => items.find(i => i.id === id) || null;
+  const props = () => kids(root, "PropClass").filter(p => p.getAttribute("id"));
+  const groups = () => kids(root, "PropGroup");
+  const gridOf = pc => (pc.getAttribute("ChannelGrid") || "").split(";").filter(s => s.trim()).map(s => s.split(","));
+  const isLOR = pc => (pc.getAttribute("DeviceType") || "LOR") !== "DMX";
+
+  // ---------------------------------------------------------------- geometry
+  const toScr = (x, y) => [view.ox + (x + 1) / 2 * W * view.s, view.oy + (1 - y) / 2 * H * view.s];
+  const fromScr = (sx, sy) => [((sx - view.ox) / view.s) / W * 2 - 1, 1 - ((sy - view.oy) / view.s) / H * 2];
+  function boxOf(sh) { const ox = num(sh, "OffsetX"), oy = num(sh, "OffsetY"), sx = num(sh, "ScaleX", 0.1), sy = num(sh, "ScaleY", 0.1), r = num(sh, "Radians"), c = Math.cos(r), s = Math.sin(r);
+    return { ox, oy, sx, sy, r, map: (lx, ly) => { const x = lx * sx, y = ly * sy; return [ox + x * c - y * s, oy + x * s + y * c]; } }; }
+  const ptsOf = sh => kids(sh, "point").map(p => [num(p, "x"), num(p, "y")]);
+  function geoOf(it) { const sh = kid(it.el, "shape"); if (!sh) return null;
+    return sh.hasAttribute("OffsetX") ? { box: boxOf(sh) } : { pts: ptsOf(sh) }; }
+  function rebuild(el) { const L = ShowReader.layoutProp(el), hidden = /^hidden$/i.test(L.shape);     // S6's "Hidden" props have no place on the house
+    return { el, id: L.id, name: L.name, kind: L.kind, shape: L.shape, nodes: hidden ? [] : L.nodes, bb: null }; }
+  function refresh(it) { const i = items.indexOf(it), n = rebuild(it.el); if (i >= 0) items[i] = n; return n; }
+  function loadItems() { items = props().map(rebuild); }
+
+  // ---------------------------------------------------------------- wiring: which unit (or universe) and channels
+  function unitOf(pc, b) { return isLOR(pc) ? "u" + parseInt(b[1], 16) : "d" + parseInt(b[1], 10); }
+  const unitLabel = key => key[0] === "u" ? "Unit " + Number(key.slice(1)).toString(16).toUpperCase().padStart(2, "0") : "Universe " + key.slice(1);
+  function usage(skip) {                                 // units in use; for plain-light units, the circuits taken and what kind of lights they run
+    const all = new Set(), plain = new Map(), kinds = new Map();
+    for (const pc of props()) { if (pc === skip) continue; const st = pc.getAttribute("StringType");
+      for (const b of gridOf(pc)) { if (b.length < 4) continue; const k = unitOf(pc, b); all.add(k);
+        if (st !== "RGB") { const s = plain.get(k) || new Set(); for (let c = parseInt(b[2], 10); c <= parseInt(b[3], 10); c++) s.add(c); plain.set(k, s);
+          (kinds.get(k) || kinds.set(k, new Set()).get(k)).add(st); } } }
+    return { all, plain, kinds }; }
+  function pixelNet() { const px = props().find(p => p.getAttribute("StringType") === "RGB"); return px ? (px.getAttribute("DeviceType") || "LOR") : "LOR"; }
+  function freeUnits(n, from, skip) { const { all } = usage(skip), out = [], net = pixelNet();
+    if (net === "DMX") { let u = Math.max(0, ...[...all].filter(k => k[0] === "d").map(k => +k.slice(1))) + 1; while (out.length < n) out.push(u++); return { net, units: out }; }
+    for (let u = from; u + n - 1 <= 0xF0; u++) { let ok = true; for (let j = u; j < u + n; j++) if (all.has("u" + j)) { ok = false; u = j; break; }
+      if (ok) { for (let j = u; j < u + n; j++) out.push(j); return { net: "LOR", units: out }; } }     // a run of unit IDs in a row, as one controller uses
+    for (let u = from; u <= 0xF0 && out.length < n; u++) if (!all.has("u" + u)) out.push(u);
+    return { net: "LOR", units: out }; }
+  function freeChannels(k, skip, st) { const { all, plain, kinds } = usage(skip), want = st || (k === 3 ? "DumbRGB" : "Traditional");
+    for (const [key, s] of [...plain.entries()].sort()) { if (key[0] !== "u" || !kinds.get(key).has(want) || kinds.get(key).size > 1) continue;
+      for (let c = 1; c + k - 1 <= 16; c++) { let ok = true; for (let j = c; j < c + k; j++) if (s.has(j)) { ok = false; break; } if (ok) return { unit: +key.slice(1), c }; } }
+    for (let u = 1; u <= 0xF0; u++) if (!all.has("u" + u)) return { unit: u, c: 1 };
+    return { unit: 1, c: 1 }; }
+  const hex2 = u => u.toString(16).toUpperCase().padStart(2, "0");
+  function pixelGrid(counts, skip) { const { net, units } = freeUnits(counts.length, 0x10, skip);
+    return { net, grid: counts.map((n, i) => `Regular,${net === "DMX" ? units[i] : hex2(units[i])},1,${n * 3},0,`).join(";") }; }
+  function plainGrid(k, color, skip) { const { unit, c } = freeChannels(k, skip, color ? "Traditional" : "DumbRGB");
+    return k === 3 && !color ? `Regular,${hex2(unit)},${c},${c + 2},0,` : Array.from({ length: k }, (_, i) => `Regular,${hex2(unit)},${c + i},${c + i},0,${color || "White"}`).join(";"); }
+  function wiringText(pc) { const g = gridOf(pc); if (!g.length) return "Not plugged in";
+    const st = pc.getAttribute("StringType"), keys = [...new Set(g.map(b => unitOf(pc, b)))];
+    if (st === "RGB") { const lights = g.reduce((a, b) => a + Math.floor((parseInt(b[3], 10) - parseInt(b[2], 10) + 1) / 3), 0);
+      return keys.length > 1 ? `${unitLabel(keys[0])}–${unitLabel(keys[keys.length - 1]).replace(/^\D+/, "")} · ${g.length} strings · ${lights} lights` : `${unitLabel(keys[0])} · ${lights} lights`; }
+    const a = parseInt(g[0][2], 10), z = parseInt(g[g.length - 1][3], 10);
+    return `${unitLabel(keys[0])} · ${st === "DumbRGB" ? "channels" : a === z ? "circuit" : "circuits"} ${a === z ? a : a + "–" + z}`; }
+  function unitColors() { const keys = new Set(); for (const pc of props()) for (const b of gridOf(pc)) if (b.length >= 4) keys.add(unitOf(pc, b));
+    const sorted = [...keys].sort((a, b) => a[0] === b[0] ? +a.slice(1) - +b.slice(1) : a < b ? -1 : 1), m = new Map();
+    sorted.forEach((k, i) => m.set(k, UNIT_COLORS[i % UNIT_COLORS.length])); return m; }
+
+  // ---------------------------------------------------------------- new props, copied from real S6 props
+  function base(kind, name, grid, net) {
+    if (kind === "pixel") return [["BulbShape", "Square"], ["ChannelGrid", grid], ["Comment", ""], ["CustomBulbColor", "FFFFFF80"], ["DeviceType", net || "LOR"], ["DimmingCurveName", "None"],
+      ["IndividualChannels", "False"], ["LegacySequenceMethod", ""], ["MaxChannels", "510"], ["Opacity", "255"], ["MasterDimmable", "True"], ["PreviewBulbSize", "2"], ["RgbOrder", "RGB order"],
+      ["MasterPropId", ""], ["SeparateIds", "True"], ["StartLocation", "Left"], ["StringType", "RGB"], ["TraditionalColors", ""], ["TraditionalType", "Multicolor_string_1_ch"],
+      ["EffectBulbSize", "1"], ["Tag", ""], ["Name", name]];
+    if (kind === "dumb_rgb") return [["BulbShape", "Flood"], ["ChannelGrid", grid], ["Comment", ""], ["CustomBulbColor", "FFFFFF80"], ["DeviceType", "LOR"], ["DimmingCurveName", "None"],
+      ["IndividualChannels", "True"], ["LegacySequenceMethod", ""], ["MaxChannels", "512"], ["Opacity", "159"], ["MasterDimmable", "True"], ["PreviewBulbSize", "64"], ["RgbOrder", "RGB order"],
+      ["MasterPropId", ""], ["SeparateIds", "False"], ["StartLocation", "n/a"], ["StringType", "DumbRGB"], ["TraditionalColors", "Red"], ["TraditionalType", "Channel_per_color"],
+      ["EffectBulbSize", "6"], ["Tag", ""], ["Name", name]];
+    return [["BulbShape", "Hexagon"], ["ChannelGrid", grid], ["Comment", ""], ["CustomBulbColor", "FFFFFF80"], ["DeviceType", "LOR"], ["DimmingCurveName", "None"],
+      ["IndividualChannels", "True"], ["LegacySequenceMethod", ""], ["MaxChannels", "16"], ["Opacity", "255"], ["MasterDimmable", "True"], ["PreviewBulbSize", "6"], ["RgbOrder", "RGB order"],
+      ["MasterPropId", ""], ["SeparateIds", "False"], ["StartLocation", "n/a"], ["StringType", "Traditional"], ["TraditionalColors", "White"], ["TraditionalType", "Multicolor_string_1_ch"],
+      ["EffectBulbSize", "1"], ["Tag", ""], ["Name", name]]; }
+  const boxFromPts = pts => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    return { ox: (x0 + x1) / 2, oy: (y0 + y1) / 2, sx: Math.max((x1 - x0) / 2, 0.01), sy: Math.max((y1 - y0) / 2, 0.01), r: 0 }; };
+  const cornersOf = b => { const B = typeof b.map === "function" ? b : boxOf(fakeShape(b)); return [B.map(-1, 1), B.map(1, 1), B.map(1, -1), B.map(-1, -1)]; };
+  const fakeShape = b => ({ getAttribute: n => ({ OffsetX: b.ox, OffsetY: b.oy, ScaleX: b.sx, ScaleY: b.sy, Radians: b.r || 0 }[n] ?? null).toString() });
+  // spec: { type, pixels, name, geo: {box}|{pts}, n, strings, perString }; returns the new <PropClass> as XML text
+  function propXML(spec, id, skip) {
+    const t = spec.type, ind = indent(), in2 = ind + "  ", in3 = in2 + "  ";
+    let kind = spec.pixels ? "pixel" : "traditional", grid, net, parms = [], shape, mrd = spec.pixels;
+    const box = () => spec.geo.box || boxFromPts(spec.geo.pts), pts = () => spec.geo.pts || cornersOf(spec.geo.box);
+    const n = Math.max(1, Math.min(spec.pixels ? MAX_PIX : 999, Math.round(spec.n || 50)));
+    const offset = (name, b) => `<shape ShapeName="${name}" OffsetX="${f7(b.ox)}" OffsetY="${f7(b.oy)}" ScaleX="${f7(b.sx)}" ScaleY="${f7(b.sy)}" Radians="${f7(b.r || 0)}" />`;
+    const pts3 = P => P.map(p => `${in3}<point x="${f7(p[0])}" y="${f7(p[1])}" />`).join("");
+    if (t === "line") { const P = pts(); shape = `<shape ShapeName="Lines-Connected">${pts3(P)}${in2}</shape>`; parms = [P.length - 1, n];
+      if (spec.pixels) ({ grid, net } = pixelGrid([n], skip)); else grid = plainGrid(1, "White", skip); }
+    else if (t === "window") { if (spec.pixels) { const b = Math.max(1, Math.round(n * 0.3)), side = Math.max(1, Math.round((n - 2 * b) / 2)); parms = [b, side, b];
+        shape = offset("Window Frame", box()); ({ grid, net } = pixelGrid([2 * b + 2 * side], skip)); }
+      else { const P = pts(); shape = `<shape ShapeName="Lines-Closed Shape">${pts3(P)}${in2}</shape>`; parms = [P.length, n]; grid = plainGrid(1, "White", skip); } }
+    else if (t === "arch") { shape = offset("Arch", box()); parms = [1, n, 180]; if (spec.pixels) ({ grid, net } = pixelGrid([n], skip)); else grid = plainGrid(1, "White", skip); }
+    else if (t === "tree") { kind = "pixel"; mrd = true; const S = Math.max(1, Math.min(32, Math.round(spec.strings || 12))), N = Math.max(1, Math.min(MAX_PIX, Math.round(spec.perString || 50)));
+      shape = offset("Tree 180", box()); parms = [S, N, 1, 0, 4, 0];   /* folded strings, as in the S6-checked tree */ ({ grid, net } = pixelGrid(Array(S).fill(N), skip)); }
+    else { const P = [spec.geo.pts ? spec.geo.pts[0] : [box().ox, box().oy]]; shape = `<shape ShapeName="Bulbs">${pts3(P)}${in2}</shape>`; parms = [1];
+      if (spec.pixels) { kind = "dumb_rgb"; mrd = false; grid = plainGrid(3, null, skip); } else grid = plainGrid(1, "White", skip); }
+    const attrs = [["id", id]].concat(base(kind, spec.name, grid, net));
+    if (t === "window" && kind === "pixel") attrs.find(a => a[0] === "StartLocation")[1] = "Bottom Left-CW";
+    if (t === "tree") attrs.find(a => a[0] === "StartLocation")[1] = "Bottom Left";
+    if (t === "light" && kind === "traditional") attrs.find(a => a[0] === "PreviewBulbSize")[1] = "12";
+    parms.forEach((v, i) => attrs.push(["Parm" + (i + 1), String(v)]));
+    const mrds = mrd ? `${in2}<MotionRowDefaults>${[1, 2, 3].map(k => `${in3}<MotionRowDefault id="${uuid()}" name="Effects 0${k}" type="none" />`).join("")}${in2}</MotionRowDefaults>` : "";
+    return `<PropClass ${attrs.map(([k, v]) => `${k}="${xesc(v)}"`).join(" ")}>${in2}${shape}${mrds}${ind}</PropClass>`; }
+  function elFromXML(xml) { const d = parse(`<r>${xml}</r>`); return doc.importNode(d.documentElement.firstElementChild, true); }
+  function insertProp(el, after) {
+    const ref = after ? after.nextSibling : (kid(root, "PropGroup") || kid(root, "PropViews"));
+    if (after) { root.insertBefore(doc.createTextNode(indent()), ref); root.insertBefore(el, ref); }
+    else if (ref) { root.insertBefore(el, ref); root.insertBefore(doc.createTextNode(indent()), ref); }
+    else { root.appendChild(doc.createTextNode(indent())); root.appendChild(el); } }
+  function removeEl(el) { const p = el.previousSibling; if (p && p.nodeType === 3 && /^\s+$/.test(p.nodeValue)) p.remove(); el.remove(); }
+  const takenNames = () => new Set(props().map(p => (p.getAttribute("Name") || "").toLowerCase()).concat(groups().map(g => (g.getAttribute("Name") || "").toLowerCase())));
+  function uniqueName(want, alwaysNumber) { const taken = takenNames();
+    if (!alwaysNumber && !taken.has(want.toLowerCase())) return want;
+    const m = /^(.*?)(\s*)(\d+)$/.exec(want), stem = m ? m[1] : want, sp = m ? (m[2] || " ") : " "; let k = m ? +m[3] + 1 : 1;
+    while (taken.has(`${stem}${sp}${k}`.toLowerCase())) k++; return `${stem}${sp}${k}`; }
+
+  // ---------------------------------------------------------------- undo, saving, the changes list for "Download for S6"
+  function snapshot() { return [...root.childNodes].filter(n => !(n.nodeType === 1 && n.tagName === "BackgroundImage")).map(ser).join(""); }
+  function restore(snap) { const d = parse(`<r>${snap}</r>`), bg = kid(root, "BackgroundImage");
+    [...root.childNodes].forEach(n => { if (n !== bg) n.remove(); });
+    const nodes = [...d.documentElement.childNodes].map(n => doc.importNode(n, true));
+    nodes.forEach(n => root.appendChild(n));
+    if (bg) { const sc = kid(root, "Scene"); root.insertBefore(bg, sc ? sc.nextSibling : root.firstChild); }
+    loadItems(); if (sel && !itemById(sel)) sel = null; }
+  function pushUndo(before) { undo.push(before); if (undo.length > 60) undo.shift(); redo = []; }
+  function doUndo(back_) { const from = back_ ? undo : redo, to = back_ ? redo : undo; if (!from.length) return; to.push(snapshot()); restore(from.pop()); changed(); }
+  function note(kindOf, name) { const c = kv.get("pr-layout-changes", { added: [], moved: [], removed: [], wired: [] });
+    if (kindOf === "removed" && c.added.includes(name)) c.added = c.added.filter(x => x !== name);
+    else if (!c[kindOf].includes(name)) c[kindOf].push(name);
+    if (kindOf !== "moved") c.moved = c.moved.filter(x => x !== name || kindOf === "wired");
+    kv.set("pr-layout-changes", c); }
+  function changed() { clearTimeout(saveTimer); $("edSaved").textContent = "Saving…"; saveTimer = setTimeout(save, 500); renderPane(); draw(); updateHead(); }
+  function layoutText(rootEl) { let s = ser(rootEl).replace(/\r\n/g, "\n").replace(/\n/g, "\r\n").replace(/([^ ])\/>/g, "$1 />");
+    return "﻿" + '<?xml version="1.0" encoding="utf-8"?>\r\n' + s; }
+  async function save() { clearTimeout(saveTimer); saveTimer = 0; if (!root) return;
+    try { const file = new File([layoutText(root)], fileName, { type: "application/xml" }); await setHouseLayout(file); seedFromShow = false;
+      $("edSaved").innerHTML = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>All changes saved`; }
+    catch (err) { $("edSaved").textContent = "Not saved"; toast(err.message || "Couldn't save your layout in this browser."); } }
+
+  // ---------------------------------------------------------------- the stage
+  function resize() { const r = wrap.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; if (!r.width) return;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    view.fitS = Math.min(r.width / W, r.height / H) * 0.94; if (view.fit) fitView(); draw(); }
+  function fitView() { const w = cv.clientWidth, h = cv.clientHeight; view.s = view.fitS; view.ox = (w - W * view.s) / 2; view.oy = (h - H * view.s) / 2; view.fit = true; }
+  function zoom(f, cx, cy) { const w = cv.clientWidth, h = cv.clientHeight; cx = cx ?? w / 2; cy = cy ?? h / 2;
+    const s = Math.max(view.fitS * 0.5, Math.min(view.fitS * 10, view.s * f)), k = s / view.s;
+    view.ox = cx - (cx - view.ox) * k; view.oy = cy - (cy - view.oy) * k; view.s = s; view.fit = false; draw(); }
+  function handles(it) { const sh = it && kid(it.el, "shape"); if (!sh) return [];
+    if (!it.nodes.length) return [];
+    if (sh.hasAttribute("OffsetX")) { const B = boxOf(sh), P = (a, b) => toScr(...B.map(a, b));
+      const hs = [[-1, 1], [0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0]].map(([hx, hy]) => ({ kind: "size", hx, hy, p: P(hx, hy) }));
+      const c = P(0, 0), top = P(0, 1), d = Math.hypot(top[0] - c[0], top[1] - c[1]) || 1;
+      hs.push({ kind: "rot", base: top, p: [top[0] + (top[0] - c[0]) / d * 28, top[1] + (top[1] - c[1]) / d * 28] }); return hs; }
+    const pts = ptsOf(sh); return pts.length < 2 ? [] : pts.map((p, i) => ({ kind: "bend", i, p: toScr(p[0], p[1]) })); }
+  function draw() {
+    if (!isOpen) return; const w = cv.clientWidth, h = cv.clientHeight;
+    ctx.fillStyle = "#06080C"; ctx.fillRect(0, 0, w, h);
+    if (img) { ctx.globalAlpha = 0.92; ctx.drawImage(img, view.ox, view.oy, W * view.s, H * view.s); ctx.globalAlpha = 1; }
+    else { ctx.strokeStyle = "#2A2824"; ctx.setLineDash([4, 4]); ctx.strokeRect(view.ox + .5, view.oy + .5, W * view.s, H * view.s); ctx.setLineDash([]); }
+    const sz = Math.max(2.4, Math.min(7, 3.4 * Math.sqrt(W * view.s / 1100))), t = testing ? (performance.now() - testT0) / 1000 : 0;
+    const colors = tab === "wiring" ? unitColors() : null, members = selGroup ? new Set(membersOf(selGroup)) : null;
+    for (const it of items) {
+      const on = it.id === sel || (members && members.has(it.id)); let col = DOT, a = 0.62;
+      if (colors) { const g = gridOf(it.el)[0]; const hx = g && g.length >= 4 ? colors.get(unitOf(it.el, g)) : null;
+        if (hx) { col = [1, 3, 5].map(i => parseInt(hx.slice(i, i + 2), 16)).join(","); a = 0.9; } else { col = "142,135,123"; a = 0.5; } }
+      if (on) { col = AMBER; a = 1; ctx.shadowColor = "rgba(244,180,67,.8)"; ctx.shadowBlur = 6; }
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const n = it.nodes.length, d = n === 1 ? sz * (it.kind === "dumb_rgb" ? 3.2 : 1.8) : sz;
+      for (let k = 0; k < n; k++) { const nd = it.nodes[k], x = view.ox + (nd[0] + 1) / 2 * W * view.s, y = view.oy + (1 - nd[1]) / 2 * H * view.s;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        let aa = nd.length > 4 && nd[4] === 0 ? a * 0.35 : a, c = col;
+        if (testing) { const ph = (t * 0.45) % 1, dd = ((ph - k / Math.max(n - 1, 1)) % 1 + 1) % 1, lit = Math.max(0, 1 - dd * 7); aa = 0.18 + 0.82 * lit; c = lit > 0.05 ? AMBER : col; }
+        ctx.fillStyle = `rgba(${c},${aa})`; ctx.fillRect(x - d / 2, y - d / 2, d, d); }
+      ctx.shadowBlur = 0; it.bb = n ? [x0, y0, x1, y1] : null; }
+    const it = sel && itemById(sel);
+    if (it && !testing) { const hs = handles(it), sh = kid(it.el, "shape");
+      ctx.strokeStyle = "#F4B443"; ctx.lineWidth = 1.5;
+      if (sh && sh.hasAttribute("OffsetX")) { const P = hs.slice(0, 8).map(h => h.p); ctx.beginPath(); [0, 2, 4, 6].forEach((i, k) => ctx[k ? "lineTo" : "moveTo"](...P[i])); ctx.closePath(); ctx.stroke();
+        const r = hs[8]; ctx.beginPath(); ctx.moveTo(...r.base); ctx.lineTo(...r.p); ctx.stroke();
+        for (const h of hs.slice(0, 8)) { ctx.fillStyle = "#F3EFE6"; ctx.fillRect(h.p[0] - 5, h.p[1] - 5, 10, 10); ctx.strokeRect(h.p[0] - 5, h.p[1] - 5, 10, 10); }
+        ctx.beginPath(); ctx.arc(r.p[0], r.p[1], 6, 0, 7); ctx.fillStyle = "#F4B443"; ctx.fill(); ctx.strokeStyle = "#F3EFE6"; ctx.lineWidth = 2; ctx.stroke(); }
+      else if (it.bb) { ctx.setLineDash([4, 4]); ctx.strokeRect(it.bb[0] - 8, it.bb[1] - 8, it.bb[2] - it.bb[0] + 16, it.bb[3] - it.bb[1] + 16); ctx.setLineDash([]);
+        for (const h of hs) { ctx.beginPath(); ctx.arc(h.p[0], h.p[1], 6, 0, 7); ctx.fillStyle = "#F3EFE6"; ctx.fill(); ctx.strokeStyle = "#F4B443"; ctx.lineWidth = 2; ctx.stroke(); } }
+      if (it.bb) { const label = `${it.name}`; ctx.font = "600 12.5px Inter, system-ui, sans-serif"; const tw = ctx.measureText(label).width + 18;
+        let lx = Math.min(Math.max(it.bb[0] - 8, 6), w - tw - 6), ly = it.bb[1] - 48; if (ly < 6) ly = it.bb[3] + 14;
+        ctx.fillStyle = "#F4B443"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, tw, 24, 6) : ctx.rect(lx, ly, tw, 24); ctx.fill(); ctx.fillStyle = "#1E1404"; ctx.fillText(label, lx + 9, ly + 16); } }
+    if (tool === "line" && draft.length) { const P = draft.map(p => toScr(p[0], p[1]));
+      ctx.strokeStyle = "#F4B443"; ctx.lineWidth = 2; ctx.beginPath(); P.forEach((p, i) => ctx[i ? "lineTo" : "moveTo"](...p)); ctx.stroke();
+      if (cursor) { ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(...P[P.length - 1]); ctx.lineTo(...snapPoint(cursor, true)); ctx.stroke(); ctx.setLineDash([]); }
+      for (const p of P) { ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 7); ctx.fillStyle = "#F3EFE6"; ctx.fill(); ctx.strokeStyle = "#F4B443"; ctx.lineWidth = 2; ctx.stroke(); } }
+    if (drag && drag.kind === "place") { const [a, b] = [drag.a, drag.b]; ctx.strokeStyle = "#F4B443"; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5;
+      ctx.strokeRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); ctx.setLineDash([]); }
+    $("edZoom").textContent = Math.round(view.s / view.fitS * 100) + "%";
+    if (testing) raf = requestAnimationFrame(draw);
+  }
+  function snapPoint(sp, shiftOnly) { if (!drag && !(cursor && cursor.shift) && shiftOnly) return [sp[0], sp[1]];
+    if (cursor && cursor.shift && draft.length) { const last = toScr(...draft[draft.length - 1]); return Math.abs(sp[0] - last[0]) > Math.abs(sp[1] - last[1]) ? [sp[0], last[1]] : [last[0], sp[1]]; }
+    return [sp[0], sp[1]]; }
+  function hitProp(mx, my) { const s = sel && itemById(sel);
+    if (s && s.bb && mx >= s.bb[0] - 8 && mx <= s.bb[2] + 8 && my >= s.bb[1] - 8 && my <= s.bb[3] + 8) return s;
+    for (let i = items.length - 1; i >= 0; i--) { const it = items[i], b = it.bb; if (!b || mx < b[0] - 9 || mx > b[2] + 9 || my < b[1] - 9 || my > b[3] + 9) continue;
+      for (const nd of it.nodes) { const [x, y] = toScr(nd[0], nd[1]); if (Math.abs(x - mx) < 8 && Math.abs(y - my) < 8) return it; } }
+    return null; }
+
+  // ---------------------------------------------------------------- dragging: move, resize, rotate, bend
+  function capture(it) { const sh = kid(it.el, "shape"); return sh.hasAttribute("OffsetX") ? { box: boxOf(sh) } : { pts: ptsOf(sh) }; }
+  function setPts(sh, P) { kids(sh, "point").forEach((el, i) => { if (P[i]) { el.setAttribute("x", f7(P[i][0])); el.setAttribute("y", f7(P[i][1])); } }); }
+  function setBox(sh, b) { sh.setAttribute("OffsetX", f7(b.ox)); sh.setAttribute("OffsetY", f7(b.oy)); sh.setAttribute("ScaleX", f7(b.sx)); sh.setAttribute("ScaleY", f7(b.sy)); sh.setAttribute("Radians", f7(b.r)); }
+  function moveBy(it, orig, dx, dy) { const sh = kid(it.el, "shape");
+    if (orig.box) setBox(sh, Object.assign({}, orig.box, { ox: orig.box.ox + dx, oy: orig.box.oy + dy })); else setPts(sh, orig.pts.map(p => [p[0] + dx, p[1] + dy])); }
+  function local(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  cv.addEventListener("pointerdown", e => { if (!isOpen || e.button > 0) return; const [mx, my] = local(e); cv.setPointerCapture(e.pointerId); cv.focus();
+    if (testing) stopTest();
+    if (tool === "line") { draft.push(fromScr(...snapPoint([mx, my]))); hint(); draw(); return; }      // a double-click's second point is dropped in finishLine
+    if (tool) { drag = { kind: "place", a: [mx, my], b: [mx, my] }; return; }
+    const cur = sel && itemById(sel);
+    if (cur) for (const h of handles(cur)) if (Math.hypot(h.p[0] - mx, h.p[1] - my) < 10) { drag = { kind: h.kind, h, it: cur, orig: capture(cur), p0: fromScr(mx, my), before: snapshot(), moved: false }; return; }
+    const hit = hitProp(mx, my);
+    if (hit) { if (hit.id !== sel) select(hit.id); if (kid(hit.el, "shape")) drag = { kind: "move", it: itemById(hit.id), orig: capture(hit), p0: fromScr(mx, my), before: snapshot(), moved: false }; return; }
+    if (sel || selGroup) select(null);
+    drag = { kind: "pan", x: mx, y: my, ox: view.ox, oy: view.oy }; });
+  cv.addEventListener("pointermove", e => { if (!isOpen) return; const [mx, my] = local(e);
+    if (tool === "line") { cursor = [mx, my]; cursor.shift = e.shiftKey; draw(); return; }
+    if (!drag) { const cur = sel && itemById(sel), onH = cur && handles(cur).find(h => Math.hypot(h.p[0] - mx, h.p[1] - my) < 10);
+      cv.style.cursor = tool ? "crosshair" : onH ? (onH.kind === "rot" ? "grab" : onH.kind === "bend" ? "move" : "nwse-resize") : hitProp(mx, my) ? "move" : "default"; return; }
+    if (drag.kind === "pan") { if (view.fit && Math.hypot(mx - drag.x, my - drag.y) < 4) return; view.ox = drag.ox + mx - drag.x; view.oy = drag.oy + my - drag.y; view.fit = false; draw(); return; }
+    if (drag.kind === "place") { drag.b = [mx, my]; draw(); return; }
+    const p = fromScr(mx, my), it = itemById(drag.it.id); if (!it) return; const sh = kid(it.el, "shape");
+    if (drag.kind === "move") { let dx = p[0] - drag.p0[0], dy = p[1] - drag.p0[1]; if (e.shiftKey) { if (Math.abs(dx) * W > Math.abs(dy) * H) dy = 0; else dx = 0; } moveBy(it, drag.orig, dx, dy); }
+    else if (drag.kind === "bend") { const P = drag.orig.pts.slice(); P[drag.h.i] = p; setPts(sh, P); }
+    else if (drag.kind === "rot") { const b = drag.orig.box, a0 = Math.atan2(drag.p0[1] - b.oy, drag.p0[0] - b.ox); let r = b.r + Math.atan2(p[1] - b.oy, p[0] - b.ox) - a0;
+      if (e.shiftKey) r = Math.round(r / (Math.PI / 12)) * (Math.PI / 12); setBox(sh, Object.assign({}, b, { r })); }
+    else if (drag.kind === "size") { const b = drag.orig.box, c = Math.cos(b.r), s = Math.sin(b.r), dx = p[0] - b.ox, dy = p[1] - b.oy;
+      const lx = dx * c + dy * s, ly = -dx * s + dy * c; let sx = b.sx, sy = b.sy, cx = 0, cy = 0;
+      if (drag.h.hx) { const fixed = -drag.h.hx * b.sx; sx = Math.max(Math.abs(lx - fixed) / 2, 0.004); cx = (lx + fixed) / 2; if ((lx - fixed) * drag.h.hx < 0) { sx = 0.004; cx = fixed + drag.h.hx * 0.004; } }
+      if (drag.h.hy) { const fixed = -drag.h.hy * b.sy; sy = Math.max(Math.abs(ly - fixed) / 2, 0.004); cy = (ly + fixed) / 2; if ((ly - fixed) * drag.h.hy < 0) { sy = 0.004; cy = fixed + drag.h.hy * 0.004; } }
+      setBox(sh, Object.assign({}, b, { sx, sy, ox: b.ox + cx * c - cy * s, oy: b.oy + cx * s + cy * c })); }
+    drag.moved = true; refresh(it); draw(); });
+  cv.addEventListener("pointerup", e => { if (!drag) return; const d = drag; drag = null;
+    if (d.kind === "place") { finishPlace(d, e); return; }
+    if (d.kind !== "pan" && d.moved) { pushUndo(d.before); note("moved", d.it.name); changed(); } });
+  cv.addEventListener("dblclick", e => { if (tool === "line") { e.preventDefault(); finishLine(); } });
+  cv.addEventListener("wheel", e => { if (!isOpen) return; e.preventDefault(); const [mx, my] = local(e); zoom(Math.exp(-e.deltaY * 0.0015), mx, my); }, { passive: false });
+
+  // ---------------------------------------------------------------- adding props
+  function setTool(t) { tool = tool === t ? null : t; draft = []; cursor = null;
+    document.querySelectorAll("[data-add]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.add === tool)));
+    wrap.classList.toggle("drawing", tool === "line"); wrap.classList.toggle("placing", !!tool && tool !== "line"); if (tool) select(null); hint(); draw(); }
+  function hint(text) { const el = $("edHint"); const t = text || (tool ? (tool === "line" && draft.length ? `${draft.length} point${draft.length > 1 ? "s" : ""}. ` : "") + HINTS[tool] : "");
+    el.textContent = t; el.hidden = !t; }
+  function finishLine() { const P = []; for (const p of draft) { const last = P[P.length - 1]; if (last) { const a = toScr(...last), b = toScr(...p); if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 5) continue; } P.push(p); }
+    if (P.length < 2) { hint("Click at least two points along the lights."); return; }
+    create({ type: "line", pixels: true, n: 50, geo: { pts: P } }); }
+  function finishPlace(d) { const t = tool, a = fromScr(...d.a), b = fromScr(...d.b), tiny = Math.hypot(d.a[0] - d.b[0], d.a[1] - d.b[1]) < 12;
+    if (t === "light") { create({ type: "light", pixels: false, geo: { pts: [a] } }); return; }
+    const DEF = { arch: [0.07, 0.06], tree: [0.07, 0.3], window: [0.045, 0.08] }[t];
+    let box;
+    if (tiny) box = { ox: a[0], oy: a[1], sx: DEF[0], sy: DEF[1], r: 0 };
+    else { const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
+      box = { ox: (x0 + x1) / 2, oy: (y0 + y1) / 2, sx: (x1 - x0) / 2, sy: (y1 - y0) / 2, r: 0 };
+      if (t === "tree") { box.sy = (y1 - y0) / 1.6; box.oy = y0 + box.sy; } }     // the tree's apex sits at 0.6 of its box
+    create({ type: t, pixels: t !== "arch", n: t === "window" ? 60 : 50, strings: 12, perString: 50, geo: { box } }); }
+  function create(spec) { const before = snapshot(), id = uuid(); spec.name = spec.name || uniqueName(NAMES[spec.type], spec.type !== "tree");
+    const el = elFromXML(propXML(spec, id)); insertProp(el); created.add(id); el._spec = spec;
+    pushUndo(before); note("added", spec.name); loadItems(); setTool(null); select(id); changed(); }
+  function respec(it, patch) { const spec = Object.assign({}, it.el._spec, patch, { name: it.el.getAttribute("Name") }); spec.geo = geoOf(it); if (spec.geo.box) spec.geo.box = { ox: spec.geo.box.ox, oy: spec.geo.box.oy, sx: spec.geo.box.sx, sy: spec.geo.box.sy, r: spec.geo.box.r };
+    const before = snapshot(), el = elFromXML(propXML(spec, it.id, it.el)); el._spec = spec;
+    root.replaceChild(el, it.el); pushUndo(before); loadItems(); changed(); }
+
+  // ---------------------------------------------------------------- copies, delete, groups
+  function cloneProp(src, dx, dy, name) { const el = src.cloneNode(true), id = uuid(); el.setAttribute("id", id); el.setAttribute("Name", name);
+    el.querySelectorAll("MotionRowDefault").forEach(m => m.setAttribute("id", uuid()));
+    const g = gridOf(src), st = src.getAttribute("StringType");
+    if (g.length) { let grid;
+      if (st === "RGB") { const { net, units } = freeUnits(g.length, 0x10); grid = g.map((b, i) => { const c = b.slice(); c[1] = net === "DMX" ? String(units[i]) : hex2(units[i]); return c.join(","); }).join(";"); }
+      else { const k = parseInt(g[g.length - 1][3], 10) - parseInt(g[0][2], 10) + 1, { unit, c } = freeChannels(k, null, st);
+        grid = g.map(b => { const o = b.slice(), off = parseInt(b[2], 10) - parseInt(g[0][2], 10), len = parseInt(b[3], 10) - parseInt(b[2], 10); o[1] = hex2(unit); o[2] = String(c + off); o[3] = String(c + off + len); return o.join(","); }).join(";"); }
+      el.setAttribute("ChannelGrid", grid); }
+    const sh = kid(el, "shape"); if (sh) { if (sh.hasAttribute("OffsetX")) { sh.setAttribute("OffsetX", f7(num(sh, "OffsetX") + dx)); sh.setAttribute("OffsetY", f7(num(sh, "OffsetY") + dy)); }
+      else kids(sh, "point").forEach(p => { p.setAttribute("x", f7(num(p, "x") + dx)); p.setAttribute("y", f7(num(p, "y") + dy)); }); }
+    if (src._spec) el._spec = Object.assign({}, src._spec);
+    return el; }
+  function makeCopies(it, count, dir, gapK) { const before = snapshot(), b = it.bb; if (!b) return;
+    const wPrev = (b[2] - b[0]) / view.s / W * 2, step = wPrev * (1 + gapK) * dir; let after = it.el, name = it.name; const ids = [];
+    for (let i = 1; i <= count; i++) { name = uniqueName(/\d+$/.test(name) ? name : name + " 1", true); const el = cloneProp(it.el, step * i, 0, name); insertProp(el, after); after = el; ids.push(el.getAttribute("id")); if (it.el._spec) created.add(el.getAttribute("id")); note("added", name); }
+    for (const g of groups()) if (kids(g, "member").some(m => m.getAttribute("id") === it.id)) ids.forEach(id => addMember(g, id));
+    pushUndo(before); loadItems(); copying = false; changed(); toast(`Made ${count} ${count > 1 ? "copies" : "copy"} of ${it.name}.`); }
+  function deleteProp(it) { const before = snapshot(), name = it.name;
+    for (const g of groups()) kids(g, "member").filter(m => m.getAttribute("id") === it.id).forEach(removeEl);
+    props().filter(p => p.getAttribute("MasterPropId") === it.id).forEach(p => p.setAttribute("MasterPropId", ""));
+    removeEl(it.el); pushUndo(before); note("removed", name); sel = null; loadItems(); changed(); }
+  const membersOf = g => kids(g, "member").map(m => m.getAttribute("id"));
+  function addMember(g, id) { if (membersOf(g).includes(id)) return; const ind = indent() + "  ", last = g.lastChild;
+    const m = doc.createElement("member"); m.setAttribute("id", id); m.setAttribute("orientation", "normal"); m.setAttribute("top", "0"); m.setAttribute("left", "0");
+    if (last && last.nodeType === 3) { g.insertBefore(doc.createTextNode(ind), last); g.insertBefore(m, last); } else { g.appendChild(doc.createTextNode(ind)); g.appendChild(m); g.appendChild(doc.createTextNode(indent())); } }
+  function newGroup() { const before = snapshot(), g = doc.createElement("PropGroup"), name = uniqueName("Group", true);
+    [["id", uuid()], ["Arrangement", "Preview"], ["PreviewResFactor", "1"], ["PreviewSinglePointPerProp", "False"], ["EffectBulbSize", "1"], ["Tag", ""], ["Name", name]].forEach(([k, v]) => g.setAttribute(k, v));
+    const pv = kid(root, "PropViews"); if (pv) { root.insertBefore(g, pv); root.insertBefore(doc.createTextNode(indent()), pv); } else { root.appendChild(doc.createTextNode(indent())); root.appendChild(g); }
+    pushUndo(before); selGroup = g.getAttribute("id"); changed(); return g; }
+
+  // ---------------------------------------------------------------- the side panel
+  function select(id) { sel = id; if (id) selGroup = null; copying = false; renderPane(); draw(); }
+  function kindWords(it) { return it.kind === "pixel" ? "Smart lights (pixels)" : it.kind === "dumb_rgb" ? "Color flood (RGB)" : "Plain lights"; }
+  function updateHead() { const n = items.length; $("edPropCount").textContent = n; $("edGroupCount").textContent = groups().length;
+    $("edSub").textContent = `${root.getAttribute("Name") || fileName.replace(/\.lorprev$/i, "")} · ${n} prop${n === 1 ? "" : "s"}`;
+    $("edUndo").disabled = !undo.length; $("edRedo").disabled = !redo.length;
+    const empty = $("edEmpty"); empty.hidden = !!(img || items.length);
+    if (!empty.hidden) empty.innerHTML = `<div><b style="color:var(--ink)">No house photo yet</b><p style="margin:6px 0 0">Add one in Profile → Your house to draw over it, or start drawing on the dark stage.</p></div>`; }
+  function renderPane() { if (!root) return;
+    document.querySelectorAll("#edTabs [data-edtab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.edtab === tab)));
+    pane.innerHTML = tab === "wiring" ? wiringHTML() : tab === "groups" ? groupsHTML() : propsHTML(); updateHead();
+    const f = pane.querySelector("#edFind"); if (f && renderPane.find) { f.value = renderPane.find; filterRows(); } }
+  function filterRows() { const q = (pane.querySelector("#edFind") || {}).value || ""; renderPane.find = q;
+    pane.querySelectorAll(".ed-rows [data-pick]").forEach(r => { r.hidden = q && !r.textContent.toLowerCase().includes(q.toLowerCase()); }); }
+  function propsHTML() {
+    const rows = items.map(it => `<button class="ed-row" data-pick="${esc(it.id)}" aria-selected="${it.id === sel}"><span class="dot"></span><span class="nm">${esc(it.name)}</span><span class="n">${it.nodes.length || "–"}</span></button>`).join("");
+    const it = sel && itemById(sel);
+    return `<input type="search" class="txt" id="edFind" placeholder="Find a prop" aria-label="Find a prop">
+      ${it ? detailHTML(it) : `<p class="ed-note">Click a prop on the house to move, resize or rename it. Use Add below the house for new props.</p>`}
+      <div class="ed-rows" role="listbox" aria-label="Props">${rows || `<p class="ed-note">No props yet. Pick a shape under the house to add your first.</p>`}</div>`; }
+  function detailHTML(it) {
+    const el = it.el, isNew = created.has(it.id) && el._spec, spec = el._spec || {}, shapeless = !kid(el, "shape") || !it.nodes.length;
+    const kindSeg = isNew && spec.type !== "tree" ? `<div class="ed-f"><span class="k">Kind of lights</span><div class="ed-seg">
+        <button data-kind="1" aria-pressed="${!!spec.pixels}">${spec.type === "light" ? "Color flood (RGB)" : "Smart (pixels)"}</button><button data-kind="0" aria-pressed="${!spec.pixels}">Plain light${spec.type === "light" ? "" : "s"}</button></div></div>`
+      : `<div class="ed-kv"><span>Kind of lights</span><span>${kindWords(it)}</span></div>`;
+    let counts = "";
+    if (isNew && spec.type === "tree") counts = `<div class="ed-2"><div class="ed-f"><label for="edS">Strings</label><input type="number" id="edS" min="1" max="32" value="${spec.strings || 12}"></div>
+        <div class="ed-f"><label for="edN">Lights per string</label><input type="number" id="edN" min="1" max="${MAX_PIX}" value="${spec.perString || 50}"></div></div>`;
+    else if (isNew && spec.type !== "light") counts = `<div class="ed-f"><label for="edCount">How many lights?</label><input type="number" id="edCount" min="1" max="${spec.pixels ? MAX_PIX : 999}" value="${spec.n || 50}" style="width:120px">
+        <span class="hint">${spec.pixels ? `Spread evenly. Up to ${MAX_PIX} smart lights per string.` : "Spread evenly along the prop."}</span></div>`;
+    else if (it.nodes.length) counts = `<div class="ed-kv"><span>Lights drawn</span><span>${it.nodes.length}</span></div>`;
+    const gs = groups(), inG = gs.filter(g => membersOf(g).includes(it.id)).length;
+    const g = gridOf(el), lor = isLOR(el);
+    return `<div class="ed-card">
+      <div class="ed-f"><label for="edName">Name</label><input type="text" id="edName" value="${esc(it.name)}" autocomplete="off"><span class="hint" id="edNameErr" role="alert"></span></div>
+      ${kindSeg}${counts}
+      ${shapeless ? `<p class="ed-note">This prop has no shape on the house (S6 calls it hidden). It stays in the file as it is.</p>` : ""}
+      <div class="ed-kv"><span>Plugged into</span><span>${esc(wiringText(el))}</span></div>
+      <details class="ed-f"><summary style="cursor:pointer;font-size:13.5px;font-weight:600">S6 numbers</summary>
+        <div class="ed-2" style="margin-top:8px"><div class="ed-f"><label for="edUnit">${lor ? "Unit ID (hex)" : "Universe"}</label><input type="text" id="edUnit" value="${g[0] ? esc(g[0][1]) : ""}"${g.length ? "" : " disabled"}></div>
+          <div class="ed-f"><label for="edFirst">First ${el.getAttribute("StringType") === "RGB" ? "channel" : "circuit"}</label><input type="number" id="edFirst" min="1" value="${g[0] ? esc(g[0][2]) : ""}"${g.length ? "" : " disabled"}></div></div>
+        <span class="hint">${g.length > 1 && el.getAttribute("StringType") === "RGB" ? "Each string gets the next unit after this one." : "Match what's set on the controller."}</span></details>
+      ${gs.length ? `<details class="ed-f"><summary style="cursor:pointer;font-size:13.5px;font-weight:600">Groups (${inG} of ${gs.length})</summary><div class="ed-checks" style="margin-top:8px">${gs.map(gr => `<label><input type="checkbox" data-member="${esc(gr.getAttribute("id"))}"${membersOf(gr).includes(it.id) ? " checked" : ""}>${esc(gr.getAttribute("Name") || "Group")}</label>`).join("")}</div></details>` : ""}
+      ${copying ? copyHTML(it) : `<div class="ed-acts"><button class="btn sm" data-act="copies"${shapeless ? " disabled" : ""}>Make copies</button><button class="btn sm" data-act="dup"${shapeless ? " disabled" : ""}>Duplicate</button><span class="grow"></span>
+        <button class="btn sm danger" data-act="del" title="Delete this prop (Delete)">Delete</button></div>`}
+    </div>`; }
+  function copyHTML(it) { return `<div class="ed-card plain"><b style="font-size:15px">Make copies of ${esc(it.name)}</b>
+      <div class="ed-2"><div class="ed-f"><label for="edCopyN">How many more?</label><input type="number" id="edCopyN" min="1" max="30" value="3"></div>
+        <div class="ed-f"><label for="edCopyGap">Space between</label><select id="edCopyGap"><option value="0.15">A little</option><option value="0.5" selected>Some</option><option value="1">A lot</option><option value="0">Touching</option></select></div></div>
+      <div class="ed-f"><span class="k">Which way</span><div class="ed-seg"><button data-dir="1" aria-pressed="true">To the right</button><button data-dir="-1" aria-pressed="false">To the left</button></div></div>
+      <p class="ed-note">Each copy gets the next free wiring and joins the same groups. Drag any of them after.</p>
+      <div class="ed-acts"><button class="btn sm gold" data-act="docopies">Make the copies</button><button class="btn sm" data-act="nocopies">Cancel</button></div></div>`; }
+  function wiringHTML() { const colors = unitColors(), by = new Map();
+    for (const it of items) { const g = gridOf(it.el); if (!g.length) { (by.get("none") || by.set("none", []).get("none")).push(it); continue; }
+      for (const k of new Set(g.map(b => unitOf(it.el, b)))) { if (!by.has(k)) by.set(k, []); by.get(k).push(it); } }
+    const keys = [...colors.keys()];
+    return `<p class="ed-note">Colors on the house show which controller unit each prop plugs into. Click a row to select its props.</p>
+      <div class="ed-rows">${keys.map(k => { const list = by.get(k) || [], st = list[0] ? list[0].kind : "";
+        return `<button class="ed-row" data-pick="${esc(list[0] ? list[0].id : "")}"><span class="ed-swatch" style="background:${colors.get(k)}"></span><span class="nm"><b style="font-weight:600">${esc(unitLabel(k))}</b> · ${esc(list.map(i => i.name).slice(0, 4).join(", "))}${list.length > 4 ? ` +${list.length - 4}` : ""}</span><span class="n">${st === "pixel" ? "smart" : st === "dumb_rgb" ? "RGB" : "plain"}</span></button>`; }).join("")}
+      ${(by.get("none") || []).length ? `<p class="ed-note">Not plugged in: ${esc(by.get("none").map(i => i.name).join(", "))}</p>` : ""}</div>
+      <p class="ed-note">New props get the next free unit or circuit. Change one under its S6 numbers on the Props tab.</p>`; }
+  function groupsHTML() { const gs = groups(), g = selGroup && gs.find(x => x.getAttribute("id") === selGroup);
+    return `<div class="ed-acts"><button class="btn sm" data-act="newgroup">New group</button></div>
+      ${g ? `<div class="ed-card"><div class="ed-f"><label for="edGName">Group name</label><input type="text" id="edGName" value="${esc(g.getAttribute("Name") || "")}" autocomplete="off"><span class="hint" id="edGErr" role="alert"></span></div>
+        <div class="ed-f"><span class="k">In this group</span><div class="ed-checks" style="max-height:220px">${items.map(it => `<label><input type="checkbox" data-gm="${esc(it.id)}"${membersOf(g).includes(it.id) ? " checked" : ""}>${esc(it.name)}</label>`).join("")}</div></div>
+        <div class="ed-acts"><span class="grow"></span><button class="btn sm danger" data-act="delgroup">Delete group</button></div></div>` : ""}
+      <div class="ed-rows">${gs.map(x => `<button class="ed-row" data-group="${esc(x.getAttribute("id"))}" aria-selected="${x.getAttribute("id") === selGroup}"><span class="dot"></span><span class="nm">${esc(x.getAttribute("Name") || "Group")}</span><span class="n">${membersOf(x).length}</span></button>`).join("") || `<p class="ed-note">No groups yet. Groups let one effect cover several props.</p>`}</div>`; }
+  pane.addEventListener("input", e => { if (e.target.id === "edFind") filterRows(); });
+  pane.addEventListener("change", e => { const t = e.target, it = sel && itemById(sel);
+    if (t.id === "edName" && it) { const v = t.value.trim(), err = pane.querySelector("#edNameErr");
+      if (!v) { t.value = it.name; return; } if (v === it.name) return;
+      if (takenNames().has(v.toLowerCase())) { err.textContent = "Another prop or group has that name. S6 needs each name once."; t.value = it.name; return; }
+      const before = snapshot(), old = it.name; it.el.setAttribute("Name", v); pushUndo(before); note("moved", v);
+      const c = kv.get("pr-layout-changes", null); if (c && c.added.includes(old)) { c.added = c.added.map(x => x === old ? v : x); c.moved = c.moved.filter(x => x !== v); kv.set("pr-layout-changes", c); }
+      loadItems(); changed(); return; }
+    if ((t.id === "edCount" || t.id === "edS" || t.id === "edN") && it) { const v = Math.max(1, parseInt(t.value, 10) || 1);
+      respec(it, t.id === "edCount" ? { n: v } : t.id === "edS" ? { strings: v } : { perString: v }); return; }
+    if ((t.id === "edUnit" || t.id === "edFirst") && it) { setWiring(it, pane.querySelector("#edUnit").value.trim(), parseInt(pane.querySelector("#edFirst").value, 10)); return; }
+    if (t.dataset.member && it) { const g = groups().find(x => x.getAttribute("id") === t.dataset.member); if (!g) return; const before = snapshot();
+      if (t.checked) addMember(g, it.id); else kids(g, "member").filter(m => m.getAttribute("id") === it.id).forEach(removeEl); pushUndo(before); changed(); return; }
+    const g = selGroup && groups().find(x => x.getAttribute("id") === selGroup);
+    if (t.id === "edGName" && g) { const v = t.value.trim(), err = pane.querySelector("#edGErr"); if (!v || v === g.getAttribute("Name")) { t.value = g.getAttribute("Name"); return; }
+      if (takenNames().has(v.toLowerCase())) { err.textContent = "Another prop or group has that name."; t.value = g.getAttribute("Name"); return; }
+      const before = snapshot(); g.setAttribute("Name", v); pushUndo(before); changed(); return; }
+    if (t.dataset.gm && g) { const before = snapshot(); if (t.checked) addMember(g, t.dataset.gm); else kids(g, "member").filter(m => m.getAttribute("id") === t.dataset.gm).forEach(removeEl); pushUndo(before); changed(); } });
+  pane.addEventListener("click", e => { const it = sel && itemById(sel);
+    const r = e.target.closest("[data-pick]"); if (r && r.dataset.pick) { select(r.dataset.pick); return; }
+    const gr = e.target.closest("[data-group]"); if (gr) { selGroup = selGroup === gr.dataset.group ? null : gr.dataset.group; sel = null; renderPane(); draw(); return; }
+    const k = e.target.closest("[data-kind]"); if (k && it) { respec(it, { pixels: k.dataset.kind === "1" }); return; }
+    const d = e.target.closest("[data-dir]"); if (d) { d.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === d))); return; }
+    const a = e.target.closest("[data-act]"); if (!a) return; const act = a.dataset.act;
+    if (act === "copies") { copying = true; renderPane(); }
+    else if (act === "nocopies") { copying = false; renderPane(); }
+    else if (act === "docopies" && it) { const n = Math.max(1, Math.min(30, parseInt(pane.querySelector("#edCopyN").value, 10) || 1));
+      const dir = +((pane.querySelector("[data-dir][aria-pressed=true]") || { dataset: { dir: 1 } }).dataset.dir); makeCopies(it, n, dir, parseFloat(pane.querySelector("#edCopyGap").value)); }
+    else if (act === "dup" && it) makeCopies(it, 1, 1, 0.5);
+    else if (act === "del" && it) deleteProp(it);
+    else if (act === "newgroup") { newGroup(); }
+    else if (act === "delgroup") { const g = groups().find(x => x.getAttribute("id") === selGroup); if (!g) return; const before = snapshot(), id = g.getAttribute("id");
+      groups().forEach(o => kids(o, "member").filter(m => m.getAttribute("id") === id).forEach(removeEl)); removeEl(g); selGroup = null; pushUndo(before); changed(); } });
+  function setWiring(it, unitStr, first) { const g = gridOf(it.el); if (!g.length || !(first >= 1)) return; const lor = isLOR(it.el), base_ = lor ? parseInt(unitStr, 16) : parseInt(unitStr, 10);
+    if (!isFinite(base_) || base_ < 0) { toast(lor ? "Unit IDs are hex numbers, like 0A or 21." : "Universes are whole numbers."); renderPane(); return; }
+    const before = snapshot(), off0 = parseInt(g[0][2], 10), distinct = new Set(g.map(b => b[1])).size === g.length && g.length > 1;
+    const grid = g.map((b, i) => { const o = b.slice(), len = parseInt(b[3], 10) - parseInt(b[2], 10), u = distinct ? base_ + i : base_;
+      o[1] = lor ? hex2(u) : String(u); const st = distinct ? first : first + (parseInt(b[2], 10) - off0); o[2] = String(st); o[3] = String(st + len); return o.join(","); }).join(";");
+    it.el.setAttribute("ChannelGrid", grid); pushUndo(before); note("wired", it.name); changed(); }
+
+  // ---------------------------------------------------------------- Download for S6
+  async function photoBase64() { if (!HOUSE.photo) return null; const url = URL.createObjectURL(HOUSE.photo);
+    try { const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const k = Math.min(1, 1920 / im.naturalWidth), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.88).split(",")[1]; } finally { URL.revokeObjectURL(url); } }
+  async function exportText(embed) { const clone = root.cloneNode(true);
+    if (embed) { const b64 = await photoBase64(); if (b64) { clone.setAttribute("EmbedBackgrounds", "True"); kids(clone, "Scene").forEach(s => s.removeAttribute("BackgroundFile"));
+      let bg = kid(clone, "BackgroundImage"); if (!bg) { bg = doc.createElement("BackgroundImage"); const sc = kid(clone, "Scene"), ref = sc ? sc.nextSibling : clone.firstChild;
+        clone.insertBefore(doc.createTextNode(indent()), ref); clone.insertBefore(bg, ref); } bg.textContent = b64; } }
+    return layoutText(clone); }
+  function openDownload() { if (!root) return; const c = kv.get("pr-layout-changes", { added: [], moved: [], removed: [], wired: [] }), hasBg = !!kid(root, "BackgroundImage");
+    const chips = [...c.added.map(n => `<span class="new">New: ${esc(n)}</span>`), ...c.moved.filter(n => !c.added.includes(n)).map(n => `<span class="mv">Changed: ${esc(n)}</span>`),
+      ...c.removed.map(n => `<span class="del">Removed: ${esc(n)}</span>`), ...(c.wired.length ? [`<span>Wiring: ${c.wired.length} prop${c.wired.length > 1 ? "s" : ""}</span>`] : [])];
+    const lights = items.reduce((a, i) => a + i.nodes.length, 0);
+    $("edDlgBody").innerHTML = `<div class="dlg-head"><div><h2 id="edDlgTitle">Download for S6</h2><p class="muted" style="margin-top:4px">One file with your whole layout${hasBg || HOUSE.photo ? " and your house photo" : ""}.</p></div>
+        <button class="btn icon" data-dl="x" aria-label="Close"><svg class="i" viewBox="0 0 14 14" aria-hidden="true"><path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+      <div class="ed-file"><label for="edFileName" class="muted small">File</label><input id="edFileName" value="${esc(fileName)}"><span class="muted small">${items.length} props · ${lights} lights</span></div>
+      ${chips.length ? `<div class="ed-f"><span class="k">Changed since your last download</span><div class="ed-chips">${chips.slice(0, 14).join("")}${chips.length > 14 ? `<span>+${chips.length - 14} more</span>` : ""}</div></div>` : ""}
+      ${!hasBg && HOUSE.photo ? `<label style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" id="edEmbed" checked>Build my house photo into the file</label>` : ""}
+      <div class="ed-f"><span class="k">Then, in S6</span><ol class="ed-steps"><li><span>Open the <b>Previews</b> window.</span></li><li><span>Choose <b>Import</b> and pick this file.</span></li><li><span>It appears as a new layout. Your old one stays as it was.</span></li></ol></div>
+      <p class="ed-note">Your shows keep the layout they were made with. New shows use this one. To move an older show over, add a note to it: “Use my new layout.”</p>
+      <div class="ed-acts"><button class="btn gold" data-dl="go" style="flex:1"><svg class="i" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9M6 8l4 4 4-4M4 16h12"/></svg>Download the file</button>
+        <button class="btn" data-dl="steps">Copy the S6 steps</button></div>`;
+    $("edDlg").hidden = false; setTimeout(() => $("edFileName").focus(), 30); }
+  $("edDlg").addEventListener("click", async e => { const b = e.target.closest("[data-dl]"); if (e.target.id === "edDlg" || (b && b.dataset.dl === "x")) { $("edDlg").hidden = true; return; } if (!b) return;
+    if (b.dataset.dl === "steps") { copyText("In S6, open the Previews window, choose Import and pick the .lorprev file. It appears as a new layout; your old one stays as it was."); return; }
+    let name = ($("edFileName").value || fileName).trim().replace(/[\\/:*?"<>|]/g, "-"); if (!/\.lorprev$/i.test(name)) name += ".lorprev";
+    await save(); const text = await exportText(!!($("edEmbed") && $("edEmbed").checked));
+    download(new Blob([text], { type: "application/xml" }), name); kv.set("pr-layout-changes", { added: [], moved: [], removed: [], wired: [] });
+    $("edDlg").hidden = true; toast(`Saved ${name} to your Downloads. Import it in S6's Previews window.`); });
+  $("edDlg").addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); $("edDlg").hidden = true; } });
+
+  // ---------------------------------------------------------------- open, close, keys
+  function blankLayout() { const s = uuid(); return `<?xml version="1.0" encoding="utf-8"?>\r\n<PreviewClass id="${uuid()}" Name="My house" Revision="1" EmbedBackgrounds="False" LastSelectedSceneId="${s}" Brightness="0">\r\n  <Scene id="${s}" Name="Scene 1" HScroll="0" VScroll="0" Zoom="0" CreateGridView="False" />\r\n  <PropViews />\r\n</PreviewClass>`; }
+  async function loadPhoto() { if (imgURL && imgURL.startsWith("blob:")) URL.revokeObjectURL(imgURL); img = null; imgURL = ""; W = 1920; H = 1080;
+    const bg = kid(root, "BackgroundImage"), b64 = bg && bg.textContent.trim();
+    if (b64) imgURL = `data:image/${b64.startsWith("/9j/") ? "jpeg" : "png"};base64,${b64}`; else if (HOUSE.photo) imgURL = URL.createObjectURL(HOUSE.photo);
+    if (!imgURL) return; try { img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = imgURL; }); W = img.naturalWidth; H = img.naturalHeight; } catch (e) { img = null; } }
+  async function open(opts = {}) {
+    let text = opts.text || null; seedFromShow = !!opts.text;
+    if (!text && HOUSE.layout && !opts.blank) text = await HOUSE.layout.text();
+    if (!text) text = blankLayout();
+    doc = parse(text); root = doc.documentElement;
+    if (root.tagName === "sequence") { const pv = kid(root, "PreviewClass"); if (!pv) throw new Error("That sequence has no layout inside it."); doc = parse(ser(pv)); root = doc.documentElement; }
+    if (root.tagName !== "PreviewClass") throw new Error("That isn't an S6 layout.");
+    fileName = HOUSE.layout && !opts.blank && !opts.text && /\.lorprev$/i.test(HOUSE.layout.name) ? HOUSE.layout.name : `${(root.getAttribute("Name") || "My house").replace(/[\\/:*?"<>|]/g, "-")}.lorprev`;
+    await loadPhoto(); loadItems(); undo = []; redo = []; sel = null; selGroup = null; created = new Set(); tab = "props"; tool = null; draft = [];
+    back = { home: document.body.classList.contains("home"), view: VIEW };
+    if (typeof setPlaying === "function") setPlaying(false);
+    isOpen = true; edEl.hidden = false; document.body.classList.add("editing"); view.fit = true;
+    $("edSaved").textContent = opts.blank || opts.text ? "Not saved yet" : "";
+    renderPane(); hint(); requestAnimationFrame(resize); }
+  async function close() { if (!isOpen) return; stopTest(); setTool(null); if (saveTimer) await save();
+    isOpen = false; edEl.hidden = true; document.body.classList.remove("editing"); $("edDlg").hidden = true;
+    if (back && back.home) showView(back.view === "home" ? "settings" : back.view || "settings"); else if (typeof backToShow === "function") backToShow();
+    window.dispatchEvent(new Event("resize")); }
+  function startTest() { testing = true; testT0 = performance.now(); $("edTest").setAttribute("aria-pressed", "true"); select(null); draw(); }
+  function stopTest() { testing = false; cancelAnimationFrame(raf); $("edTest").setAttribute("aria-pressed", "false"); draw(); }
+  document.addEventListener("keydown", e => { if (!isOpen || !$("edDlg").hidden) return;
+    const typing = /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName), mod = e.ctrlKey || e.metaKey;
+    if (e.key === "Escape") { e.stopImmediatePropagation(); if (typing) { e.target.blur(); return; } if (testing) stopTest(); else if (tool) setTool(null); else if (copying) { copying = false; renderPane(); } else if (sel || selGroup) select(null); else close(); return; }
+    if (typing) return;
+    if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(!e.shiftKey); return; }
+    if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); doUndo(false); return; }
+    if (tool === "line") { if (e.key === "Enter") { e.preventDefault(); finishLine(); } if (e.key === "Backspace") { e.preventDefault(); draft.pop(); hint(); draw(); } return; }
+    const it = sel && itemById(sel); if (!it) return;
+    if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); deleteProp(it); return; }
+    if (mod && e.key.toLowerCase() === "d") { e.preventDefault(); makeCopies(it, 1, 1, 0.5); return; }
+    const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (arrows && kid(it.el, "shape")) { e.preventDefault(); const step = (e.shiftKey ? 10 : 1) / view.s, before = snapshot();
+      moveBy(it, capture(it), arrows[0] * step / W * 2, arrows[1] * step / H * 2); refresh(it); pushUndo(before); note("moved", it.name); changed(); } }, true);
+  $("edClose").onclick = () => close();
+  $("edDownload").onclick = () => openDownload();
+  $("edUndo").onclick = () => doUndo(true); $("edRedo").onclick = () => doUndo(false);
+  $("edTest").onclick = () => testing ? stopTest() : startTest();
+  document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => setTool(b.dataset.add));
+  document.querySelectorAll("[data-edz]").forEach(b => b.onclick = () => { if (b.dataset.edz === "fit") { fitView(); draw(); } else zoom(b.dataset.edz === "1" ? 1.25 : 0.8); });
+  $("edTabs").addEventListener("click", e => { const b = e.target.closest("[data-edtab]"); if (!b) return; tab = b.dataset.edtab; copying = false; renderPane(); draw(); });
+  window.addEventListener("resize", () => { if (isOpen) resize(); });
+  document.addEventListener("click", e => { if (isOpen && e.target.closest("[data-go]") && !edEl.contains(e.target)) { isOpen = false; edEl.hidden = true; document.body.classList.remove("editing"); stopTest(); if (saveTimer) save(); } }, true);
+  return { open, close, isOpen: () => isOpen, photoChanged: async () => { if (isOpen) { await loadPhoto(); view.fit = true; resize(); updateHead(); } },
+    // for scripts/check_layout_editor.py: the layout as it would download, and a few actions to test with
+    _test: { text: embed => exportText(!!embed), items: () => items.map(i => ({ id: i.id, name: i.name, nodes: i.nodes.length, wiring: wiringText(i.el) })),
+      create: spec => create(spec), select: id => select(id), move: (id, dx, dy) => { const it = itemById(id), before = snapshot(); moveBy(it, capture(it), dx, dy); refresh(it); pushUndo(before); note("moved", it.name); changed(); },
+      handles: id => handles(itemById(id)).map(h => ({ kind: h.kind, hx: h.hx, hy: h.hy, i: h.i, p: h.p })),
+      copies: (id, n) => { draw(); makeCopies(itemById(id), n, 1, 0.5); }, del: id => deleteProp(itemById(id)), undo: () => doUndo(true), save } };
+})();
+window.LayoutEditor = LayoutEditor;
+document.getElementById("editLayoutBtn").onclick = async () => {
+  if (HOUSE.layout) return openLayoutEditor();
+  const seq = CURRENT.files && CURRENT.files.seq;     // no house layout yet: start from the one inside this show
+  if (seq && typeof seq.text === "function") { toast("Starting from this show's layout. Your changes become your house's layout."); return openLayoutEditor({ text: await seq.text() }); }
+  toast("Add your layout in Profile → Your house first."); };
+async function openLayoutEditor(opts) { try { await LayoutEditor.open(opts); } catch (err) { toast(err.message || "That layout couldn't be opened."); } }
+
 // ------------------------------------------------------------------ start
 Object.defineProperty(window, "SHOW", { get: () => SHOW });
 LOADER_T0 = performance.now();

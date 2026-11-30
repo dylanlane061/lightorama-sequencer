@@ -24,7 +24,14 @@ fix them.
 The app also guides every trip to your assistant (ChatGPT, Claude or Codex). It never runs
 an AI itself: for setup, a new show, fixing notes, a picture on the matrix or an S6 surprise,
 it writes the message to paste, lists the files to attach, says what the assistant will ask,
-and opens the new version when you bring it back. Recent shows keep a copy of their song,
+and opens the new version when you bring it back.
+
+**Lay out your house in the app.** Profile → Your house → Edit layout (or Draw it on your photo)
+opens your layout on your house photo: drag props to move them, pull the corners to resize, add
+rooflines, arches, mega trees, floods and windows, make evenly spaced copies, and set what each prop
+plugs into. Download for S6 gives you a `.lorprev` to import in S6's Previews window.
+
+Recent shows keep a copy of their song,
 layout and photo in the browser, so a new version opens with just its `.loredit`. Shows waiting on the assistant say so on
 the app's home screen.
 

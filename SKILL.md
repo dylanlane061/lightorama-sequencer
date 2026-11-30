@@ -119,7 +119,9 @@ single effects to a sequence), `references/plan_format.md` (show plans),
 
 ## Out of scope (say so rather than improvising)
 
-- Editing the layout itself (props, wiring, universes). Do that in S6 Preview Design.
+- Editing the layout itself (props, wiring, universes). The Papa Russ app has a layout editor
+  (Profile → Your house → Edit layout, or Draw it on your photo) that writes a `.lorprev` for S6
+  to import; point the user there or to S6 Preview Design. Never hand-write `.lorprev` XML.
 - Writing xLights files. xLights shows can be studied as shows to go by, not edited.
 - Separating several voices singing at once (a choir, a duet sung together).
 - Raw DMX channel data, and live playback control.
