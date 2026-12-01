@@ -1,6 +1,7 @@
 # Working on the skill (handoff notes)
 
 For a new working session, human or agent. Read this after `SKILL.md`.
+What to build next, and what's out of scope: [`ROADMAP.md`](ROADMAP.md).
 
 ## Start a session
 
