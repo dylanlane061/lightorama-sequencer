@@ -3732,7 +3732,7 @@ async function openLastShow() { const r = (await showsList())[0]; document.body.
 // groups and wiring you change are rewritten. New props copy the attributes of props from real S6 layouts. Things
 // S6 checked (Nov 2026): moved and resized props, new props (pixel tree, arch, RGB flood, a line from new points),
 // a new group, wiring on unused units. A line's Parm1 is its segment count (points - 1; points for a closed shape).
-const LayoutEditor = (() => {
+const LayoutEditor = (() => { try {                    // if anything here fails, the rest of the app carries on without the editor
   const $ = id => document.getElementById(id);
   const edEl = $("editor"), wrap = $("edWrap"), cv = $("edStage"), ctx = cv.getContext("2d"), pane = $("edPane");
   const DOT = "246,231,200", AMBER = "244,180,67";
@@ -4327,9 +4327,11 @@ const LayoutEditor = (() => {
         if (!importSrc) return "no dialog"; ids.forEach(id => importSrc.chosen.add(id)); importSrc.together = together; doImport(); return "ok"; },
       handles: id => handles(itemById(id)).map(h => ({ kind: h.kind, hx: h.hx, hy: h.hy, i: h.i, p: h.p })),
       copies: (id, n) => { draw(); makeCopies(itemById(id), n, 1, 0.5); }, del: id => deleteProp(itemById(id)), undo: () => doUndo(true), save } };
+} catch (err) { console.warn("Layout editor unavailable:", err);
+  return { open: async () => { throw new Error("The layout editor couldn't start in this browser."); }, close() {}, isOpen: () => false, photoChanged() {} }; }
 })();
 window.LayoutEditor = LayoutEditor;
-document.getElementById("editLayoutBtn").onclick = async () => {
+if (document.getElementById("editLayoutBtn")) document.getElementById("editLayoutBtn").onclick = async () => {
   if (HOUSE.layout) return openLayoutEditor();
   const seq = CURRENT.files && CURRENT.files.seq;     // no house layout yet: start from the one inside this show
   if (seq && typeof seq.text === "function") { toast("Starting from this show's layout. Your changes become your house's layout."); return openLayoutEditor({ text: await seq.text() }); }

@@ -1,5 +1,12 @@
 [
  {
+  "version": "v1.7.0",
+  "date": "2026-12-01",
+  "headline": "Lay out your house in the app, and send it to S6",
+  "summary": "Lay out your house right in the app: drag props on your house photo, add new ones, bring in props from other layouts, and download the result for S6.",
+  "body": "### The layout editor\n- **Profile → Your house → Edit layout** opens your layout on your house photo. With no layout yet, **Draw it on your photo** starts a new one. A show's **Props** tab has an **Edit layout** button too.\n- Click a prop to pick it, then drag it, pull its corners to resize it, turn it by the round handle, or drag the bends of a roofline. Arrow keys nudge it. **Duplicate** and **Delete** sit right beside it.\n- **Add** under the house: a string along a path (click along the lights, double-click to finish), an arch, a mega tree (set the lines of lights you see), a single light or flood, and a window or door.\n- **From another layout** brings in props from any S6 layout exactly as they were drawn, like a singing tree or snowflakes, one by one or a whole group at a time. They come in as a group, so dragging one moves them all.\n- **Groups**: make, rename and fill groups. Pick a group to move all of its props together.\n- **Test the lights** runs a chase along every string, so you can see which way each one goes.\n- Every change saves as you go, and undo and redo work for everything.\n\n### Back to S6\n- **Download for S6** gives you a `.lorprev` with your whole layout (and your house photo built in, if you like). In S6, open the Previews window, choose Import and pick the file. It comes in as a new layout, next to your old one.\n- New props get an S6 address no other prop uses, so nothing clashes. Match them to your controllers in S6 when you set up your lights. Props that came from S6 keep theirs.\n- The editor only changes what you change: everything else S6 wrote stays exactly as it was. Layouts made this way have been imported in S6 6.6.\n\n### Also\n- Messages that pop up at the bottom of the screen are readable again.\n- For the assistant: the skill doesn't edit layouts. Point people to the app's layout editor or to S6 Preview Design."
+ },
+ {
   "version": "v1.6.2",
   "date": "2026-11-29",
   "headline": "One menu for notes and asks, a Send tab, an Info tab, and a clearer Profile",
