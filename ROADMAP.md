@@ -39,6 +39,9 @@ Plan:
   version). Ask Dylan for one first.
 - Skill side: new jobs for an opening, an interlude between two named shows (it reads both
   sequences' last and first looks) and a goodnight; jobs.json, jobs/*.md and SKILL.md together.
+- **Status (Dec 2, 2026):** mocked up, waiting on Dylan's reaction: the Design canvas "Papa Russ
+  Your Night" (running order, the show picker, what plays between two songs, one hand-off for every
+  new piece, watching the whole night, putting it in S6). Not built yet.
 - Show-section facts came from LOR's help for older versions (6.1.2 "Add or Edit a Show", 5.6.4
   "Show Editor"); check them against the sample file.
 
